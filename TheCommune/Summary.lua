@@ -2,8 +2,8 @@ local _, TC = ...
 local bubble, state, currentStore
 local deferredByInstance=false
 local latestUpdate = {
-    version = "0.4.58",
-    text = "Deaths and level-ups are now shared through the addon itself, since this client blocks addon chat."
+    version = "0.4.60",
+    text = "Level-up popups now list new class training; /commune levelup toggles them."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

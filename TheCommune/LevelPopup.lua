@@ -3,6 +3,22 @@ local popup, baseline, pending, ready, shownToken
 local fields={{"health","Max health"},{"mana","Max mana"},{"strength","Strength"},{"agility","Agility"},
     {"stamina","Stamina"},{"intellect","Intellect"},{"spirit","Spirit"}}
 
+function TC.LevelPopupEnabled()
+    return not (TC.db and TC.db.levelPopupDisabled and TC.db.levelPopupDisabled[TC.owner])
+end
+function TC.ToggleLevelPopup(enabled)
+    if not TC.db or not TC.owner then return end
+    if enabled==nil then enabled=not TC.LevelPopupEnabled() end
+    TC.db.levelPopupDisabled=TC.db.levelPopupDisabled or {}
+    TC.db.levelPopupDisabled[TC.owner]=not enabled
+    if not enabled then
+        ready=nil
+        if pending then pending.show=false end
+        if popup then popup:Hide() end
+    end
+    TC.Print("Level-up popup "..(enabled and "enabled" or "disabled").." for this character.")
+end
+
 local function Read(fn, index, ...)
     if type(fn)~="function" then return end
     local values={pcall(fn,...)}
@@ -28,6 +44,34 @@ local function Portrait()
     if not popup then return end
     popup.portrait:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
     if type(SetPortraitTexture)=="function" then pcall(SetPortraitTexture,popup.portrait,"player") end
+end
+local function UpdateSpells()
+    if not popup or not popup.after then return end
+    local previous=popup.before and popup.before.level or popup.after.level-1
+    local even=math.floor(popup.after.level/2)>math.floor(previous/2)
+    popup.spells:SetShown(even)
+    if not even then popup:SetHeight(popup.statBottom+104); return end
+    local rows,available=TC.NewLevelSpells(previous,popup.after.level)
+    local room=(UIParent:GetHeight() or 768)-popup.statBottom-104-90
+    local visible=math.max(1,math.min(4,math.floor((room-40)/24)))
+    popup.spellOffset=math.max(0,math.min(popup.spellOffset or 0,math.max(0,#rows-visible)))
+    popup.spells:SetPoint("TOPLEFT",20,-popup.statBottom-8)
+    popup.spells.heading:SetText("New class training  |  "..#rows)
+    for i,row in ipairs(popup.spells.rows) do
+        local entry=i<=visible and rows[popup.spellOffset+i]
+        row.entry=entry; row:SetShown(entry~=nil)
+        if entry then
+            row.icon:SetTexture(entry.icon)
+            row.name:SetText(entry.name..(entry.rank~="" and ("  "..entry.rank) or ""))
+        end
+    end
+    local count=math.min(visible,#rows)
+    popup.spells:SetHeight(40+count*24)
+    popup.spells.hint:SetPoint("TOPLEFT",0,-23-count*24)
+    popup.spells.hint:SetText(not available and "Training data unavailable for this class." or #rows==0 and
+        "No unlearned trainer spells at this level." or #rows>visible and
+        ((popup.spellOffset+1).."-"..(popup.spellOffset+count).." of "..#rows.."  |  Scroll; hover for details") or "Hover a spell for details and prerequisites")
+    popup:SetHeight(popup.statBottom+104+40+count*24)
 end
 local function Build()
     popup=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
@@ -65,13 +109,43 @@ local function Build()
         row.gain=Label(row,""); row.gain:SetPoint("RIGHT",-7,0); row.gain:SetWidth(46); row.gain:SetJustifyH("RIGHT")
         popup.rows[i]=row
     end
-    popup.note=Label(popup,""); popup.note:SetPoint("BOTTOMLEFT",20,27); popup.note:SetWidth(274)
+    popup.spells=CreateFrame("Frame",nil,popup); popup.spells:SetSize(274,140)
+    popup.spells.heading=Label(popup.spells,"", "GameFontNormal"); popup.spells.heading:SetPoint("TOPLEFT")
+    popup.spells.hint=Label(popup.spells,""); popup.spells.hint:SetWidth(274)
+    popup.spells.hint:SetTextColor(0.57,0.60,0.56)
+    popup.spells.rows={}
+    local function Scroll(_,delta) popup.spellOffset=(popup.spellOffset or 0)-delta; UpdateSpells() end
+    popup.spells:EnableMouseWheel(true); popup.spells:SetScript("OnMouseWheel",Scroll)
+    for i=1,4 do
+        local row=CreateFrame("Frame",nil,popup.spells)
+        row:SetSize(274,24); row:SetPoint("TOPLEFT",0,-20-(i-1)*24)
+        row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetSize(18,18); row.icon:SetPoint("LEFT",0,0)
+        row.name=Label(row,""); row.name:SetPoint("LEFT",25,0); row.name:SetWidth(249)
+        row:EnableMouse(true); row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",Scroll)
+        row:SetScript("OnEnter",function(self)
+            local e=self.entry; if not e or not GameTooltip then return end
+            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+            if GameTooltip.SetSpellByID then pcall(GameTooltip.SetSpellByID,GameTooltip,e.id)
+            else GameTooltip:SetText(e.name) end
+            GameTooltip:AddLine("Class trainer spell  |  Level "..e.level,0.47,0.84,0.68)
+            if e.requirement then GameTooltip:AddLine(e.requirement,0.89,0.74,0.43) end
+            GameTooltip:Show()
+        end)
+        row:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
+        popup.spells.rows[i]=row
+    end
+    popup.note=Label(popup,""); popup.note:SetPoint("BOTTOMLEFT",20,64); popup.note:SetWidth(274)
     popup.note:SetWordWrap(true); popup.note:SetHeight(30); popup.note:SetTextColor(0.57,0.60,0.56)
-    popup.hint=Label(popup,""); popup.hint:SetPoint("BOTTOM",0,12); popup.hint:SetTextColor(0.57,0.60,0.56)
+    popup.disable=CreateFrame("Button",nil,popup,"BackdropTemplate")
+    TC.StyleButton(popup.disable); popup.disable:SetSize(142,20); popup.disable:SetPoint("BOTTOM",0,37)
+    popup.disable:SetText("Disable future popups")
+    popup.disable:SetScript("OnClick",function() TC.ToggleLevelPopup(false) end)
+    popup.hint=Label(popup,"/commune levelup toggles this popup"); popup.hint:SetPoint("BOTTOM",0,12); popup.hint:SetTextColor(0.57,0.60,0.56)
     popup:HookScript("OnShow",Portrait)
     popup:Hide()
 end
 local function Show(before,after)
+    if not TC.LevelPopupEnabled() then return end
     if not popup then Build() end
     shownToken={}; local token=shownToken
     popup.title:SetText("Level "..after.level.."!")
@@ -96,12 +170,21 @@ local function Show(before,after)
     if count==0 then
         popup.note:SetText("Character stats are unavailable on this client.")
     else popup.note:SetText("Current character totals, including equipment and effects.") end
-    popup:SetHeight(117+count*23+66)
-    popup.hint:SetText("Drag to move  |  Closes after 20 seconds")
+    popup.before,popup.after,popup.spellOffset=before,after,0
+    popup.statBottom=117+count*23
+    UpdateSpells()
     Portrait(); popup:Show()
-    C_Timer.After(20,function() if shownToken==token and popup then popup:Hide() end end)
+    local function Close()
+        if shownToken~=token or not popup or not popup:IsShown() then return end
+        local ok,over=false,false
+        if popup.IsMouseOver then ok,over=pcall(popup.IsMouseOver,popup) end
+        if ok and not (issecretvalue and issecretvalue(over)) and over==true then C_Timer.After(5,Close)
+        else popup:Hide() end
+    end
+    C_Timer.After(20,Close)
 end
 local function DisplayReady()
+    if not TC.LevelPopupEnabled() then ready=nil; return end
     if not ready or (InCombatLockdown and InCombatLockdown()) then return end
     local result=ready; ready=nil
     Show(result.before,result.after)
@@ -112,7 +195,7 @@ local function Sample()
     if snapshot.level and (not baseline or not baseline.level or snapshot.level==baseline.level) then baseline=snapshot end
 end
 local events=CreateFrame("Frame")
-for _,event in ipairs({"PLAYER_LOGIN","PLAYER_LEVEL_UP","PLAYER_LEVEL_CHANGED","PLAYER_REGEN_ENABLED","UNIT_STATS","UNIT_MAXHEALTH","UNIT_MAXPOWER","PLAYER_EQUIPMENT_CHANGED","UNIT_PORTRAIT_UPDATE"}) do
+for _,event in ipairs({"PLAYER_LOGIN","PLAYER_LEVEL_UP","PLAYER_LEVEL_CHANGED","PLAYER_REGEN_ENABLED","UNIT_STATS","UNIT_MAXHEALTH","UNIT_MAXPOWER","PLAYER_EQUIPMENT_CHANGED","UNIT_PORTRAIT_UPDATE","SPELL_DATA_LOAD_RESULT","SPELLS_CHANGED"}) do
     pcall(events.RegisterEvent,events,event)
 end
 events:SetScript("OnEvent",function(_,event,arg,newLevel,real)
@@ -132,7 +215,7 @@ events:SetScript("OnEvent",function(_,event,arg,newLevel,real)
         local previous=pending and pending.before or ready and ready.before or baseline
         if previous and previous.level and level<=previous.level then return end
         if pending and level<=pending.level then return end
-        local work={before=previous,level=level,attempts=0}; pending=work
+        local work={before=previous,level=level,attempts=0,show=TC.LevelPopupEnabled()}; pending=work
         local function Finish()
             if pending~=work then return end
             work.attempts=work.attempts+1
@@ -140,10 +223,12 @@ events:SetScript("OnEvent",function(_,event,arg,newLevel,real)
             if after.level~=level and work.attempts<12 then C_Timer.After(0.5,Finish); return end
             pending=nil
             if after.level~=level then return end
-            baseline=after; ready={before=previous,after=after}; DisplayReady()
+            baseline=after
+            if work.show then ready={before=previous,after=after}; DisplayReady() end
         end
         C_Timer.After(1,Finish)
     elseif event=="PLAYER_REGEN_ENABLED" then DisplayReady(); Sample()
+    elseif event=="SPELL_DATA_LOAD_RESULT" or event=="SPELLS_CHANGED" then if popup and popup:IsShown() then UpdateSpells() end
     elseif event=="UNIT_PORTRAIT_UPDATE" then if arg=="player" then Portrait() end
     elseif event=="PLAYER_EQUIPMENT_CHANGED" or arg=="player" then Sample() end
 end)

@@ -1,4 +1,14 @@
-# The Commune — 0.4.59
+# The Commune — 0.4.60
+
+## Level-up controls and class training (0.4.60)
+
+The level-up popup now has a small Disable future popups button and a reminder that /commune levelup toggles it back on or off. The preference is saved per character and works outside a guild. Disabling hides the current popup and cancels any deferred celebration, while live stat tracking continues for the next time you enable it. Guild level news is unaffected.
+
+On even levels, a scrollable New class training section lists unlearned class trainer spells and ranks unlocked at that level. Rapidly coalesced levels include each crossed even level. The list filters race, faction, known ranks and unavailable talent prerequisites; earlier-rank or skill prerequisites are noted in the tooltip. Spell names, rank text, icons and tooltips come from the client, with asynchronous loading where supported. All entries can be reached by scrolling, and the popup stays open while hovered for reading.
+
+The nine-class Forever trainer dataset is adapted from the MIT-licensed [What's Training?](https://github.com/fusionpit/WhatsTraining/tree/59763c2105428ccf99926919824c23d850bfbaa4/Classes/Camelot), pinned to commit 59763c2105428ccf99926919824c23d850bfbaa4. The source and full license are included in LEVEL-SPELLS-LICENSE.txt. This is bundled data, not an addon or library dependency. Quest rewards, pet training, professions and weapon skills are separate and are not included; trainer availability may also depend on local prerequisites and future game-data changes.
+
+Offline checks cover all nine class tables, restrictions, missing spell data, scrolling, disabled/deferred popups and character-specific settings. Actual names/tooltips and training availability still need in-game verification.
 
 
 ## Installable through addon managers (0.4.59)
