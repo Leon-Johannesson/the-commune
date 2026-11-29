@@ -72,11 +72,15 @@ On the owner's Windows workstation, run `pwsh -File scripts/Post-Version.ps1 -Zi
 
 ## Publishing to addon managers
 
-The Discord thread is no longer the only channel. Pushing a tag publishes a GitHub release, and the WowUp Hub reads GitHub releases, so a tag is all WowUp needs.
+Every addon update must ship as a new published GitHub release so WowUp can offer the update. This includes bug fixes, UI changes, and internal/performance changes to the installed addon. Pushing commits to `main`, copying files locally, or posting a Discord ZIP alone does not complete an addon update. The owner authorizes this release process for each addon update; do not wait for a separate publishing request. Documentation/instruction-only changes outside the installed addon do not require an addon version or release.
 
-1. Land the version bump on `main` first — all three places above, plus `Summary.lua` and the new `README.md` history section.
-2. Tag and push it: `git tag v0.4.58 && git push origin v0.4.58`.
-3. `.github/workflows/release.yml` refuses the tag unless `TheCommune.toc` and `Core.lua` both match it and `README.md` has a section for that version. It then packages `TheCommune-<version>-forever.zip` and publishes a release using that section as the notes.
+1. Bump the addon version consistently in `Core.lua`, `TheCommune.toc`, and the `README.md` title/history for every addon update. Update `Summary.lua` according to the player-facing note rule above. Test the change and land it on `main` first.
+2. Create and push a fresh matching tag, `v<version>` (for example, `git tag v0.4.71` then `git push origin v0.4.71`). Never reuse or move a released tag.
+3. `.github/workflows/release.yml` validates the tag against the addon versions and README history, builds `TheCommune-<version>-forever.zip`, generates `release.json` declaring the Forever flavor/interface, and publishes both assets with the release notes.
+4. Wait for that tag's release workflow to finish successfully. Then verify the GitHub release is published (not a draft or prerelease), has the expected tag, and contains both `TheCommune-<version>-forever.zip` and `release.json` with matching version, filename, Forever flavor, and interface. A successful tag push alone is not proof that the release exists.
+5. Do not report the update as published or available to WowUp until those checks pass. If packaging/publication fails, investigate and finish the release where possible; otherwise explicitly report the failure and that WowUp cannot receive the new version yet. Keep the existing Discord release step as well.
+
+WowUp checks published GitHub releases rather than the latest branch contents. No separate WowUp upload is required after the verified GitHub release; players receive it when WowUp refreshes its release information.
 
 The `-forever` suffix is how WowUp matches a non-Retail game flavour. `TheCommune/` must stay at the archive root; every installer depends on it.
 
