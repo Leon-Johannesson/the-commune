@@ -1,8 +1,8 @@
 local _, TC = ...
-local bubble, state, currentStore
+local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.68",
-    text = "Guild-chat level milestones now include 10-40 every five levels, then every even level, with a special 60 message."
+    version = "0.4.69",
+    text = "The login reminder now closes automatically after 10 seconds; /commune summary stays open until closed."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
@@ -158,7 +158,7 @@ local function Build()
     bubble.patchText:SetText(latestUpdate.text)
 end
 
-function TC.ShowSummary()
+function TC.ShowSummary(autoClose)
     if not TC.store or not TC.guildKey then return end
     if InInstance() then
         TC.UpdateSummary()
@@ -166,10 +166,18 @@ function TC.ShowSummary()
     end
     if not bubble then Build() end
     TC.UpdateSummary(); bubble:Show()
+    displayToken={}
+    local token=displayToken
+    if autoClose then
+        C_Timer.After(10,function()
+            -- A manual reopen owns its own display and must survive old timers.
+            if displayToken==token then bubble:Hide() end
+        end)
+    end
 end
 
 function TC.StartSummary()
-    TC.ShowSummary()
+    TC.ShowSummary(true)
 end
 
 local events=CreateFrame("Frame")

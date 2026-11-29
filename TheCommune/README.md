@@ -1,4 +1,8 @@
-# The Commune — 0.4.68
+# The Commune — 0.4.69
+
+## Ten-second login reminder (0.4.69)
+
+The small reminder now hides automatically ten seconds after login or UI reload. Opening /commune summary manually keeps it open until closed, and an older login timer cannot close that manual view. Automatic hiding preserves unread request/project indicators. The reminder still stays suppressed inside instances and never reopens from sync updates, delayed guild information or leaving an instance.
 
 ## Guild-chat level milestones (0.4.68)
 
