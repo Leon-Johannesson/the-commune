@@ -1,4 +1,12 @@
-# The Commune — 0.4.67
+# The Commune — 0.4.68
+
+## Guild-chat level milestones (0.4.68)
+
+Level announcements now attempt real guild chat at 10, 15, 20, 25, 30, 35 and 40, then every even level after 40. Level 60 has its own celebration: [The Commune] Level 60! The leveling is over. The legend begins. For the Commune!
+
+Only the leveling character attempts the message, directly from its level event. Duplicate events and login/reload never repeat a milestone. The old addon-channel level messages are no longer sent or printed. If Forever blocks the automated guild send or chat is locked, Announce in guild on the level-up window prepares a /g message; press Enter to send it. /commune announce offers the same fallback when popups are disabled. Your current chat draft is preserved. A guild-chat echo confirms delivery; nil API returns mean submitted, not proven delivery, and are never automatically retried. After five seconds without confirmation, the manual fallback becomes available. Fallbacks are session-only and cancelled when the guild changes.
+
+Offline checks cover milestone selection, duplicate events, guild-chat submission/confirmation, blocked sends, manual drafts, combat restrictions and popup controls. Live delivery still needs an in-game check because Forever restricts automated guild chat differently across clients.
 
 ## Login-only reminder (0.4.67)
 

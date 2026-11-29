@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore
 local latestUpdate = {
-    version = "0.4.67",
-    text = "The reminder opens only on login, reload, or /commune summary."
+    version = "0.4.68",
+    text = "Guild-chat level milestones now include 10-40 every five levels, then every even level, with a special 60 message."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

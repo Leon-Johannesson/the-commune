@@ -543,6 +543,7 @@ SlashCmdList.THECOMMUNE = function(command)
     TC.RefreshGuildMembership()
     command = (command or ""):match("^%s*(.-)%s*$"):lower()
     if command=="levelup" then TC.ToggleLevelPopup(); return end
+    if command=="announce" then TC.ComposeLevelAnnouncement(); return end
     if not TC.guildKey and command~="" and command~="resize" and command~="debug" then TC.GetMainWindow():Show(); TC.Refresh(); return end
     if command=="quiz" or command=="wordle" or command=="credits" or command=="hitlist" or command=="scores" or command=="pvp" or command=="aim" then TC.OpenSocial(command); return end
     if command == "sync" then TC.Query(true); return end

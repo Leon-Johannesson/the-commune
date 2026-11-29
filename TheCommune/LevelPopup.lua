@@ -47,12 +47,18 @@ local function Portrait()
 end
 local function UpdateSpells()
     if not popup or not popup.after then return end
+    local news=TC.LevelAnnouncementState and TC.LevelAnnouncementState(popup.after.level)
+    local extra=news and 26 or 0
+    popup.announce:SetShown(news~=nil)
+    popup.announce:SetText(news=="unavailable" and "Guild changed - cancelled" or news=="sent" and "Announced in guild" or news=="submitted" and "Guild chat submitted" or "Announce in guild (Enter to send)")
+    popup.announce:SetEnabled(news=="manual")
+    popup.note:SetPoint("BOTTOMLEFT",20,64+extra)
     local previous=popup.before and popup.before.level or popup.after.level-1
     local even=math.floor(popup.after.level/2)>math.floor(previous/2)
     popup.spells:SetShown(even)
-    if not even then popup:SetHeight(popup.statBottom+104); return end
+    if not even then popup:SetHeight(popup.statBottom+104+extra); return end
     local rows,available=TC.NewLevelSpells(previous,popup.after.level)
-    local room=(UIParent:GetHeight() or 768)-popup.statBottom-104-90
+    local room=(UIParent:GetHeight() or 768)-popup.statBottom-104-extra-90
     local visible=math.max(1,math.min(4,math.floor((room-40)/24)))
     popup.spellOffset=math.max(0,math.min(popup.spellOffset or 0,math.max(0,#rows-visible)))
     popup.spells:SetPoint("TOPLEFT",20,-popup.statBottom-8)
@@ -71,7 +77,10 @@ local function UpdateSpells()
     popup.spells.hint:SetText(not available and "Training data unavailable for this class." or #rows==0 and
         "No unlearned trainer spells at this level." or #rows>visible and
         ((popup.spellOffset+1).."-"..(popup.spellOffset+count).." of "..#rows.."  |  Scroll; hover for details") or "Hover a spell for details and prerequisites")
-    popup:SetHeight(popup.statBottom+104+40+count*24)
+    popup:SetHeight(popup.statBottom+104+extra+40+count*24)
+end
+function TC.UpdateLevelAnnouncementButton()
+    if popup and popup.after then UpdateSpells() end
 end
 local function Build()
     popup=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
@@ -136,6 +145,9 @@ local function Build()
     end
     popup.note=Label(popup,""); popup.note:SetPoint("BOTTOMLEFT",20,64); popup.note:SetWidth(274)
     popup.note:SetWordWrap(true); popup.note:SetHeight(30); popup.note:SetTextColor(0.57,0.60,0.56)
+    popup.announce=CreateFrame("Button",nil,popup,"BackdropTemplate")
+    TC.StyleButton(popup.announce); popup.announce:SetSize(274,20); popup.announce:SetPoint("BOTTOM",0,64)
+    popup.announce:SetScript("OnClick",function() TC.ComposeLevelAnnouncement() end)
     popup.disable=CreateFrame("Button",nil,popup,"BackdropTemplate")
     TC.StyleButton(popup.disable); popup.disable:SetSize(142,20); popup.disable:SetPoint("BOTTOM",0,37)
     popup.disable:SetText("Disable future popups")
