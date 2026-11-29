@@ -109,7 +109,7 @@ local function LoadSelection(entry)
     loadedReceived = fields.received:GetText()
     fields.purpose:SetText(r and r.purpose or "")
     fields.delivery:SetText(r and r.delivery or "Mail or trade to me")
-    window.editorTitle:SetText(entry and ("Request by " .. TC.DisplayName(entry.owner)) or "New request")
+    window.editorTitle:SetText(entry and ("Request by " .. TC.DisplayName(entry.owner).."  |  Published: "..TC.RequestDate(r)) or "New request")
     window.feedback:SetText(entry and not TC.CanEditRequest(entry.owner) and "You can mark this done; the requester must confirm completion." or "")
     SetEditable(not entry or TC.CanEditRequest(entry.owner))
     UpdateItem(); TC.Refresh()
@@ -129,6 +129,9 @@ local function CreateRow(i)
     row.highlight:SetColorTexture(0.3, 0.7, 0.5, 0.2)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     row.owner = Label(row, "", 0, 0)
+    row.published = Label(row, "", 0, 0)
+    row.published:SetFontObject("GameFontDisableSmall")
+    row.published:SetTextColor(0.57,0.60,0.56)
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.item = Label(row, "", 0, 0)
@@ -141,6 +144,7 @@ local function CreateRow(i)
         if not self.entry then return end
         local r = self.entry.request
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:SetHyperlink("item:" .. r.item)
+        GameTooltip:AddLine("Published: "..TC.RequestDate(r,true)..(r.createdKnown and " (local time)" or ""),0.7,0.7,0.7)
         GameTooltip:AddLine("Received: " .. r.received .. " / " .. r.quantity, 1, 1, 1)
         local names=TC.RequestMarkNames(self.entry.owner,self.entry.slot)
         if #names>0 then
@@ -196,6 +200,7 @@ function TC.Refresh()
                 items[r.item] = item
             end
             row.owner:SetText(entry.displayName)
+            row.published:SetText(TC.RequestDate(r))
             row.icon:SetTexture(item.icon or 134400)
             row.item:SetText(item.name)
             local marked=#TC.RequestMarkNames(entry.owner,entry.slot)>0
@@ -266,7 +271,8 @@ Layout = function()
         if not list[i] then list[i] = CreateRow(i) end
         local row = list[i]
         Place(row, 24, -182 - (i - 1) * 30, content, 30)
-        Place(row.owner, 4, -9, ownerWidth - 12)
+        Place(row.owner, 4, -2, ownerWidth - 12)
+        Place(row.published, 4, -17, ownerWidth - 12, 12)
         Place(row.icon, itemX, -4, 22, 22)
         Place(row.item, itemX + 30, -9, itemWidth - 38)
         Place(row.need, needX, -9, 74)
@@ -381,7 +387,7 @@ local function Build()
             selectedRequest={owner=editingOwner,slot=slot}
             loadedReceived = fields.received:GetText()
             window.delete:Enable(); UpdateCloseButton()
-            window.editorTitle:SetText("Request by " .. TC.DisplayName(editingOwner))
+            window.editorTitle:SetText("Request by " .. TC.DisplayName(editingOwner).."  |  Published: "..TC.RequestDate(TC.store.owners[editingOwner][slot]))
             window.feedback:SetText("Saved. " .. (TC.guildKey and "Queued for guild sharing." or "Personal request."))
             TC.Refresh()
         else window.feedback:SetText(err) end

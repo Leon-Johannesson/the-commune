@@ -2,8 +2,8 @@ local _, TC = ...
 local bubble, state, currentStore
 local deferredByInstance=false
 local latestUpdate = {
-    version = "0.4.60",
-    text = "Level-up popups now list new class training; /commune levelup toggles them."
+    version = "0.4.61",
+    text = "Requests now show their publication date, with the full timestamp on hover."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -1,6 +1,6 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.60"
+TC.version = "0.4.61"
 TC.limit = 20
 
 function TC.Print(message)
@@ -207,6 +207,13 @@ function TC.CanEditRequest(owner)
     return owner == TC.owner or (TC.db and TC.db.characters and TC.db.characters[owner] == true) or false
 end
 
+function TC.RequestDate(request,full)
+    local stamp=request and request.createdKnown and TC.Integer(request.created,1,time()+86400)
+    if not stamp or type(date)~="function" then return "Date unknown" end
+    local ok,text=pcall(date,full and "%Y-%m-%d %H:%M" or "%Y-%m-%d",stamp)
+    return ok and type(text)=="string" and text or "Date unknown"
+end
+
 function TC.Rows(filter, query, includeClosed)
     local rows = {}
     if not TC.store then return rows end
@@ -257,11 +264,14 @@ function TC.Save(slot, data, owner)
     end
     if not slot then return nil, "You have 20 active requests. Close one before adding another." end
     local previous = slots[slot]
+    local published = time()
     local revision = TC.NextRevision(previous and previous.revision)
+    local continuing=editingExisting and previous and TC.IsActive(previous) and previous.item==item
     -- Keep the legacy wire fields empty for compatibility with older clients.
     slots[slot] = TC.StampSnapshot({ item = item, quantity = quantity, received = received, ongoing = false,
         expires = 0, revision = revision,
-        created = editingExisting and previous and TC.IsActive(previous) and previous.item==item and (previous.created or previous.revision) or revision,
+        created = continuing and (previous.created or previous.revision) or published,
+        createdKnown = not continuing or previous.createdKnown or false,
         purpose = TC.Clean(data.purpose, 64), craft = "", delivery = TC.Clean(data.delivery, 40) },false)
     TC.BroadcastSlot(slot, owner)
     TC.RequestsChanged()

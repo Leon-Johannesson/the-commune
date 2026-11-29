@@ -56,7 +56,7 @@ function TC.Encode(slot, r, legacy)
     if r.deleted then return table.concat({"D", slot, r.revision}, "\t") end
     local body = table.concat({"R", slot, r.revision, r.item, r.quantity, r.received, r.expires,
         r.ongoing and "1" or "0", r.purpose, r.craft, r.delivery}, "\t")
-    return not legacy and r.created and (body.."\t"..r.created) or body
+    return not legacy and r.createdKnown and r.created and (body.."\t"..r.created) or body
 end
 
 function TC.Decode(message)
@@ -112,7 +112,7 @@ function TC.BroadcastSlot(slot, owner)
         return
     end
     local r=TC.store.owners[owner][slot]
-    if r.created and not r.deleted then Enqueue("request-new:"..slot,TC.Encode(slot,r)) end
+    if r.createdKnown and r.created and not r.deleted then Enqueue("request-new:"..slot,TC.Encode(slot,r)) end
     if r.deleted and pending["request-new:"..slot] then Enqueue("request-new:"..slot,TC.Encode(slot,r)) end
     Enqueue(tostring(slot),TC.Encode(slot,r,true))
 end
@@ -210,9 +210,9 @@ function TC.ApplyRequest(slot,r,sender,relayed)
     local newer=TC.SnapshotNewer(previous,r,relayed,previous and TC.RequestKey(slot,previous),TC.RequestKey(slot,r))
     if newer then
         if not r.created and not r.deleted then
-            r.created=previous and not previous.deleted and previous.item==r.item and
-                (previous.created or previous.revision) or r.revision
-            r.createdKnown=previous and previous.createdKnown or false
+            local same=previous and not previous.deleted and previous.item==r.item
+            r.created=same and (previous.created or previous.revision) or r.revision
+            r.createdKnown=same and previous.createdKnown or false
         end
         TC.store.owners[sender][slot] = TC.StampSnapshot(r,relayed)
         stats.applied = stats.applied + 1

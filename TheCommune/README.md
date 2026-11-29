@@ -1,4 +1,12 @@
-# The Commune — 0.4.60
+# The Commune — 0.4.61
+
+## Request publication dates (0.4.61)
+
+Each request row now shows its published date below the requester. Hover the row for its full publication date and time in your local timezone; the selected request's editor title also includes the date. The layout stays the same width.
+
+New requests store a known creation timestamp from the real clock. Editing or closing an open request keeps that original date. Reopening a closed request, reusing a slot or changing the requested item starts a new publication date. Older requests without known creation metadata show Date unknown, including after an ordinary edit; the addon does not invent a date from an old revision counter.
+
+Creation metadata continues through the existing optional request field and cache sharing. Estimated timestamps on legacy records are no longer advertised as known creation dates, while the original legacy packet is still sent for older clients. Existing recorded creation dates remain usable. Offline checks cover timestamp preservation, legacy fallback, synchronization, completion marks and layout; the new text still needs an in-game visual check.
 
 ## Level-up controls and class training (0.4.60)
 
