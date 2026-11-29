@@ -2,8 +2,8 @@ local _, TC = ...
 local bubble, state, currentStore
 local deferredByInstance=false
 local latestUpdate = {
-    version = "0.4.61",
-    text = "Requests now show their publication date, with the full timestamp on hover."
+    version = "0.4.62",
+    text = "PvP stats now sort by deaths, with the +/-2 row stat removed."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

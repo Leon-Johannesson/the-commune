@@ -153,6 +153,7 @@ function TC.PvPRows(mode)
     for _,r in ipairs(rows) do if counts[r.label]>1 then r.label=r.label.." ("..(r.owner:match("%-(.+)$") or r.owner)..")" end end
     local function Score(row)
         if mode=="hero" or mode=="shame" then return row[mode] end
+        if mode=="deaths" then return row.stats.deaths or -1 end
         return row.stats.honorKills or row.stats.total
     end
     table.sort(rows,function(a,b)

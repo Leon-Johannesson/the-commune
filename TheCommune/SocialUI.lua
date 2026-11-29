@@ -206,7 +206,7 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.sortButtons={}
-    for i,entry in ipairs({{"kills","Honorable kills"},{"hero","Hero"},{"shame","Shame"}}) do
+    for i,entry in ipairs({{"kills","Honorable kills"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"}}) do
         local button=Button(v,entry[2],0,0,112,function(self)
             v.mode=self.mode; v.offset=0; TC.RefreshSocialWindow()
         end)
@@ -327,7 +327,7 @@ function TC.RefreshSocialWindow()
             local r=i<=(p.visible or 7) and rows[p.offset+i]; b.owner=r and r.owner
             if r then
                 local s=r.stats
-                b:SetText(r.label.." | Honorable kills: "..(s.honorKills~=nil and s.honorKills or "?").." | Deaths: "..(s.deaths~=nil and (s.deaths..(s.deathsLifetime and "" or "*")) or "?").." | Hero: "..r.hero.." | Shame: "..r.shame.." | ±2: "..s.fair)
+                b:SetText(r.label.." | Honorable kills: "..(s.honorKills~=nil and s.honorKills or "?").." | Deaths: "..(s.deaths~=nil and (s.deaths..(s.deathsLifetime and "" or "*")) or "?").." | Hero: "..r.hero.." | Shame: "..r.shame)
                 b:Show()
             else b:Hide() end
         end

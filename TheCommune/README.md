@@ -1,4 +1,10 @@
-# The Commune — 0.4.61
+# The Commune — 0.4.62
+
+## PvP death sorting (0.4.62)
+
+The PvP Stats page now has a Deaths sort button, showing the highest recorded death count first. Unknown counts sort below known counts, including zero, with character names breaking ties consistently. These are the same all-cause death totals already displayed on the page; lifetime versus addon-tracked totals retain their existing labels.
+
+The separate +/-2 statistic is removed from the player rows, and the four sort buttons are centered across the page. Saved kill-gap counters and the wire protocol remain compatible with older clients. Offline checks cover sorting and the minimum/default/large layouts; the new layout still needs an in-game visual check.
 
 ## Request publication dates (0.4.61)
 
