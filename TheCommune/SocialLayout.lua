@@ -44,17 +44,25 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     TC.PositionWordInput(w)
-    local c=pages.credits; local half=(content-24)/2
-    Place(c.info,left,80,content,32)
-    c.visible=math.min(8,math.max(1,math.floor((height-290)/32)))
-    for i,b in ipairs(c.rows) do Place(b,left,126+(i-1)*32,half,28) end
-    Field(c.amount,left+half+24,104,half)
-    Place(c.transfer,left+half+24,170,(half-8)/2,28)
-    Place(c.award,left+half+32+(half-8)/2,170,(half-8)/2,28)
-    Place(c.message,left,height-164,content,36); Place(c.history,left,height-116,content,100)
-    local s=pages.scores
-    Place(s.body,left,84,content,height-150); s.body:SetJustifyH("CENTER")
-    Place(s.sync,width/2-70,height-48,140,28)
+    local c=pages.credits
+    local creditRowWidth=content-20
+    local creditNameWidth=math.floor(creditRowWidth*0.40)
+    local creditNumberWidth=(creditRowWidth-creditNameWidth-16)/3
+    local creditKeys={"player","quiz","wordle","credits"}
+    for i,header in ipairs(c.headers) do
+        local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
+        Place(header,left+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
+    end
+    c.visible=math.min(#c.rows,math.max(1,math.floor((height-168)/32)))
+    for i,b in ipairs(c.rows) do
+        Place(b,left,110+(i-1)*32,creditRowWidth,28)
+        for column,key in ipairs(creditKeys) do
+            local x=column==1 and 8 or creditNameWidth+8+(column-2)*creditNumberWidth
+            Place(b.columns[key],x,4,column==1 and creditNameWidth-12 or creditNumberWidth-12,20)
+        end
+    end
+    Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
+    Place(c.sync,width/2-70,height-48,140,28)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.36)

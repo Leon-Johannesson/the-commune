@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.69",
-    text = "The login reminder now closes automatically after 10 seconds; /commune summary stays open until closed."
+    version = "0.4.70",
+    text = "Social Credits now includes Guild Scores in a sortable table with larger numbers."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

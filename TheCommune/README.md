@@ -1,4 +1,10 @@
-# The Commune — 0.4.69
+# The Commune — 0.4.70
+
+## Combined Social Credits and Guild Scores (0.4.70)
+
+Guild Scores is now part of the Social Credits tab. The combined page uses aligned Player, Quiz, Wordle and Credits columns, larger 14-point numbers, clickable grey sorting headings with direction markers, and a visible scrollbar. Quiz shows lifetime correct/answered, Wordle shows wins/played, and Credits shows the current balance. Click a heading again to reverse sorting; names also sort alphabetically.
+
+The separate Guild Scores tab, guild-master credit editing controls, and explanatory earning text are removed from this page. Existing wallets, scores, history records and credit permission checks are preserved. /commune scores still opens the combined page, and Sync guild remains available.
 
 ## Ten-second login reminder (0.4.69)
 

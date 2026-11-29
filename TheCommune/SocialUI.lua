@@ -43,9 +43,9 @@ local function Build()
     window.tabs={}
     window.balance=Label(window,"",20,-42,700)
     pages={}
-    for i,name in ipairs({"quiz","wordle","credits","scores","pvp","aim"}) do
+    for i,name in ipairs({"quiz","wordle","credits","pvp","aim"}) do
         local page=CreateFrame("Frame",nil,window); page:SetAllPoints(window); page:Hide(); pages[name]=page
-        local title=({quiz="Daily Quiz",wordle="Daily Wordle",credits="Social Credits",scores="Guild Scores",pvp="PvP Stats",aim="Aim trainer"})[name]
+        local title=({quiz="Daily Quiz",wordle="Daily Wordle",credits="Social Credits",pvp="PvP Stats",aim="Aim trainer"})[name]
         window.tabs[i]=Button(window,title,20+(i-1)*122,-68,116,function() TC.OpenSocial(name) end)
     end
     local q=pages.quiz; q.slot=1
@@ -181,28 +181,50 @@ local function Build()
     w.miniArea:EnableMouseWheel(true)
     w.miniArea:SetScript("OnMouseWheel",function(_,delta) w.boardOffset=math.max(0,w.boardOffset-delta*2); TC.RefreshSocialWindow() end)
 
-    local c=pages.credits
-    c.info=Label(c,"",24,-112,720,40)
-    c.rows={}; c.offset=0
-    for i=1,8 do
-        c.rows[i]=Button(c,"",24,-162-(i-1)*30,360,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
+    local c=pages.credits; c.offset=0; c.mode="credits"; c.ascending=false
+    c.headers={}
+    for i,entry in ipairs({{"name","PLAYER","Player"},{"quiz","QUIZ","Lifetime correct / answered"},
+        {"wordle","WORDLE","Lifetime wins / played"},{"credits","CREDITS","Social Credit balance"}}) do
+        local header=CreateFrame("Button",nil,c)
+        header.mode,header.title=entry[1],entry[2]
+        header.label=Label(header,entry[2],0,0)
+        header.label:SetAllPoints(); header.label:SetFontObject("GameFontHighlightSmall")
+        header.label:SetTextColor(0.57,0.60,0.56)
+        if i>1 then header.label:SetJustifyH("RIGHT") end
+        header:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+        header:SetScript("OnClick",function(self)
+            if c.mode==self.mode then c.ascending=not c.ascending
+            else c.mode=self.mode; c.ascending=self.mode=="name" end
+            c.offset=0; TC.RefreshSocialWindow()
+        end)
+        local description=entry[3]
+        header:SetScript("OnEnter",function(self)
+            GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(description)
+            GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66); GameTooltip:Show()
+        end)
+        header:SetScript("OnLeave",function() GameTooltip:Hide() end)
+        c.headers[i]=header
     end
-    c:EnableMouseWheel(true); c:SetScript("OnMouseWheel",function(_,delta) c.offset=math.max(0,c.offset-delta*3); TC.RefreshSocialWindow() end)
-    c.amount=Edit(c,"Amount",420,-164,180,5); c.amount:SetText("1")
-    c.transfer=Button(c,"Remove credits",420,-224,125,function()
-        local ok,err=TC.AdjustCredits(c.selected,c.amount:GetText(),true); c.message:SetText(ok and "Credits removed." or err)
-    end)
-    c.award=Button(c,"Add credits",556,-224,150,function()
-        local ok,err=TC.AdjustCredits(c.selected,c.amount:GetText(),false); c.message:SetText(ok and "Credits added." or err)
-    end)
-    c.message=Label(c,"",24,-432,700,45)
-    c.history=Label(c,"",24,-488,700,104); c.history:SetFontObject("GameFontHighlightSmall")
-
-    local s=pages.scores
-
-    s.body=Label(s,"",24,-160,700,380)
-    s.body:SetFontObject("GameFontHighlight")
-    s.sync=Button(s,"Sync guild",24,-554,140,function() TC.Query(true) end)
+    c.rows={}
+    local function Scroll(_,delta) c.offset=math.max(0,c.offset-delta*3); TC.RefreshSocialWindow() end
+    for i=1,20 do
+        local row=Button(c,"",24,-110-(i-1)*32,720,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
+        row.columns={}
+        for _,key in ipairs({"player","quiz","wordle","credits"}) do
+            local field=Label(row,"",0,0)
+            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
+            if key~="player" then
+                local font,_,flags=field:GetFont()
+                if font then field:SetFont(font,14,flags) end
+                field:SetJustifyH("RIGHT")
+            end
+            field:SetTextColor(0.82,0.77,0.66); row.columns[key]=field
+        end
+        row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",Scroll); c.rows[i]=row
+    end
+    c:EnableMouseWheel(true); c:SetScript("OnMouseWheel",Scroll)
+    c.scrollBar=TC.AttachScrollBar(c,function(value) c.offset=value; TC.RefreshSocialWindow() end)
+    c.sync=Button(c,"Sync guild",24,-554,140,function() TC.Query(true) end)
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
@@ -334,20 +356,28 @@ function TC.RefreshSocialWindow()
         p.header:SetText(d.wordleResult and (d.wordleResult<=6 and ("Solved in "..d.wordleResult.."! +"..(d.wordleCredits or 2).." Social Credits") or "Finished for today") or ("Guess "..active.." of 6"))
         if finished then p.entry:ClearFocus(); p.message:SetText("Today's word: "..TC.WordAnswer():upper()) end
     elseif current=="credits" then
-        local p=pages.credits; local rows=TC.ScoreRows(); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 8)))
-        local isGM=TC.IsGuildMaster(TC.owner)==true
-        p.info:SetText(isGM and "" or "Only the guild master can adjust credits.")
+        local p=pages.credits; local rows=TC.ScoreRows(p.mode,p.ascending)
+        p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 8)))
+        p.scrollBar.Refresh(#rows,p.visible or 8,p.offset)
+        for _,header in ipairs(p.headers) do
+            local active=header.mode==p.mode
+            header.label:SetText(header.title..(active and (p.ascending and " ^" or " v") or ""))
+            if active then header.label:SetTextColor(0.47,0.84,0.68)
+            else header.label:SetTextColor(0.57,0.60,0.56) end
+        end
         for i,b in ipairs(p.rows) do
             local entry=i<=(p.visible or 8) and rows[p.offset+i]; b.account=entry and entry.account
-            if entry then b:SetText((entry.account==p.selected and "> " or "")..entry.profile.name.."  -  "..entry.balance.." SC"); b:Show() else b:Hide() end
+            if entry then
+                local profile=entry.profile
+                b.columns.player:SetText(profile.name)
+                if entry.account==p.selected then b.columns.player:SetTextColor(0.47,0.84,0.68)
+                else b.columns.player:SetTextColor(0.82,0.77,0.66) end
+                b.columns.quiz:SetText(profile.qc.." / "..profile.qa)
+                b.columns.wordle:SetText(profile.ww.." / "..profile.wp)
+                b.columns.credits:SetText(entry.balance); b:Show()
+            else b:Hide() end
         end
-        p.award:SetEnabled(isGM)
-        p.transfer:SetEnabled(isGM)
-        p.amount:SetEnabled(isGM)
-        local lines={}; for i,event in ipairs(TC.db.fun.history or {}) do if i>6 then break end; lines[#lines+1]=event.text end
-        p.history:SetText(table.concat(lines,"\n"))
     elseif current=="aim" then TC.RefreshAim(pages.aim)
-    elseif current=="scores" then pages.scores.body:SetText(ScoreText(20))
     elseif current=="pvp" then
         local p=pages.pvp; local rows=TC.PvPRows(p.mode,p.ascending); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 7)))
         p.scrollBar.Refresh(#rows,p.visible or 7,p.offset)
@@ -386,7 +416,8 @@ function TC.OpenSocial(page)
     if not TC.store or not TC.db.fun then TC.Print("Please wait until login finishes."); return end
     if not TC.guildKey then TC.GetMainWindow():Show(); TC.Refresh(); return end
     if page=="hitlist" then TC.GetMainWindow():Show(); TC.ShowPage("hitlist"); return end
-    page=pages and pages[page] and page or ((page=="quiz" or page=="wordle" or page=="credits" or page=="pvp" or page=="aim") and page or "scores")
+    if page=="scores" then page="credits" end
+    page=pages and pages[page] and page or ((page=="quiz" or page=="wordle" or page=="credits" or page=="pvp" or page=="aim") and page or "credits")
     if not window then Build() end
     TC.EnterSocial()
     current=page; for name,p in pairs(pages) do p:SetShown(name==page) end

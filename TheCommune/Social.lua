@@ -219,11 +219,27 @@ function TC.BuyTitle(key)
     end
     TC.db.fun.title=key; Changed(); return true
 end
-function TC.ScoreRows()
+function TC.ScoreRows(mode,ascending)
     local rows={}
     for account,p in pairs(TC.store.social.accounts) do rows[#rows+1]={account=account,profile=p,balance=TC.CreditBalance(account)} end
-    table.sort(rows,function(a,b) if a.profile.qc~=b.profile.qc then return a.profile.qc>b.profile.qc end
-        if a.profile.ww~=b.profile.ww then return a.profile.ww>b.profile.ww end return a.profile.name<b.profile.name end)
+    if mode=="name" or mode=="quiz" or mode=="wordle" or mode=="credits" then
+        local function Value(row)
+            if mode=="name" then return TC.FoldPlayerName(row.profile.name) end
+            if mode=="quiz" then return row.profile.qc end
+            if mode=="wordle" then return row.profile.ww end
+            return row.balance
+        end
+        table.sort(rows,function(a,b)
+            local av,bv=Value(a),Value(b)
+            if av~=bv then if ascending then return av<bv else return av>bv end end
+            local an,bn=TC.FoldPlayerName(a.profile.name),TC.FoldPlayerName(b.profile.name)
+            if an~=bn then return an<bn end
+            return a.account<b.account
+        end)
+    else
+        table.sort(rows,function(a,b) if a.profile.qc~=b.profile.qc then return a.profile.qc>b.profile.qc end
+            if a.profile.ww~=b.profile.ww then return a.profile.ww>b.profile.ww end return a.profile.name<b.profile.name end)
+    end
     return rows
 end
 function TC.BroadcastSocial()
