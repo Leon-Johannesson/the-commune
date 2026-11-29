@@ -1,4 +1,10 @@
-# The Commune — 0.4.64
+# The Commune — 0.4.65
+
+## Larger PvP numbers and sortable headings (0.4.65)
+
+PvP numeric stats now use a larger 14-point font while keeping their aligned columns. The separate sort-button row is gone: click the grey column headings to sort directly. The active heading is highlighted with an up/down marker; click it again to reverse the order. Player names can also be sorted alphabetically. Unknown death totals remain last in either direction.
+
+The shorter Honor kills heading avoids truncation on small windows, with the full name in its hover tooltip. The list uses the freed space, and selection, scrolling and death-source indicators are preserved.
 
 ## Aligned PvP columns (0.4.64)
 

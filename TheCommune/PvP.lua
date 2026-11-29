@@ -139,7 +139,7 @@ function TC.ReceivePvP(message,sender)
     end
     if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end; return true
 end
-function TC.PvPRows(mode)
+function TC.PvPRows(mode,ascending)
     local rows={}
     for owner,p in pairs(TC.store.social.pvp or {}) do
         -- The existing -3 to -5 bucket is ambiguous. Only the exact -5
@@ -157,8 +157,12 @@ function TC.PvPRows(mode)
         return row.stats.honorKills or row.stats.total
     end
     table.sort(rows,function(a,b)
-        local x,y=Score(a),Score(b)
-        if x~=y then return x>y end; return a.owner<b.owner
+        if mode=="deaths" and (a.stats.deaths==nil)~=(b.stats.deaths==nil) then return a.stats.deaths~=nil end
+        local x,y
+        if mode=="name" then x,y=TC.FoldPlayerName(a.label),TC.FoldPlayerName(b.label)
+        else x,y=Score(a),Score(b) end
+        if x~=y then if ascending then return x<y end; return x>y end
+        return a.owner<b.owner
     end)
     return rows
 end

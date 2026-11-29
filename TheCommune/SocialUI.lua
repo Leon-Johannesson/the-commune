@@ -205,18 +205,27 @@ local function Build()
     s.sync=Button(s,"Sync guild",24,-554,140,function() TC.Query(true) end)
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
-    v.sortButtons={}
-    for i,entry in ipairs({{"kills","Honorable kills"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"}}) do
-        local button=Button(v,entry[2],0,0,112,function(self)
-            v.mode=self.mode; v.offset=0; TC.RefreshSocialWindow()
+    v.ascending=false; v.headers={}
+    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"deaths","DEATHS"},{"hero","HERO"},{"shame","SHAME"}}) do
+        local header=CreateFrame("Button",nil,v)
+        header.mode,header.title=entry[1],entry[2]
+        header.label=Label(header,entry[2],0,0)
+        header.label:SetAllPoints(); header.label:SetFontObject("GameFontHighlightSmall")
+        header.label:SetTextColor(0.57,0.60,0.56)
+        if i>1 then header.label:SetJustifyH("RIGHT") end
+        header:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+        header:SetScript("OnClick",function(self)
+            if v.mode==self.mode then v.ascending=not v.ascending
+            else v.mode=self.mode; v.ascending=self.mode=="name" end
+            v.offset=0; TC.RefreshSocialWindow()
         end)
-        button.mode=entry[1]; v.sortButtons[i]=button
-    end
-    v.headers={}
-    for i,title in ipairs({"PLAYER","HONORABLE KILLS","DEATHS","HERO","SHAME"}) do
-        local header=Label(v,title,0,0)
-        header:SetFontObject("GameFontHighlightSmall"); header:SetTextColor(0.57,0.60,0.56)
-        if i>1 then header:SetJustifyH("RIGHT") end
+        header:SetScript("OnEnter",function(self)
+            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+            GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
+            GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66)
+            GameTooltip:Show()
+        end)
+        header:SetScript("OnLeave",function() GameTooltip:Hide() end)
         v.headers[i]=header
     end
     v.rows={}
@@ -225,7 +234,11 @@ local function Build()
         v.rows[i].columns={}
         for _,key in ipairs({"player","kills","deaths","hero","shame"}) do
             local field=Label(v.rows[i],"",0,0)
-            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightSmall")
+            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
+            if key~="player" then
+                local font,_,flags=field:GetFont()
+                if font then field:SetFont(font,14,flags) end
+            end
             field:SetTextColor(0.82,0.77,0.66)
             if key~="player" then field:SetJustifyH("RIGHT") end
             v.rows[i].columns[key]=field
@@ -336,12 +349,17 @@ function TC.RefreshSocialWindow()
     elseif current=="aim" then TC.RefreshAim(pages.aim)
     elseif current=="scores" then pages.scores.body:SetText(ScoreText(20))
     elseif current=="pvp" then
-        local p=pages.pvp; local rows=TC.PvPRows(p.mode); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 7)))
+        local p=pages.pvp; local rows=TC.PvPRows(p.mode,p.ascending); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 7)))
         p.scrollBar.Refresh(#rows,p.visible or 7,p.offset)
         local selected
         for _,r in ipairs(rows) do if r.owner==p.selected then selected=r; break end end
         p.tracking:SetText(TC.PvPStatus())
-        for _,button in ipairs(p.sortButtons) do button:SetEnabled(button.mode~=p.mode) end
+        for _,header in ipairs(p.headers) do
+            local active=header.mode==p.mode
+            header.label:SetText(header.title..(active and (p.ascending and " ^" or " v") or ""))
+            if active then header.label:SetTextColor(0.47,0.84,0.68)
+            else header.label:SetTextColor(0.57,0.60,0.56) end
+        end
         for i,b in ipairs(p.rows) do
             local r=i<=(p.visible or 7) and rows[p.offset+i]; b.owner=r and r.owner
             if r then
