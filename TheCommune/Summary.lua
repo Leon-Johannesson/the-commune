@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.70",
-    text = "Social Credits now includes Guild Scores in a sortable table with larger numbers."
+    version = "0.4.71",
+    text = "Lists now show more rows as you enlarge the window, including hitlist, armory and guild-fun results."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

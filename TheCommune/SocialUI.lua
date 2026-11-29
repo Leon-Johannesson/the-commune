@@ -71,28 +71,30 @@ local function Build()
         q.boardOffset=math.max(0,q.boardOffset-delta); TC.RefreshSocialWindow()
     end
     q.guildArea:EnableMouseWheel(true); q.guildArea:SetScript("OnMouseWheel",ScrollQuiz)
-    for i=1,6 do
-        local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(172,40); row:SetPoint("TOPLEFT",0,-42-(i-1)*44)
-        row.name=Label(row,"",0,0,128,16); row.name:SetFontObject("GameFontHighlightSmall")
-        row.score=Label(row,"",132,0,40,16); row.score:SetJustifyH("RIGHT")
-        row.tiles={}
-        for slot=1,5 do
-            local tile=CreateFrame("Frame",nil,row,"BackdropTemplate")
-            tile:SetSize(19,17); tile:SetPoint("TOPLEFT",(slot-1)*23,-19)
-            tile:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
-            tile.mark=tile:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); tile.mark:SetPoint("CENTER")
-            row.tiles[slot]=tile
+    function q.EnsureRows(count)
+        for i=#q.guildRows+1,count do
+            local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(172,40); row:SetPoint("TOPLEFT",0,-42-(i-1)*44)
+            row.name=Label(row,"",0,0,128,16); row.name:SetFontObject("GameFontHighlightSmall")
+            row.score=Label(row,"",132,0,40,16); row.score:SetJustifyH("RIGHT")
+            row.tiles={}
+            for slot=1,5 do
+                local tile=CreateFrame("Frame",nil,row,"BackdropTemplate")
+                tile:SetSize(19,17); tile:SetPoint("TOPLEFT",(slot-1)*23,-19)
+                tile:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+                tile.mark=tile:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); tile.mark:SetPoint("CENTER")
+                row.tiles[slot]=tile
+            end
+            row:EnableMouse(true); row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",ScrollQuiz)
+            row:SetScript("OnEnter",function(self)
+                if not self.entry then return end
+                local s=self.entry.score
+                GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(self.entry.name)
+                GameTooltip:AddLine(s.correct.." correct, "..(s.answered-s.correct).." wrong, "..(s.total-s.answered).." unanswered.",0.85,0.85,0.85,true)
+                GameTooltip:Show()
+            end)
+            row:SetScript("OnLeave",function() GameTooltip:Hide() end)
+            q.guildRows[i]=row
         end
-        row:EnableMouse(true); row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",ScrollQuiz)
-        row:SetScript("OnEnter",function(self)
-            if not self.entry then return end
-            local s=self.entry.score
-            GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(self.entry.name)
-            GameTooltip:AddLine(s.correct.." correct, "..(s.answered-s.correct).." wrong, "..(s.total-s.answered).." unanswered.",0.85,0.85,0.85,true)
-            GameTooltip:Show()
-        end)
-        row:SetScript("OnLeave",function() GameTooltip:Hide() end)
-        q.guildRows[i]=row
     end
     q.guildHint=Label(q.guildArea,"No shared results yet.",0,-310,172,32)
     q.guildHint:SetFontObject("GameFontDisableSmall")
@@ -167,16 +169,18 @@ local function Build()
     w.miniArea=CreateFrame("Frame",nil,w); w.miniArea:SetSize(172,260)
     w.miniHeading=Label(w.miniArea,"Guild solves",0,16,172,16)
     w.miniBoards={}; w.boardOffset=0
-    for i=1,6 do
-        local mini=CreateFrame("Frame",nil,w.miniArea); mini:SetSize(82,74)
-        mini:SetPoint("TOPLEFT",((i-1)%2)*86,-math.floor((i-1)/2)*80)
-        mini.name=Label(mini,"",0,0,82,14); mini.name:SetFontObject("GameFontHighlightSmall")
-        mini.cells={}
-        for row=1,6 do for col=1,5 do
-            local tile=mini:CreateTexture(nil,"ARTWORK"); tile:SetSize(7,7); tile:SetPoint("TOPLEFT",(col-1)*9,-16-(row-1)*9)
-            mini.cells[(row-1)*5+col]=tile
-        end end
-        w.miniBoards[i]=mini
+    function w.EnsureRows(count)
+        for i=#w.miniBoards+1,count do
+            local mini=CreateFrame("Frame",nil,w.miniArea); mini:SetSize(82,74)
+            mini:SetPoint("TOPLEFT",((i-1)%2)*86,-math.floor((i-1)/2)*80)
+            mini.name=Label(mini,"",0,0,82,14); mini.name:SetFontObject("GameFontHighlightSmall")
+            mini.cells={}
+            for row=1,6 do for col=1,5 do
+                local tile=mini:CreateTexture(nil,"ARTWORK"); tile:SetSize(7,7); tile:SetPoint("TOPLEFT",(col-1)*9,-16-(row-1)*9)
+                mini.cells[(row-1)*5+col]=tile
+            end end
+            w.miniBoards[i]=mini
+        end
     end
     w.miniArea:EnableMouseWheel(true)
     w.miniArea:SetScript("OnMouseWheel",function(_,delta) w.boardOffset=math.max(0,w.boardOffset-delta*2); TC.RefreshSocialWindow() end)
@@ -207,20 +211,22 @@ local function Build()
     end
     c.rows={}
     local function Scroll(_,delta) c.offset=math.max(0,c.offset-delta*3); TC.RefreshSocialWindow() end
-    for i=1,20 do
-        local row=Button(c,"",24,-110-(i-1)*32,720,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
-        row.columns={}
-        for _,key in ipairs({"player","quiz","wordle","credits"}) do
-            local field=Label(row,"",0,0)
-            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
-            if key~="player" then
-                local font,_,flags=field:GetFont()
-                if font then field:SetFont(font,14,flags) end
-                field:SetJustifyH("RIGHT")
+    function c.EnsureRows(count)
+        for i=#c.rows+1,count do
+            local row=Button(c,"",24,-110-(i-1)*32,720,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
+            row.columns={}
+            for _,key in ipairs({"player","quiz","wordle","credits"}) do
+                local field=Label(row,"",0,0)
+                field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
+                if key~="player" then
+                    local font,_,flags=field:GetFont()
+                    if font then field:SetFont(font,14,flags) end
+                    field:SetJustifyH("RIGHT")
+                end
+                field:SetTextColor(0.82,0.77,0.66); row.columns[key]=field
             end
-            field:SetTextColor(0.82,0.77,0.66); row.columns[key]=field
+            row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",Scroll); c.rows[i]=row
         end
-        row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",Scroll); c.rows[i]=row
     end
     c:EnableMouseWheel(true); c:SetScript("OnMouseWheel",Scroll)
     c.scrollBar=TC.AttachScrollBar(c,function(value) c.offset=value; TC.RefreshSocialWindow() end)
@@ -251,22 +257,24 @@ local function Build()
         v.headers[i]=header
     end
     v.rows={}
-    for i=1,7 do
-        v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
-        v.rows[i].columns={}
-        for _,key in ipairs({"player","kills","deaths","hero","shame"}) do
-            local field=Label(v.rows[i],"",0,0)
-            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
-            if key~="player" then
-                local font,_,flags=field:GetFont()
-                if font then field:SetFont(font,14,flags) end
+    function v.EnsureRows(count)
+        for i=#v.rows+1,count do
+            v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+            v.rows[i].columns={}
+            for _,key in ipairs({"player","kills","deaths","hero","shame"}) do
+                local field=Label(v.rows[i],"",0,0)
+                field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
+                if key~="player" then
+                    local font,_,flags=field:GetFont()
+                    if font then field:SetFont(font,14,flags) end
+                end
+                field:SetTextColor(0.82,0.77,0.66)
+                if key~="player" then field:SetJustifyH("RIGHT") end
+                v.rows[i].columns[key]=field
             end
-            field:SetTextColor(0.82,0.77,0.66)
-            if key~="player" then field:SetJustifyH("RIGHT") end
-            v.rows[i].columns[key]=field
+            v.rows[i]:EnableMouseWheel(true)
+            v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
         end
-        v.rows[i]:EnableMouseWheel(true)
-        v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     end
     v:EnableMouseWheel(true); v:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     v.scrollBar=TC.AttachScrollBar(v,function(value) v.offset=value; TC.RefreshSocialWindow() end)
@@ -294,9 +302,9 @@ function TC.RefreshSocialWindow()
         p.message:SetText(a and ((a.correct and "Correct! +1 Social Credit.\n" or "Not quite.\n").."Answer: "..question.answer.."\n"..question.explanation) or "")
         local boards=TC.QuizBoards()
         if p.boardDay~=TC.DayID() then p.boardDay=TC.DayID(); p.boardOffset=0 end
-        p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-6))
+        p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
         for i,row in ipairs(p.guildRows) do
-            local entry=boards[p.boardOffset+i]; row.entry=entry; row:SetShown(entry~=nil)
+            local entry=i<=(p.boardVisible or 6) and boards[p.boardOffset+i] or nil; row.entry=entry; row:SetShown(entry~=nil)
             if entry then
                 local s=entry.score
                 row.name:SetText(entry.own and "You" or entry.name); row.score:SetText(s.correct.."/"..s.total)
@@ -309,8 +317,8 @@ function TC.RefreshSocialWindow()
                 end
             end
         end
-        p.guildHint:SetText(#boards==0 and "No shared results yet." or (#boards>6 and
-            ((p.boardOffset+1).."-"..math.min(#boards,p.boardOffset+6).." of "..#boards.."  |  Scroll") or ""))
+        p.guildHint:SetText(#boards==0 and "No shared results yet." or (#boards>(p.boardVisible or 6) and
+            ((p.boardOffset+1).."-"..math.min(#boards,p.boardOffset+(p.boardVisible or 6)).." of "..#boards.."  |  Scroll") or ""))
     elseif current=="wordle" then
         local p=pages.wordle; local letters={}; local active=#d.guesses+1
         local _,day=TC.DailyState()
@@ -337,10 +345,10 @@ function TC.RefreshSocialWindow()
             local value=letters[key]; local c=value~=nil and colours[value] or {0.44,0.46,0.48}
             b:SetBackdropColor(c[1],c[2],c[3],1); b:SetEnabled(not finished)
         end
-        local boards=TC.WordBoards(); p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-6))
+        local boards=TC.WordBoards(); p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
         p.miniHeading:SetShown(#boards>0)
         for i,mini in ipairs(p.miniBoards) do
-            local entry=boards[p.boardOffset+i]; mini:SetShown(entry~=nil)
+            local entry=i<=(p.boardVisible or 6) and boards[p.boardOffset+i] or nil; mini:SetShown(entry~=nil)
             if entry then
                 local result=entry.board.result
                 local status=result==0 and "Playing" or result==7 and "X/6" or (result.."/6")

@@ -1,4 +1,8 @@
-# The Commune — 0.4.70
+# The Commune — 0.4.71
+
+## Lists grow with the window (0.4.71)
+
+Enlarging the addon now expands the hitlist, armory roster, PvP stats, Social Credits table and daily quiz/Wordle guild-result lists instead of leaving space behind fixed row limits. Extra row widgets are created only when needed and reused. Shrinking hides surplus rows and clamps scrolling. Hitlist and guild-fun tables also use the available width. Requests, crafts, projects and zone-death lists retain their existing height-based row layouts. Editors and bottom controls stay below the lists.
 
 ## Combined Social Credits and Guild Scores (0.4.70)
 

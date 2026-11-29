@@ -33,7 +33,9 @@ function TC.BuildArmoryPage(window,H)
         a.message:SetText("Armory sync queued. Guildmates answer over the next few seconds.")
     end)
     a.rows={}
-    for i=1,9 do a.rows[i]=Button(a,"",function(self) a.selected=self.owner; a.Update() end) end
+    function a.EnsureRows(count)
+        for i=#a.rows+1,count do a.rows[i]=Button(a,"",function(self) a.selected=self.owner; a.Update() end) end
+    end
     a:EnableMouseWheel(true)
     a:SetScript("OnMouseWheel",function(_,delta) a.offset=math.max(0,a.offset-delta); a.Update() end)
 
@@ -118,13 +120,14 @@ function TC.BuildArmoryPage(window,H)
 
     function a.Layout()
         local width,height=window:GetWidth(),window:GetHeight()
-        local content=math.min(720,width-48)
+        local content=width-48
         local left=(width-content)/2
         local listWidth=math.min(260,math.floor(content*0.36))
         local paperX=left+listWidth+16
         local paperWidth=content-listWidth-16
         local column=math.floor((paperWidth-16)/2)
-        a.visible=math.min(9,math.max(1,math.floor((height-300)/30)))
+        a.visible=math.max(1,math.floor((height-194)/30))
+        a.EnsureRows(a.visible)
         Place(a.sync,left,106,listWidth,28)
         for i,b in ipairs(a.rows) do
             Place(b,left,146+(i-1)*30,listWidth,26)

@@ -9,10 +9,12 @@ function TC.BuildHitlistPage(window,H)
 
     h.sync=Button(h,"Sync hitlist",function() TC.Query(true); TC.BroadcastHitCache(); h.message:SetText("Hitlist sync queued.") end)
     h.rows={}
-    for i=1,7 do h.rows[i]=Button(h,"",function(self)
-        h.selected=self.entry; h.name:SetText(self.entry.hit.name or self.entry.hit.target:gsub("%-"," ")); h.reason:SetText(self.entry.hit.reason)
-        h.Update()
-    end) end
+    function h.EnsureRows(count)
+        for i=#h.rows+1,count do h.rows[i]=Button(h,"",function(self)
+            h.selected=self.entry; h.name:SetText(self.entry.hit.name or self.entry.hit.target:gsub("%-"," ")); h.reason:SetText(self.entry.hit.reason)
+            h.Update()
+        end) end
+    end
     h:EnableMouseWheel(true); h:SetScript("OnMouseWheel",function(_,delta) h.offset=math.max(0,h.offset-delta*3); h.Update() end)
 
     h.scrollBar=TC.AttachScrollBar(h,function(value) h.offset=value; h.Update() end)
@@ -57,9 +59,10 @@ function TC.BuildHitlistPage(window,H)
     end
     function h.Layout()
         local width,height=window:GetWidth(),window:GetHeight()
-        local content=math.min(720,width-48)
+        local content=width-48
         local left,half=(width-content)/2,(content-24)/2
-        h.visible=math.min(7,math.max(1,math.floor((height-322)/32)))
+        h.visible=math.max(1,math.floor((height-342)/32))
+        h.EnsureRows(h.visible)
         Place(h.sync,left,106,140,28)
         -- Reserve the bar's gutter even when it is hidden, so rows keep their
         -- width instead of reflowing as entries cross the visible count.

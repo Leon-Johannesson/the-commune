@@ -1,6 +1,6 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.70"
+TC.version = "0.4.71"
 TC.limit = 20
 
 function TC.Print(message)

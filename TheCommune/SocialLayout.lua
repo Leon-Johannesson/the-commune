@@ -18,7 +18,7 @@ function TC.LayoutSocialPages(window,main,pages)
     local tabWidth=math.min(116,math.floor((width-40-(count-1)*8)/count))
     local tabX=(width-(tabWidth*count+(count-1)*8))/2
     for i,b in ipairs(window.tabs) do Place(b,tabX+(i-1)*(tabWidth+8),30,tabWidth,26) end
-    local content=math.min(720,width-48); local left=(width-content)/2
+    local content=width-48; local left=(width-content)/2
     TC.LayoutAim(pages.aim,width,height)
     local q=pages.quiz; local top=68+math.max(0,math.floor((height-68-374)/2))
     local quizWidth=content-196; local center=left+quizWidth/2
@@ -27,11 +27,16 @@ function TC.LayoutSocialPages(window,main,pages)
     for i,b in ipairs(q.buttons) do Place(b,left,top+106+(i-1)*40,quizWidth,32) end
     Place(q.message,left,top+270,quizWidth,64); q.message:SetJustifyH("CENTER")
     Place(q.previous,center-128,top+346,120,28); Place(q.next,center+8,top+346,120,28)
-    Place(q.guildArea,left+quizWidth+24,top,172,344)
+    q.boardVisible=math.max(1,math.floor((height-68-90)/44))
+    q.EnsureRows(q.boardVisible)
+    Place(q.guildArea,left+quizWidth+24,68,172,height-80)
+    Place(q.guildHint,0,42+q.boardVisible*44+4,172,32)
     local w=pages.wordle; top=68+math.max(0,math.floor((height-68-400)/2))
     Place(w.header,12,top,width-24,18); Place(w.message,12,top+18,width-24,18)
     w.gridX=(width-216)/2; w.gridY=top+36
-    if w.miniArea then Place(w.miniArea,width-184,w.gridY,172,260) end
+    w.boardVisible=math.max(1,math.floor((height-118)/80))*2
+    w.EnsureRows(w.boardVisible)
+    Place(w.miniArea,width-184,100,172,height-112)
     for row=1,6 do for col=1,5 do Place(w.cells[row][col],w.gridX+(col-1)*44,w.gridY+(row-1)*44,40,40) end end
     for row,letters in ipairs({"QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
         local keys={}; if row==3 then keys[#keys+1]="ENTER" end
@@ -53,7 +58,8 @@ function TC.LayoutSocialPages(window,main,pages)
         local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
         Place(header,left+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
     end
-    c.visible=math.min(#c.rows,math.max(1,math.floor((height-168)/32)))
+    c.visible=math.max(1,math.floor((height-168)/32))
+    c.EnsureRows(c.visible)
     for i,b in ipairs(c.rows) do
         Place(b,left,110+(i-1)*32,creditRowWidth,28)
         for column,key in ipairs(creditKeys) do
@@ -72,7 +78,8 @@ function TC.LayoutSocialPages(window,main,pages)
         local x=i==1 and 8 or nameWidth+8+(i-2)*numberWidth
         Place(header,left+x,82,i==1 and nameWidth-12 or numberWidth-12,22)
     end
-    v.visible=math.min(7,math.max(1,math.floor((height-236)/32)))
+    v.visible=math.max(1,math.floor((height-236)/32))
+    v.EnsureRows(v.visible)
     for i,b in ipairs(v.rows) do
         Place(b,left,110+(i-1)*32,rowWidth,28)
         for column,key in ipairs(keys) do
