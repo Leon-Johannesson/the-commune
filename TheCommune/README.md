@@ -1,4 +1,8 @@
-# The Commune — 0.4.63
+# The Commune — 0.4.64
+
+## Aligned PvP columns (0.4.64)
+
+The PvP Stats page now has separate Player, Honorable kills, Deaths, Hero and Shame columns. Player names align left, numbers align right beneath their headings, and the widths resize with the window. Longer names no longer shift the other players' stats out of alignment. Sorting, player selection, the visible scrollbar and existing unknown/tracked-death indicators are retained.
 
 ## Visible PvP scrollbar (0.4.63)
 

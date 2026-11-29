@@ -212,9 +212,24 @@ local function Build()
         end)
         button.mode=entry[1]; v.sortButtons[i]=button
     end
+    v.headers={}
+    for i,title in ipairs({"PLAYER","HONORABLE KILLS","DEATHS","HERO","SHAME"}) do
+        local header=Label(v,title,0,0)
+        header:SetFontObject("GameFontHighlightSmall"); header:SetTextColor(0.57,0.60,0.56)
+        if i>1 then header:SetJustifyH("RIGHT") end
+        v.headers[i]=header
+    end
     v.rows={}
     for i=1,7 do
         v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+        v.rows[i].columns={}
+        for _,key in ipairs({"player","kills","deaths","hero","shame"}) do
+            local field=Label(v.rows[i],"",0,0)
+            field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightSmall")
+            field:SetTextColor(0.82,0.77,0.66)
+            if key~="player" then field:SetJustifyH("RIGHT") end
+            v.rows[i].columns[key]=field
+        end
         v.rows[i]:EnableMouseWheel(true)
         v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     end
@@ -331,7 +346,10 @@ function TC.RefreshSocialWindow()
             local r=i<=(p.visible or 7) and rows[p.offset+i]; b.owner=r and r.owner
             if r then
                 local s=r.stats
-                b:SetText(r.label.." | Honorable kills: "..(s.honorKills~=nil and s.honorKills or "?").." | Deaths: "..(s.deaths~=nil and (s.deaths..(s.deathsLifetime and "" or "*")) or "?").." | Hero: "..r.hero.." | Shame: "..r.shame)
+                b.columns.player:SetText(r.label)
+                b.columns.kills:SetText(s.honorKills~=nil and s.honorKills or "?")
+                b.columns.deaths:SetText(s.deaths~=nil and (s.deaths..(s.deathsLifetime and "" or "*")) or "?")
+                b.columns.hero:SetText(r.hero); b.columns.shame:SetText(r.shame)
                 b:Show()
             else b:Hide() end
         end

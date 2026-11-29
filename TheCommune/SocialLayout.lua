@@ -57,8 +57,22 @@ function TC.LayoutSocialPages(window,main,pages)
     Place(s.sync,width/2-70,height-48,140,28)
     local v=pages.pvp
     for i,button in ipairs(v.sortButtons) do Place(button,width/2-(#v.sortButtons*120-8)/2+(i-1)*120,80,112,28) end
-    v.visible=math.min(7,math.max(1,math.floor((height-248)/32)))
-    for i,b in ipairs(v.rows) do Place(b,left,122+(i-1)*32,content-20,28) end
-    Place(v.scrollBar,left+content-12,122,12,v.visible*32-4)
+    local rowWidth=content-20
+    local nameWidth=math.floor(rowWidth*0.36)
+    local numberWidth=(rowWidth-nameWidth-16)/4
+    local keys={"player","kills","deaths","hero","shame"}
+    for i,header in ipairs(v.headers) do
+        local x=i==1 and 8 or nameWidth+8+(i-2)*numberWidth
+        Place(header,left+x,116,i==1 and nameWidth-12 or numberWidth-12,18)
+    end
+    v.visible=math.min(7,math.max(1,math.floor((height-268)/32)))
+    for i,b in ipairs(v.rows) do
+        Place(b,left,142+(i-1)*32,rowWidth,28)
+        for column,key in ipairs(keys) do
+            local x=column==1 and 8 or nameWidth+8+(column-2)*numberWidth
+            Place(b.columns[key],x,6,column==1 and nameWidth-12 or numberWidth-12,16)
+        end
+    end
+    Place(v.scrollBar,left+content-12,142,12,v.visible*32-4)
     Place(v.detail,left,height-112,content,68); Place(v.tracking,left,height-40,content,32)
 end
