@@ -58,6 +58,7 @@ function TC.LayoutSocialPages(window,main,pages)
     local v=pages.pvp
     for i,button in ipairs(v.sortButtons) do Place(button,width/2-(#v.sortButtons*120-8)/2+(i-1)*120,80,112,28) end
     v.visible=math.min(7,math.max(1,math.floor((height-248)/32)))
-    for i,b in ipairs(v.rows) do Place(b,left,122+(i-1)*32,content,28) end
+    for i,b in ipairs(v.rows) do Place(b,left,122+(i-1)*32,content-20,28) end
+    Place(v.scrollBar,left+content-12,122,12,v.visible*32-4)
     Place(v.detail,left,height-112,content,68); Place(v.tracking,left,height-40,content,32)
 end

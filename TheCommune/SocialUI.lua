@@ -215,8 +215,11 @@ local function Build()
     v.rows={}
     for i=1,7 do
         v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+        v.rows[i]:EnableMouseWheel(true)
+        v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     end
     v:EnableMouseWheel(true); v:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
+    v.scrollBar=TC.AttachScrollBar(v,function(value) v.offset=value; TC.RefreshSocialWindow() end)
     v.detail=Label(v,"Select a player for the level-gap breakdown.",24,-464,720,112)
     v.detail:SetFontObject("GameFontHighlightSmall")
     v.tracking=Label(v,"",24,-592,720,38); v.tracking:SetFontObject("GameFontDisableSmall")
@@ -319,6 +322,7 @@ function TC.RefreshSocialWindow()
     elseif current=="scores" then pages.scores.body:SetText(ScoreText(20))
     elseif current=="pvp" then
         local p=pages.pvp; local rows=TC.PvPRows(p.mode); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 7)))
+        p.scrollBar.Refresh(#rows,p.visible or 7,p.offset)
         local selected
         for _,r in ipairs(rows) do if r.owner==p.selected then selected=r; break end end
         p.tracking:SetText(TC.PvPStatus())

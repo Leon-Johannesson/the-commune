@@ -1,4 +1,8 @@
-# The Commune — 0.4.62
+# The Commune — 0.4.63
+
+## Visible PvP scrollbar (0.4.63)
+
+The PvP Stats list now uses the same draggable scrollbar as the other guild pages. It appears whenever more players exist than the visible rows, follows mouse-wheel scrolling, and resets with the selected sort. The rows leave space for the bar, and it hides when the full list fits. Mouse-wheel scrolling also works directly over a player row.
 
 ## PvP death sorting (0.4.62)
 
