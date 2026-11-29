@@ -1,4 +1,8 @@
-# The Commune — 0.4.66
+# The Commune — 0.4.67
+
+## Login-only reminder (0.4.67)
+
+The small reminder now opens only on login, UI reload, or /commune summary. New requests/projects and delayed guild information no longer open it, and leaving an instance never brings it back. Counts and unread indicators still update. Instance suppression remains: entering an instance hides the reminder, and login or the command inside an instance does not queue a later popup.
 
 ## Keep level-up windows open (0.4.66)
 

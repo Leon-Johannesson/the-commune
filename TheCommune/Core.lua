@@ -1,6 +1,6 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.66"
+TC.version = "0.4.67"
 TC.limit = 20
 
 function TC.Print(message)
@@ -349,10 +349,8 @@ events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 pcall(events.RegisterEvent, events, "GUILD_RANKS_UPDATE")
 events:RegisterEvent("MERCHANT_SHOW")
 local function RefreshGuild()
-    local previous=TC.guildKey
     if TC.SetGuild(true) then
         TC.ResetSync()
-        if not previous and TC.guildKey then TC.ShowSummary() end
     elseif TC.Refresh then TC.Refresh() end
 end
 local retryScheduled

@@ -1,9 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore
-local deferredByInstance=false
 local latestUpdate = {
-    version = "0.4.66",
-    text = "Level-up windows now stay open until you close them."
+    version = "0.4.67",
+    text = "The reminder opens only on login, reload, or /commune summary."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
@@ -48,7 +47,7 @@ function TC.UpdateSummary()
     if not TC.store then return end
     local first=false
     if currentStore~=TC.store or not state then first=StateForStore() end
-    local requests,projects,newArrival=0,0,false
+    local requests,projects=0,0
     local activeRequests,activeProjects={},{}
     for owner,slots in pairs(TC.store.owners) do
         for slot,r in pairs(slots) do
@@ -60,7 +59,7 @@ function TC.UpdateSummary()
                 local created=r.created or (known and known.created) or r.revision
                 local createdKnown=r.created~=nil and r.createdKnown~=false
                 local isNew=not known or not known.active or known.item~=r.item or (createdKnown and known.createdKnown and created>known.created)
-                if isNew and not first and owner~=TC.owner then state.unreadRequests[key]=true; newArrival=true end
+                if isNew and not first and owner~=TC.owner then state.unreadRequests[key]=true end
                 state.requests[key]={created=math.max(created,known and known.created or 0),createdKnown=createdKnown,item=r.item,active=true}
             elseif known then known.active=false end
         end
@@ -69,7 +68,7 @@ function TC.UpdateSummary()
     for id,p in pairs(TC.store.projects or {}) do
         if not p.deleted and p.received<p.quantity then
             projects=projects+1; activeProjects[id]=true
-            if not state.projects[id] and not first and p.writer~=TC.owner then state.unreadProjects[id]=true; newArrival=true end
+            if not state.projects[id] and not first and p.writer~=TC.owner then state.unreadProjects[id]=true end
             state.projects[id]=true
         end
     end
@@ -77,7 +76,6 @@ function TC.UpdateSummary()
     for id in pairs(state.unreadProjects) do if not activeProjects[id] then state.unreadProjects[id]=nil end end
     TC.summaryCounts={requests=requests,projects=projects,newRequests=NumberOf(state.unreadRequests),newProjects=NumberOf(state.unreadProjects)}
     local inside=InInstance()
-    if inside and newArrival then deferredByInstance=true end
     if bubble then
         bubble.requests:SetText("Requests: "..requests); bubble.projects:SetText("Projects: "..projects)
         local parts={}
@@ -89,9 +87,8 @@ function TC.UpdateSummary()
         LayoutPatchNote(#parts)
         TC.UpdateSummaryDaily()
         if inside then
-            if bubble:IsShown() then deferredByInstance=true end
             bubble:Hide()
-        elseif newArrival then bubble:Show() end
+        end
     end
 end
 
@@ -103,7 +100,6 @@ function TC.UpdateSummaryDaily()
 end
 
 function TC.DismissSummary()
-    deferredByInstance=false
     if state then state.unreadRequests={}; state.unreadProjects={} end
     if bubble then bubble:Hide() end
     TC.UpdateSummary()
@@ -165,11 +161,9 @@ end
 function TC.ShowSummary()
     if not TC.store or not TC.guildKey then return end
     if InInstance() then
-        deferredByInstance=true
         TC.UpdateSummary()
         return
     end
-    deferredByInstance=false
     if not bubble then Build() end
     TC.UpdateSummary(); bubble:Show()
 end
@@ -183,8 +177,6 @@ events:RegisterEvent("PLAYER_ENTERING_WORLD")
 events:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 events:SetScript("OnEvent",function()
     if InInstance() then
-        if bubble and bubble:IsShown() then deferredByInstance=true; bubble:Hide() end
-    elseif deferredByInstance and TC.guildKey then
-        TC.ShowSummary()
+        if bubble then bubble:Hide() end
     end
 end)
