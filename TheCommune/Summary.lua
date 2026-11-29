@@ -2,8 +2,8 @@ local _, TC = ...
 local bubble, state, currentStore
 local deferredByInstance=false
 local latestUpdate = {
-    version = "0.4.65",
-    text = "PvP numbers are larger; click column headings to sort and reverse the order."
+    version = "0.4.66",
+    text = "Level-up windows now stay open until you close them."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

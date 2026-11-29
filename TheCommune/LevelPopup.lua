@@ -1,5 +1,5 @@
 local _, TC = ...
-local popup, baseline, pending, ready, shownToken
+local popup, baseline, pending, ready
 local fields={{"health","Max health"},{"mana","Max mana"},{"strength","Strength"},{"agility","Agility"},
     {"stamina","Stamina"},{"intellect","Intellect"},{"spirit","Spirit"}}
 
@@ -147,7 +147,6 @@ end
 local function Show(before,after)
     if not TC.LevelPopupEnabled() then return end
     if not popup then Build() end
-    shownToken={}; local token=shownToken
     popup.title:SetText("Level "..after.level.."!")
     popup.subtitle:SetText(before and before.level and ("Level "..before.level.."  >  "..after.level) or "Your character has grown")
     local count=0
@@ -174,14 +173,6 @@ local function Show(before,after)
     popup.statBottom=117+count*23
     UpdateSpells()
     Portrait(); popup:Show()
-    local function Close()
-        if shownToken~=token or not popup or not popup:IsShown() then return end
-        local ok,over=false,false
-        if popup.IsMouseOver then ok,over=pcall(popup.IsMouseOver,popup) end
-        if ok and not (issecretvalue and issecretvalue(over)) and over==true then C_Timer.After(5,Close)
-        else popup:Hide() end
-    end
-    C_Timer.After(20,Close)
 end
 local function DisplayReady()
     if not TC.LevelPopupEnabled() then ready=nil; return end

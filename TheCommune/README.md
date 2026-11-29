@@ -1,4 +1,10 @@
-# The Commune — 0.4.65
+# The Commune — 0.4.66
+
+## Keep level-up windows open (0.4.66)
+
+The level-up window no longer closes on a timer. Stats and newly unlocked class training stay visible until you close the window or disable future popups.
+
+The small login reminder also opens for newly discovered guild requests/projects, delayed guild membership, and reminders deferred while inside an instance. Its existing triggers are unchanged.
 
 ## Larger PvP numbers and sortable headings (0.4.65)
 
