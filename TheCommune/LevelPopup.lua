@@ -104,8 +104,26 @@ local function Build()
         end
     end
     popup.portrait=face
-    local close=CreateFrame("Button",nil,popup,"UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT",0,0); close:SetScript("OnClick",function() popup:Hide() end)
+    local function Close() popup:Hide() end
+    local function CloseButton(text,width)
+        local button=CreateFrame("Button",nil,popup,"BackdropTemplate")
+        TC.StyleButton(button); button:SetSize(width,26); button:SetText(text)
+        button:EnableMouse(true); button:RegisterForClicks("LeftButtonUp")
+        if button.SetPropagateMouseClicks then button:SetPropagateMouseClicks(false) end
+        -- Close on press: dragging/raising a window must not steal the release
+        -- before a template's click handler gets to dismiss it.
+        button:SetScript("OnMouseDown",function(_,mouse) if mouse=="LeftButton" then Close() end end)
+        button:SetScript("OnClick",Close)
+        return button
+    end
+    popup.close=CloseButton("X",26); popup.close:SetPoint("TOPRIGHT",-6,-6)
+    popup.dismiss=CloseButton("Close",78); popup.dismiss:SetPoint("BOTTOMRIGHT",-20,34)
+    local function RaiseCloseButtons()
+        local level=popup:GetFrameLevel()+20
+        popup.close:SetFrameLevel(level); popup.dismiss:SetFrameLevel(level)
+    end
+    popup:HookScript("OnShow",RaiseCloseButtons)
+    RaiseCloseButtons()
     popup.kicker=Label(popup,"THE COMMUNE"); popup.kicker:SetPoint("TOP",0,-47)
     popup.kicker:SetTextColor(0.47,0.84,0.68)
     popup.title=Label(popup,"", "GameFontHighlightLarge"); popup.title:SetPoint("TOP",0,-67)
@@ -150,7 +168,7 @@ local function Build()
     TC.StyleButton(popup.announce); popup.announce:SetSize(274,20); popup.announce:SetPoint("BOTTOM",0,64)
     popup.announce:SetScript("OnClick",function() TC.ComposeLevelAnnouncement() end)
     popup.disable=CreateFrame("Button",nil,popup,"BackdropTemplate")
-    TC.StyleButton(popup.disable); popup.disable:SetSize(142,20); popup.disable:SetPoint("BOTTOM",0,37)
+    TC.StyleButton(popup.disable); popup.disable:SetSize(186,26); popup.disable:SetPoint("BOTTOMLEFT",20,34)
     popup.disable:SetText("Disable future popups")
     popup.disable:SetScript("OnClick",function() TC.ToggleLevelPopup(false) end)
     popup.hint=Label(popup,"/commune levelup toggles this popup"); popup.hint:SetPoint("BOTTOM",0,12); popup.hint:SetTextColor(0.57,0.60,0.56)

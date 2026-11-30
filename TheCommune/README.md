@@ -1,4 +1,8 @@
-# The Commune — 0.4.73
+# The Commune — 0.4.74
+
+## Reliable level-up popup dismissal (0.4.74)
+
+The level-up popup now uses an explicit mouse-enabled X button above its content instead of the close-button template. It dismisses on left mouse-down, so a drag or window raise cannot steal the release before closing. A larger Close button beside Disable future popups provides a second way to dismiss just the current popup. Closing leaves future level-up popups enabled. The 75% background opacity and manual-only dismissal remain.
 
 ## Level-up background opacity (0.4.73)
 

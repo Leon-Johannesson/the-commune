@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.73",
-    text = "The level-up popup background now uses 75% opacity."
+    version = "0.4.74",
+    text = "The level-up popup has a reliable X and a larger Close button for dismissal."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
