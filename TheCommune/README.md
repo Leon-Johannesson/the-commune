@@ -1,4 +1,8 @@
-# The Commune — 0.4.72
+# The Commune — 0.4.73
+
+## Level-up background opacity (0.4.73)
+
+The level-up popup background now uses 75% opacity. Text, portrait, borders and controls retain their normal opacity.
 
 ## Recent player damage counts toward PvP deaths (0.4.72)
 

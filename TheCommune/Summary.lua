@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.72",
-    text = "Deaths count as PvP when the readable recap shows player damage in the final 15 seconds, even if a mob finishes you."
+    version = "0.4.73",
+    text = "The level-up popup background now uses 75% opacity."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
