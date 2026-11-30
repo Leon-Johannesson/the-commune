@@ -1,4 +1,10 @@
-# The Commune — 0.4.71
+# The Commune — 0.4.72
+
+## Recent player damage counts toward PvP deaths (0.4.72)
+
+Zone deaths now count as PvP when the current readable death recap shows positive damage from another player, or an observed player-controlled unit, within 15 seconds before the fatal hit. Melee, ranged, spells and periodic damage count. A mob or environmental finishing hit no longer overrides that recent player participation. Nearby players alone, heals, missed/zero-damage attacks, your own damage/pet, old recap entries and secret values do not provide evidence.
+
+The fatal hit must still belong to the current death. The announcement continues to describe the actual finishing hit, and the hitlist prompt still requires a verified player killer. No protected combat-log event is registered, and no old saved death is reclassified. Forever may expose only a limited recap; if player damage is missing or restricted, the addon cannot infer it. Existing counters and sync packets retain their formats.
 
 ## Lists grow with the window (0.4.71)
 

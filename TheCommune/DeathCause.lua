@@ -57,6 +57,31 @@ local function SpellName(id)
     if type(name) == "string" and name ~= "" then return name end
 end
 
+local damageEvents = {SWING_DAMAGE=true, RANGE_DAMAGE=true, SPELL_DAMAGE=true,
+    SPELL_PERIODIC_DAMAGE=true, DAMAGE_SHIELD=true, DAMAGE_SPLIT=true}
+local function RecentPlayerDamage(events, fatalTime)
+    local player = Safe(UnitGUID, "player")
+    local pet = Safe(UnitGUID, "pet")
+    if type(player) ~= "string" then return false end
+    -- Read only this death's recap, not a nearby unit or an old combat state.
+    -- Player DoTs and observed player-controlled pets count as participation.
+    for i = 1, 100 do
+        local row = Field(events, i)
+        if row == nil then break end
+        if type(row) == "table" and not (issecrettable and issecrettable(row)) then
+            local stamp, amount = Field(row, "timestamp"), Field(row, "amount")
+            local event, guid = Field(row, "event"), Field(row, "sourceGUID")
+            if type(stamp) == "number" and stamp <= fatalTime and fatalTime - stamp <= 15 and
+                type(amount) == "number" and amount > 0 and type(event) == "string" and damageEvents[event] and
+                type(guid) == "string" and guid ~= player and guid ~= pet then
+                local source = observed[guid]
+                if guid:match("^Player%-") or (source and source.cause == "pvp" and GetTime() - source.when <= 30) then return true end
+            end
+        end
+    end
+    return false
+end
+
 local function ReadCause(deathTime)
     local events = C_DeathRecap and Safe(C_DeathRecap.GetRecapEvents)
     if type(events) ~= "table" or (issecrettable and issecrettable(events)) then return end
@@ -70,6 +95,10 @@ local function ReadCause(deathTime)
     local signature = tostring(guid) .. ":" .. stamp .. ":" .. tostring(event)
     if signature == lastFatal then return end
     local detail = {}
+    local recentPvP = RecentPlayerDamage(events, stamp)
+    local function Result(cause)
+        return recentPvP and "pvp" or cause, signature, detail
+    end
     -- A swing has no spell behind it, so naming one would invent a cause.
     if event ~= "SWING_DAMAGE" then detail.spell = SpellName(Field(row, "spellId")) end
     local named = Field(row, "sourceName")
@@ -77,14 +106,15 @@ local function ReadCause(deathTime)
     if event == "ENVIRONMENTAL_DAMAGE" then
         local kind = Field(row, "environmentalType")
         detail.environment = type(kind) == "string" and environments[kind:upper()] or "the world itself"
-        return "pve", signature, detail
+        return Result("pve")
     end
-    if type(guid) ~= "string" then return end
-    if guid == Safe(UnitGUID, "player") then detail.own = true; return "pve", signature, detail end
+    if type(guid) ~= "string" then if recentPvP then return Result("pvp") end; return end
+    if guid == Safe(UnitGUID, "player") then detail.own = true; return Result("pve") end
     local source = observed[guid]
     if source and GetTime() - source.when <= 30 and not detail.source then detail.source = source.name end
-    if guid:match("^Player%-") then return "pvp", signature, detail end
-    if source and GetTime() - source.when <= 30 then return source.cause, signature, detail end
+    if guid:match("^Player%-") then return Result("pvp") end
+    if source and GetTime() - source.when <= 30 then return Result(source.cause) end
+    if recentPvP then return Result("pvp") end
 end
 
 local function Describe(detail)

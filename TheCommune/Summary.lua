@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.71",
-    text = "Lists now show more rows as you enlarge the window, including hitlist, armory and guild-fun results."
+    version = "0.4.72",
+    text = "Deaths count as PvP when the readable recap shows player damage in the final 15 seconds, even if a mob finishes you."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
