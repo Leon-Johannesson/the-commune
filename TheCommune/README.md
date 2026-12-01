@@ -1,4 +1,14 @@
-# The Commune — 0.4.80
+# The Commune — 0.4.81
+
+## Biggest hit records (0.4.81)
+
+PvP Stats has a seventh column, Biggest Hit, sortable like the rest, and the detail line under the table adds your biggest hit and biggest heal in full. Records are shared with the guild the same way honour kills are, so the column ranks everyone running the addon.
+
+The numbers come from Forever's own damage meter rather than from counting hits ourselves. Registering the combat log is forbidden for addons on this client, but the client keeps a meter of its own and exposes it, including the largest single hit it has seen for a character. Every field of a session reads secret while a fight is in progress, so a record is only read once combat ends, a second after the fight, and when the client lifts its combat restriction.
+
+Records only ever climb. A reset meter, a quiet pull or the same session read twice cannot lower one or double anything, and a guildmate's packet is held to the same rule, so a record cannot be talked down by a stale relay. A character who has not shared one yet shows `?`.
+
+`/commune debug` reports your two records and, where they are missing, what the client said: an absent meter API, a hidden session, or simply no finished fight read yet.
 
 ## One click reaches real guild chat (0.4.80)
 

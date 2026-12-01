@@ -52,6 +52,7 @@ function TC.DebugSync()
     if TC.DebugDeathAnnounce then TC.DebugDeathAnnounce() end
     if TC.DebugNativeDeaths then TC.DebugNativeDeaths() end
     if TC.DebugCritUwu then TC.DebugCritUwu() end
+    if TC.DebugRecords then TC.DebugRecords() end
 end
 
 function TC.Encode(slot, r, legacy)

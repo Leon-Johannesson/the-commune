@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.80",
-    text = "Announcing a level now sends real guild chat on one click."
+    version = "0.4.81",
+    text = "PvP Stats has a Biggest Hit column, shared across the guild."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

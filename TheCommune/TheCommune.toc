@@ -2,7 +2,7 @@
 ## Title: The Commune
 ## Notes: Guild requests, crafts, projects, hitlist, Social Credits, and daily games.
 ## Author: The Commune
-## Version: 0.4.80
+## Version: 0.4.81
 ## X-License: MIT
 ## X-Website: https://github.com/Leon-Johannesson/the-commune
 ## SavedVariables: TheCommuneDB
@@ -43,6 +43,7 @@ Deaths.lua
 DeathCause.lua
 DeathsPage.lua
 PvP.lua
+Records.lua
 DeathPrompt.lua
 CritUwu.lua
 AimTrainer.lua

@@ -72,8 +72,8 @@ function TC.LayoutSocialPages(window,main,pages)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
-    local numberWidth=(rowWidth-nameWidth-16)/5
-    local keys={"player","kills","pveDeaths","pvpDeaths","hero","shame"}
+    local numberWidth=(rowWidth-nameWidth-16)/6
+    local keys={"player","kills","pveDeaths","pvpDeaths","hero","shame","best"}
     for i,header in ipairs(v.headers) do
         local x=i==1 and 8 or nameWidth+8+(i-2)*numberWidth
         Place(header,left+x,82,i==1 and nameWidth-12 or numberWidth-12,22)

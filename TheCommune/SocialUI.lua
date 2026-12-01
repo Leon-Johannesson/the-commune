@@ -234,7 +234,7 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"pveDeaths","PVE DEATHS"},{"pvpDeaths","PVP DEATHS"},{"hero","HERO"},{"shame","SHAME"}}) do
+    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"pveDeaths","PVE DEATHS"},{"pvpDeaths","PVP DEATHS"},{"hero","HERO"},{"shame","SHAME"},{"best","BIGGEST HIT"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
@@ -250,6 +250,10 @@ local function Build()
         header:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
+            if self.mode=="best" then
+                GameTooltip:AddLine("The largest single hit the client's own damage meter has recorded for that character, read after each fight.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("? means that character has not shared a record yet.",0.82,0.77,0.66,true)
+            end
             if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
                 GameTooltip:AddLine("Lifetime statistics: PvP = Total deaths from other players; PvE = Total deaths minus PvP.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means the native statistics have not been shared yet.",0.82,0.77,0.66,true)
@@ -265,7 +269,7 @@ local function Build()
         for i=#v.rows+1,count do
             v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
             v.rows[i].columns={}
-            for _,key in ipairs({"player","kills","pveDeaths","pvpDeaths","hero","shame"}) do
+            for _,key in ipairs({"player","kills","pveDeaths","pvpDeaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
                 field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
                 if key~="player" then
@@ -411,6 +415,7 @@ function TC.RefreshSocialWindow()
                 b.columns.pveDeaths:SetText(r.pveDeaths~=nil and r.pveDeaths or "?")
                 b.columns.pvpDeaths:SetText(r.pvpDeaths~=nil and r.pvpDeaths or "?")
                 b.columns.hero:SetText(r.hero); b.columns.shame:SetText(r.shame)
+                b.columns.best:SetText(TC.ShortAmount and TC.ShortAmount(r.best) or (r.best or "?"))
                 b:Show()
             else b:Hide() end
         end
@@ -421,7 +426,8 @@ function TC.RefreshSocialWindow()
             local parts={}; for _,g in ipairs(gaps) do parts[#parts+1]=(g.diff>0 and "+" or "")..g.diff..": "..g.count end
             p.detail:SetText(selected.label.." | Recorded killing blows: "..stats.total.." | Unknown level: "..stats.unknown..
                 "\nLevel gaps: "..(#parts>0 and table.concat(parts," | ") or "None recorded")..
-                "\nLifetime deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)"))
+                "\nLifetime deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)")..
+                "\nBiggest hit: "..(stats.bestHit or "none shared").." | Biggest heal: "..(stats.bestHeal or "none shared"))
         else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeaths use lifetime game statistics; ? means no native statistics shared yet.") end
     end
 end
