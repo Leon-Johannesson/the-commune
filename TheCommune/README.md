@@ -1,4 +1,10 @@
-# The Commune — 0.4.77
+# The Commune — 0.4.78
+
+## Correct Forever statistic labels (0.4.78)
+
+The native death lookup now recognizes Total deaths from other players and Total deaths, including known shorter label variants and harmless whitespace/case differences. The previous version omitted the actual other-player label, leaving both split columns as ?. Values are now read from the same category/index entry as the Statistics panel, with its statistic ID verified on each read. A changed entry triggers rediscovery rather than reading a different statistic.
+
+PvP remains the native other-player total; PvE is native total deaths minus that value. /commune debug now reports the resolved statistic IDs, lookup state and saved pair. Live guild sharing and offline cache use the same validated PN packet. Missing or restricted data still remains unknown.
 
 ## Native lifetime death statistics (0.4.77)
 

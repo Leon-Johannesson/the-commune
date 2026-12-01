@@ -180,9 +180,26 @@ local function ReceiveZone(message,sender)
 end
 
 local totalStat, playerStat, nextDiscovery = 60, nil, -1
-local function NativeStatistic(id)
+local totalSlot, playerSlot
+local nativeStatus="not checked"
+local playerLabels={
+    ["total deaths from other players"]=true, ["deaths from other players"]=true,
+    ["total deaths from players"]=true, ["deaths from players"]=true,
+    ["killed by player"]=true, ["killed by players"]=true, ["killed by other players"]=true,
+}
+local function NativeStatistic(id,slot)
     if not id then return end
-    local value=Safe(GetStatistic,id)
+    local value
+    if slot then
+        local ok,quantity,skip,currentID=pcall(GetStatistic,slot.category,slot.index)
+        if not ok or (issecretvalue and (issecretvalue(quantity) or issecretvalue(skip) or issecretvalue(currentID))) then
+            nativeStatus="statistic value unavailable/restricted"; return
+        end
+        if skip or currentID~=id then
+            playerStat=nil; nextDiscovery=-1; nativeStatus="statistic list changed; rediscovery pending"; return
+        end
+        value=quantity
+    else value=Safe(GetStatistic,id) end
     if type(value)=="string" then
         if value:match("^%s*%-%-?%s*$") then return 0 end
         if value:find("-",1,true) then return end
@@ -194,7 +211,7 @@ local function DiscoverDeathStatistics()
     if playerStat or GetTime()<nextDiscovery then return end
     nextDiscovery=GetTime()+30
     local categories=Safe(GetStatisticsCategoryList)
-    if type(categories)~="table" or (issecrettable and issecrettable(categories)) then return end
+    if type(categories)~="table" or (issecrettable and issecrettable(categories)) then nativeStatus="statistic categories unavailable"; return end
     -- Use the same category/index -> statistic ID lookup as Forever's Statistics
     -- panel. The player-death ID is client data, not a guessed retail ID.
     local scanned=0
@@ -209,18 +226,23 @@ local function DiscoverDeathStatistics()
                 if id and type(GetAchievementInfo)=="function" then
                     local read,_,name=pcall(GetAchievementInfo,id)
                     if read and not (issecretvalue and issecretvalue(name)) and type(name)=="string" then
-                        name=name:lower()
-                        if name=="deaths" or name=="total deaths" then totalStat=id end
-                        if name=="killed by player" or name=="killed by players" or name=="killed by other players" then playerStat=id end
+                        name=TC.Clean(name,160):lower():gsub("%s+"," "):match("^%s*(.-)%s*$")
+                        if name=="deaths" or name=="total deaths" then
+                            totalStat=id; totalSlot={category=category,index=index}
+                        end
+                        if playerLabels[name] then
+                            playerStat=id; playerSlot={category=category,index=index}
+                        end
                     end
                 end
             end
         end
     end
+    nativeStatus=playerStat and "statistic entries found" or "other-player death statistic not found"
 end
 local function NativeDeaths()
     DiscoverDeathStatistics()
-    return NativeStatistic(totalStat)
+    return NativeStatistic(totalStat,totalSlot)
 end
 local function NativeKey(record)
     return record and (record.total..":"..record.pvp) or ""
@@ -244,7 +266,7 @@ function TC.RefreshDeathStats(send)
     local p=TC.db.fun.pvp[TC.owner]; if not p then return end
     local value=NativeDeaths(); local lifetime=value~=nil or p.deathsLifetime==true
     local nativeChanged=false
-    local players=NativeStatistic(playerStat)
+    local players=NativeStatistic(playerStat,playerSlot)
     local old=p.nativeDeaths
     if value~=nil and players~=nil and players<=value and
         (not old or (value>=old.total and players>=old.pvp)) and
@@ -262,6 +284,12 @@ function TC.RefreshDeathStats(send)
         if send then TC.BroadcastPvP() end
         if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
     end
+end
+function TC.DebugNativeDeaths()
+    local p=TC.db and TC.db.fun and TC.db.fun.pvp and TC.db.fun.pvp[TC.owner]
+    local n=p and p.nativeDeaths
+    TC.Print("Native death statistics: total ID "..tostring(totalStat).." | other-player ID "..tostring(playerStat or "not found")..
+        " | "..nativeStatus.." | saved total "..tostring(n and n.total or "?").." | PvP "..tostring(n and n.pvp or "?"))
 end
 function TC.BroadcastDeaths(p)
     local native=TC.NativeDeathPacket(p)

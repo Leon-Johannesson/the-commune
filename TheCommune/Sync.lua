@@ -50,6 +50,7 @@ function TC.DebugSync()
     if TC.DebugCredits then TC.DebugCredits() end
     if TC.DebugLevels then TC.DebugLevels() end
     if TC.DebugDeathAnnounce then TC.DebugDeathAnnounce() end
+    if TC.DebugNativeDeaths then TC.DebugNativeDeaths() end
     if TC.DebugCritUwu then TC.DebugCritUwu() end
 end
 

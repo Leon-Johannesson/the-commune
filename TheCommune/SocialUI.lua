@@ -251,7 +251,7 @@ local function Build()
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
             if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
-                GameTooltip:AddLine("Lifetime game statistics: PvP = Killed by player; PvE = Deaths minus Killed by player.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("Lifetime statistics: PvP = Total deaths from other players; PvE = Total deaths minus PvP.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means the native statistics have not been shared yet.",0.82,0.77,0.66,true)
             end
             GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66)
