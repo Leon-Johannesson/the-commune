@@ -1,4 +1,10 @@
-# The Commune — 0.4.76
+# The Commune — 0.4.77
+
+## Native lifetime death statistics (0.4.77)
+
+PvP Stats now reads the same lifetime statistics as the Forever Statistics panel. PvP Deaths is Killed by player; PvE Deaths is Deaths minus Killed by player. The addon discovers the statistic IDs through the client category list and their English labels, including singular/plural player labels, rather than guessing a player-death ID. Missing/unreadable data remains ?; it no longer falls back to observed zone deaths. Inconsistent or temporarily regressing native pairs retain the last valid snapshot.
+
+A separate revisioned PN packet shares the paired totals; older PT/PZ/PY formats and the independent zone-death feature are unchanged. Offline caches and guild-store recovery preserve the pair. Guildmates need this version and a login/reload to share their native data. The existing native lifetime honorable-kill counter is retained; Hero/Shame still require observed level-gap data.
 
 ## Separate PvE and PvP death columns (0.4.76)
 

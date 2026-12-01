@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.76",
-    text = "PvP Stats now separates recorded PvE and PvP deaths into sortable columns."
+    version = "0.4.77",
+    text = "PvP Stats deaths now use lifetime game statistics: Killed by player and total Deaths minus player deaths."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

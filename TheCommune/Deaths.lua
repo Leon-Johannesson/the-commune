@@ -179,35 +179,107 @@ local function ReceiveZone(message,sender)
     if TC.RefreshZoneDeaths then TC.RefreshZoneDeaths() end
 end
 
-local function NativeDeaths()
-    if type(GetStatistic)~="function" then return end
-    local ok,value=pcall(GetStatistic,60)
-    if not ok or (issecretvalue and issecretvalue(value)) then return end
+local totalStat, playerStat, nextDiscovery = 60, nil, -1
+local function NativeStatistic(id)
+    if not id then return end
+    local value=Safe(GetStatistic,id)
     if type(value)=="string" then
-        if value:match("^%s*%-") then return end
+        if value:match("^%s*%-%-?%s*$") then return 0 end
+        if value:find("-",1,true) then return end
         value=tonumber((value:gsub("[^0-9]","")))
     end
     return TC.Integer(value,0,999999999)
+end
+local function DiscoverDeathStatistics()
+    if playerStat or GetTime()<nextDiscovery then return end
+    nextDiscovery=GetTime()+30
+    local categories=Safe(GetStatisticsCategoryList)
+    if type(categories)~="table" or (issecrettable and issecrettable(categories)) then return end
+    -- Use the same category/index -> statistic ID lookup as Forever's Statistics
+    -- panel. The player-death ID is client data, not a guessed retail ID.
+    local scanned=0
+    for _,category in pairs(categories) do
+        scanned=scanned+1; if scanned>512 then break end
+        category=TC.Integer(Readable(category),1,2147483647)
+        local count=TC.Integer(Safe(GetCategoryNumAchievements,category),0,2048) or 0
+        for index=1,count do
+            local ok,_,skip,id=pcall(GetStatistic,category,index)
+            if ok and not (issecretvalue and (issecretvalue(skip) or issecretvalue(id))) and not skip then
+                id=TC.Integer(id,1,2147483647)
+                if id and type(GetAchievementInfo)=="function" then
+                    local read,_,name=pcall(GetAchievementInfo,id)
+                    if read and not (issecretvalue and issecretvalue(name)) and type(name)=="string" then
+                        name=name:lower()
+                        if name=="deaths" or name=="total deaths" then totalStat=id end
+                        if name=="killed by player" or name=="killed by players" or name=="killed by other players" then playerStat=id end
+                    end
+                end
+            end
+        end
+    end
+end
+local function NativeDeaths()
+    DiscoverDeathStatistics()
+    return NativeStatistic(totalStat)
+end
+local function NativeKey(record)
+    return record and (record.total..":"..record.pvp) or ""
+end
+function TC.MergeNativeDeathStats(profile,incoming,relayed)
+    if type(incoming)~="table" then return end
+    local revision=TC.Integer(incoming.revision,1,time()+86400)
+    local total,pvp=TC.Integer(incoming.total,0,999999999),TC.Integer(incoming.pvp,0,999999999)
+    if not revision or not total or not pvp or pvp>total then return end
+    local record={revision=revision,total=total,pvp=pvp}
+    if TC.SnapshotNewer(profile.nativeDeaths,record,relayed,NativeKey(profile.nativeDeaths),NativeKey(record)) then
+        profile.nativeDeaths=TC.StampSnapshot(record,relayed); return true
+    end
+end
+function TC.NativeDeathPacket(profile)
+    local n=profile.nativeDeaths
+    if n then return table.concat({"PN",n.revision,n.total,n.pvp},"\t") end
 end
 function TC.RefreshDeathStats(send)
     if not TC.db or not TC.db.fun or not TC.db.fun.pvp then return end
     local p=TC.db.fun.pvp[TC.owner]; if not p then return end
     local value=NativeDeaths(); local lifetime=value~=nil or p.deathsLifetime==true
+    local nativeChanged=false
+    local players=NativeStatistic(playerStat)
+    local old=p.nativeDeaths
+    if value~=nil and players~=nil and players<=value and
+        (not old or (value>=old.total and players>=old.pvp)) and
+        (not old or value~=old.total or players~=old.pvp) then
+        p.nativeDeaths=TC.StampSnapshot({total=value,pvp=players,revision=TC.NextRevision(old and old.revision)},false)
+        nativeChanged=true
+    end
     if value==nil then value=p.deaths or p.deathsObserved or 0 end
     if lifetime and p.deathsLifetime then value=math.max(value,p.deaths or 0) end
     if value~=p.deaths or lifetime~=p.deathsLifetime then
         p.deaths=value; p.deathsLifetime=lifetime; p.deathRevision=TC.NextRevision(p.deathRevision)
+        nativeChanged=true
+    end
+    if nativeChanged then
         if send then TC.BroadcastPvP() end
         if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
     end
 end
 function TC.BroadcastDeaths(p)
+    local native=TC.NativeDeathPacket(p)
+    if native then TC.QueueGuildPacket("pvp-native-deaths",native) end
     if p.deaths~=nil then TC.QueueGuildPacket("pvp-deaths",table.concat({"PT",p.deathRevision or 0,p.deaths,p.deathsLifetime and 1 or 0},"\t")) end
 end
-function TC.ReceiveDeaths(message,sender)
+function TC.ReceiveDeaths(message,sender,relayed)
     local kind=message:sub(1,3)
     if kind=="DA\t" then return TC.ReceiveDeathNews and TC.ReceiveDeathNews(message,sender) or true end
     if kind=="PZ\t" or kind=="PY\t" then ReceiveZone(message,sender); return true end
+    if kind=="PN\t" then
+        if #message>254 then return true end
+        local revision,total,pvp=message:match("^PN\t(%d+)\t(%d+)\t(%d+)$")
+        revision,total,pvp=TC.Integer(revision,1,time()+86400),TC.Integer(total,0,999999999),TC.Integer(pvp,0,999999999)
+        if not revision or not total or not pvp or pvp>total then return true end
+        if TC.MergeNativeDeathStats(DeathProfile(sender),{revision=revision,total=total,pvp=pvp},relayed) and TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
+        return true
+    end
     if kind~="PT\t" then return false end
     local revision,count,source=message:match("^PT\t(%d+)\t(%d+)\t([01])$")
     revision=TC.Integer(revision,0,time()+86400); count=TC.Integer(count,0,999999999)

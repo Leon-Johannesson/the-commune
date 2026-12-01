@@ -251,8 +251,8 @@ local function Build()
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
             if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
-                GameTooltip:AddLine("Recorded across all zones since tracking began; not lifetime totals.",0.82,0.77,0.66,true)
-                GameTooltip:AddLine("PvE includes unidentified/older zone records. ? means no split data received.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("Lifetime game statistics: PvP = Killed by player; PvE = Deaths minus Killed by player.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("? means the native statistics have not been shared yet.",0.82,0.77,0.66,true)
             end
             GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66)
             GameTooltip:Show()
@@ -421,8 +421,8 @@ function TC.RefreshSocialWindow()
             local parts={}; for _,g in ipairs(gaps) do parts[#parts+1]=(g.diff>0 and "+" or "")..g.diff..": "..g.count end
             p.detail:SetText(selected.label.." | Recorded killing blows: "..stats.total.." | Unknown level: "..stats.unknown..
                 "\nLevel gaps: "..(#parts>0 and table.concat(parts," | ") or "None recorded")..
-                "\nRecorded deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)"))
-        else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeath columns: recorded across all zones. PvE includes unidentified deaths; ? means no split data.") end
+                "\nLifetime deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)"))
+        else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeaths use lifetime game statistics; ? means no native statistics shared yet.") end
     end
 end
 function TC.OpenSocial(page)

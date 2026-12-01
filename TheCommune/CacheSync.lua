@@ -6,7 +6,7 @@ local serial=0
 local changedQuery
 local sharedSnapshot
 local MAX_RECORDS,MAX_PARTS,FRAGMENT=4096,512,160
-local kinds={q=true,l=true,c=true,g=true,p=true,h=true,d=true,z=true,a=true,b=true,w=true,s=true,v=true,m=true}
+local kinds={q=true,l=true,c=true,g=true,p=true,h=true,d=true,z=true,a=true,b=true,w=true,s=true,v=true,m=true,n=true}
 local function Owner(owner)
     return type(owner)=="string" and #owner<=100 and not owner:find("[%c]") and TC.NormalizeName(owner)==owner
 end
@@ -109,6 +109,8 @@ local function RecordsFor(owner,emit)
         emit(Record(owner,"p",0,p.revision,packets))
         if p.honorKills~=nil then emit(Record(owner,"h",0,p.honorRevision or 0,{Packet("PH",p.honorRevision or 0,p.honorKills)})) end
         if p.deaths~=nil then emit(Record(owner,"d",0,p.deathRevision or 0,{Packet("PT",p.deathRevision or 0,p.deaths,p.deathsLifetime and 1 or 0)})) end
+        local native=TC.NativeDeathPacket and TC.NativeDeathPacket(p)
+        if native then emit(Record(owner,"n",0,p.nativeDeaths.revision,{native})) end
         for _,zone in ipairs(SortedKeys(p.deathZones)) do
             local entry=p.deathZones[zone]
             emit(Record(owner,"z",Hash(zone),entry.revision,{Packet("PZ",zone,entry.revision,entry.count,entry.name)}))
@@ -263,7 +265,7 @@ local function Apply(r,packets)
             (r.kind=="m" and kind=="RM" and id==r.id) or
             (r.kind=="l" and kind=="CL") or (r.kind=="c" and (kind=="CB" or kind=="CC") and id==r.id) or
             (r.kind=="g" and kind=="GG") or (r.kind=="p" and (kind=="PK" or kind=="PL")) or
-            (r.kind=="h" and kind=="PH") or (r.kind=="d" and kind=="PT") or (r.kind=="z" and kind=="PZ" and Hash(id or "")==r.id) or
+            (r.kind=="n" and kind=="PN") or (r.kind=="h" and kind=="PH") or (r.kind=="d" and kind=="PT") or (r.kind=="z" and kind=="PZ" and Hash(id or "")==r.id) or
             (r.kind=="v" and kind=="PY" and Hash(id or "")==r.id) or
             (r.kind=="a" and kind=="FA" and id==r.id) or (r.kind=="w" and kind=="FW" and id==r.id) or
             (r.kind=="s" and kind=="FQ" and r.id==(id or "")..":"..(packet:match("^FQ\t[^\t]+\t(%d+)\t") or "")) or
@@ -271,7 +273,7 @@ local function Apply(r,packets)
                 Hash(packet:match("^([^\t]+\t[^\t]+\t[^\t]+)" ) or "")==r.id)
         if not allowed then return false end
         local fields={}; for value in (packet.."\t"):gmatch("(.-)\t") do fields[#fields+1]=value end
-        local index=({q=3,m=3,l=2,c=3,g=2,p=2,h=2,d=2,z=3,v=3,a=3,b=4,s=4})[r.kind]
+        local index=({q=3,m=3,l=2,c=3,g=2,p=2,h=2,d=2,z=3,v=3,a=3,b=4,s=4,n=2})[r.kind]
         if index and TC.Integer(fields[index],0,time()+86400)~=r.revision then return false end
         if r.kind~="c" and r.kind~="g" and r.kind~="p" and #packets~=1 then return false end
         if r.kind=="c" then

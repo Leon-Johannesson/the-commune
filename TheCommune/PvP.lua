@@ -107,8 +107,8 @@ function TC.BroadcastPvP(changedGap)
         BroadcastGap(p,changedGap,p.diffs[changedGap])
     end
 end
-function TC.ReceivePvP(message,sender)
-    if TC.ReceiveDeaths(message,sender) then return true end
+function TC.ReceivePvP(message,sender,relayed)
+    if TC.ReceiveDeaths(message,sender,relayed) then return true end
     local kind=message:match("^([^\t]+)"); if kind~="PK" and kind~="PL" and kind~="PH" then return false end
     local f={}; for value in (message.."\t"):gmatch("(.-)\t") do f[#f+1]=value end
     local rev=TC.Integer(f[2],0,time()+86400); if not rev then return true end
@@ -139,17 +139,9 @@ function TC.ReceivePvP(message,sender)
     end
     if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end; return true
 end
-local function DeathSplit(owner,profile)
-    local pve,pvp,known=0,0,owner==TC.owner or profile.deaths==0
-    for _,zone in pairs(profile.deathZones or {}) do
-        local total=TC.Integer(zone.count,0,999999999)
-        if total then
-            local players=math.min(total,TC.Integer(zone.pvp,0,999999999) or 0)
-            -- Match the zone panel: legacy/unidentified recorded deaths go in PvE.
-            pvp=pvp+players; pve=pve+total-players; known=true
-        end
-    end
-    if known then return pve,pvp end
+local function DeathSplit(_,profile)
+    local native=profile.nativeDeaths
+    if native then return native.total-native.pvp,native.pvp end
 end
 
 function TC.PvPRows(mode,ascending)
