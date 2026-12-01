@@ -45,7 +45,7 @@ function TC.ReceiveHitCache(message,sender)
     stats.received=stats.received+1; stats.peer=sender
     local owner,slot,revision,part,total,chunk=message:match("^HT\t([^\t]+)\t(%d+)\t(%d+)\t(%d+)\t(%d+)\t(.*)$")
     if not owner or #owner>100 or TC.NormalizeName(owner)~=owner then stats.rejected=stats.rejected+1; return true end
-    slot=TC.Integer(slot,1,20); revision=TC.Integer(revision,1,time()+86400); part=TC.Integer(part,1,4); total=TC.Integer(total,1,4)
+    slot=TC.Integer(slot,1,TC.hitLimit); revision=TC.Integer(revision,1,time()+86400); part=TC.Integer(part,1,4); total=TC.Integer(total,1,4)
     if not slot or not revision or not part or not total or part>total or #chunk>90 then stats.rejected=stats.rejected+1; return true end
     local stageCount=0
     for key,stage in pairs(stages) do

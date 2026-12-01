@@ -1,7 +1,11 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.81"
+TC.version = "0.4.82"
 TC.limit = 20
+-- How many hitlist entries one character may hold. Kept as a number rather
+-- than removed because slot numbers arrive from other players: an unbounded
+-- slot would let one packet grow the table as far as it liked.
+TC.hitLimit = 100
 
 function TC.Print(message)
     DEFAULT_CHAT_FRAME:AddMessage("|cff79d6adThe Commune:|r " .. message)

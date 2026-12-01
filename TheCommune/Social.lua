@@ -394,8 +394,8 @@ function TC.SaveHit(slot,name,reason)
     local faction=Safe(UnitFactionGroup,"player"); if faction~="Alliance" and faction~="Horde" then return nil,"Faction information is not ready." end
     local target=TC.PlayerKey(name); if not target then return nil,"Enter the player's full first and last name, or use your enemy target." end
     local hits=TC.store.social.hits; hits[TC.owner]=hits[TC.owner] or {}; local slots=hits[TC.owner]
-    if not slot then for i=1,20 do if not slots[i] or slots[i].deleted then slot=i; break end end end
-    if not slot then return nil,"You already have 20 active hitlist entries." end
+    if not slot then for i=1,TC.hitLimit do if not slots[i] or slots[i].deleted then slot=i; break end end end
+    if not slot then return nil,"You already have "..TC.hitLimit.." active hitlist entries." end
     slots[slot]=TC.StampSnapshot({target=target,name=TC.Clean(name,90),reason=TC.Clean(reason,80),faction=faction=="Alliance" and "Horde" or "Alliance",revision=Rev(slots[slot] and slots[slot].revision),fullNameKnown=true},false)
     TC.BroadcastHit(slot,slots[slot]); TC.BroadcastHitCache(); if TC.RefreshHitlist then TC.RefreshHitlist() end; return slot
 end
@@ -423,11 +423,11 @@ function TC.ReceiveHit(message,sender)
     local f=Fields(message); local owner=sender; local slot,revision,r
     if f[1]=="HD" then
         if #f~=4 or TC.IsProjectOfficer(sender)~=true or #f[2]>100 then return true end
-        owner=TC.NormalizeName(f[2]); slot=TC.Integer(f[3],1,20); revision=TC.Integer(f[4],1,time()+86400)
+        owner=TC.NormalizeName(f[2]); slot=TC.Integer(f[3],1,TC.hitLimit); revision=TC.Integer(f[4],1,time()+86400)
         r={deleted=true,revision=revision,officer=sender}
     elseif f[1]=="HL" then
         if #f~=7 or (f[4]~="0" and f[4]~="1") or #f[5]>90 or #f[7]>80 then return true end
-        slot=TC.Integer(f[2],1,20); revision=TC.Integer(f[3],1,time()+86400)
+        slot=TC.Integer(f[2],1,TC.hitLimit); revision=TC.Integer(f[3],1,time()+86400)
         if f[4]=="0" and (not TC.PlayerKey(f[5]) or (f[6]~="Alliance" and f[6]~="Horde")) then return true end
         r={target=f[5],name=f[5]:gsub("%-"," "),faction=f[6],reason=TC.Clean(f[7],80),deleted=f[4]=="1",revision=revision}
     else return false end

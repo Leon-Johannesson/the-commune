@@ -1,4 +1,14 @@
-# The Commune — 0.4.81
+# The Commune — 0.4.82
+
+## A hundred hitlist entries (0.4.82)
+
+One character may now hold 100 hitlist entries instead of 20. The limit lived in four places, each spelling the number out; it is now `TC.hitLimit` in `Core.lua`, and the full-list message reads the same number rather than claiming 20 forever.
+
+The number did not go away entirely, because slot numbers arrive from other players. An unbounded slot would let a single malformed or hostile packet grow the stored table as far as it asked, so the receiving side still refuses anything outside the range. Raising the bound is safe; removing it is not.
+
+Guildmates still on an older version validate slots against their own 20 and will quietly ignore entries above it, so your twenty-first hit is yours alone until they update. Nothing breaks on their side: the packet simply fails validation and is dropped, as an unknown packet always has been.
+
+The hitlist page already scrolls, so a longer list needs no layout change, and the count under it keeps saying how many entries are hidden above and below.
 
 ## Biggest hit records (0.4.81)
 
