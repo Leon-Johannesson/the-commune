@@ -12,7 +12,8 @@ end
 function TC.DebugLevels()
     local status=TC.db and TC.db.levelAnnouncementStatus and TC.db.levelAnnouncementStatus[TC.owner]
     TC.Print("Level announcements: seen "..tostring(TC.db and TC.db.levelAnnouncements and TC.db.levelAnnouncements[TC.owner] or "none")..
-        " | "..(status and ("level "..status.level..": "..status.text) or "no send attempted this version"))
+        " | "..(status and ("level "..status.level..": "..status.text) or "no send attempted this version")..
+        " | "..TC.LevelChatStatus())
 end
 
 local pending, sending
@@ -28,6 +29,54 @@ end
 function TC.LevelAnnouncementState(level)
     if pending and pending.level==level then return pending.state end
 end
+-- Forever lets an addon reach real guild chat only from a hardware event: the
+-- player's own click or keypress. The level-up event has neither, which is what
+-- produced the blocked actions this feature used to report. The Announce button
+-- and /commune announce both run inside that click, so they can send for real
+-- instead of only filling the edit box.
+local function ChatRestricted()
+    local probe=C_RestrictedActions and C_RestrictedActions.IsAddOnRestrictionActive
+    local kind=Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.Chat
+    -- An unknown answer is not a denial: older clients simply have no probe.
+    if type(probe)~="function" or kind==nil then return end
+    return Safe(probe,kind)==true
+end
+function TC.LevelChatStatus()
+    local restricted=ChatRestricted()
+    if restricted==nil then return "client does not report chat restrictions" end
+    return restricted and "addon chat restricted" or "addon chat allowed"
+end
+local function Submit()
+    if not pending then return false,"nothing to announce" end
+    local send=C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
+    if type(send)~="function" then return false,"guild chat API unavailable" end
+    if Safe(InCombatLockdown)==true then return false,"chat is locked in combat" end
+    if Safe(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown)==true then return false,"chat is in lockdown" end
+    if ChatRestricted() then return false,"the client is restricting addon chat" end
+    sending=true
+    local ok,result=pcall(send,pending.message,"GUILD")
+    sending=false
+    if not ok then return false,"guild chat refused the message" end
+    if not (issecretvalue and issecretvalue(result)) and result==false then return false,"guild chat refused the message" end
+    return true
+end
+local function AwaitConfirmation()
+    SetState("submitted","guild chat submitted; awaiting confirmation")
+    local attempt=pending
+    C_Timer.After(5,function()
+        if pending==attempt and pending.state=="submitted" then
+            SetState("manual","guild delivery unconfirmed; /commune announce prepares a manual message")
+        end
+    end)
+end
+local function PrepareEditBox(reason)
+    if type(ChatFrame_OpenChat)~="function" then
+        SetState("manual",reason and (reason.."; chat editor unavailable") or "chat editor unavailable"); return
+    end
+    local ok=pcall(ChatFrame_OpenChat,"/g "..pending.message)
+    if not ok then SetState("manual",reason and (reason.."; could not open guild chat") or "could not open guild chat"); return end
+    SetState("manual",(reason and (reason.."; ") or "").."guild message prepared; press Enter to send")
+end
 function TC.ComposeLevelAnnouncement()
     if not pending then TC.Print("No level milestone is waiting to be announced."); return end
     if Safe(GetGuildInfo,"player")~=pending.guild then
@@ -38,12 +87,11 @@ function TC.ComposeLevelAnnouncement()
     if active and type(active.GetText)=="function" and (Safe(active.GetText,active) or "")~="" then
         TC.Print("Finish your current chat message, then try announcing again."); return
     end
-    if type(ChatFrame_OpenChat)~="function" then
-        SetState("manual","chat editor unavailable"); return
-    end
-    local ok=pcall(ChatFrame_OpenChat,"/g "..pending.message)
-    if ok then SetState("manual","guild message prepared; press Enter to send")
-    else SetState("manual","could not open guild chat") end
+    -- This call is inside the player's click, so the real send is allowed to
+    -- be tried first; the edit box is only the fallback.
+    local sent,why=Submit()
+    if sent then AwaitConfirmation(); return end
+    PrepareEditBox(why)
 end
 local function Announce(level)
     local guild=Safe(GetGuildInfo,"player")
@@ -51,26 +99,15 @@ local function Announce(level)
     local message=level==60 and "[The Commune] Level 60! The leveling is over. The legend begins. For the Commune!" or
         ("[The Commune] Ding! I just reached level "..level.."!")
     pending={level=level,guild=guild,message=message,state="manual"}
-    local send=C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
-    -- Some Forever clients reject automated guild chat. Attempt only from the
-    -- level event, never retry from a timer or replace it with local addon news.
-    if Safe(InCombatLockdown)==true or Safe(C_ChatInfo and C_ChatInfo.InChatMessagingLockdown)==true then
-        SetState("manual","chat locked; use Announce in guild or /commune announce"); return
+    -- No click stands behind a level-up, so only try the automatic send where
+    -- the client says addon chat is not restricted. Where it is, skip straight
+    -- to the manual path rather than earning a blocked action for nothing.
+    if ChatRestricted()==true then
+        SetState("manual","addon chat restricted; use Announce in guild or /commune announce"); return
     end
-    if type(send)~="function" then SetState("manual","guild chat API unavailable"); return end
-    SetState("submitted","guild chat submitted; awaiting confirmation")
-    sending=true
-    local ok,result=pcall(send,message,"GUILD")
-    sending=false
-    if not ok or (not (issecretvalue and issecretvalue(result)) and result==false) then
-        SetState("manual","guild chat blocked; use Announce in guild or /commune announce")
-    end
-    local attempt=pending
-    C_Timer.After(5,function()
-        if pending==attempt and pending.state=="submitted" then
-            SetState("manual","guild delivery unconfirmed; /commune announce prepares a manual message")
-        end
-    end)
+    local sent,why=Submit()
+    if sent then AwaitConfirmation(); return end
+    SetState("manual",(why or "guild chat blocked").."; use Announce in guild or /commune announce")
 end
 
 -- Consume old packets for mixed-version compatibility without printing the

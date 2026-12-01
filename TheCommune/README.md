@@ -1,4 +1,14 @@
-# The Commune — 0.4.79
+# The Commune — 0.4.80
+
+## One click reaches real guild chat (0.4.80)
+
+Forever does not block addons from guild chat outright. It requires a hardware event behind the send: the player's own click or keypress. A level-up has neither, which is why the automatic announcement kept earning a blocked action and why the fallback had to prepare a message for you to send by hand.
+
+The Announce button and `/commune announce` both run inside that click, so they now attempt real guild chat first and only fall back to filling the edit box if the client refuses. Clicking Announce should put the line in guild chat without typing anything. The button no longer claims you have to press Enter.
+
+The level-up itself now asks the client whether addon chat is restricted, through the restriction probe Forever exposes, and skips the automatic attempt when it is. A blocked action that was never going to succeed is not worth the popup. Where the client reports no restriction, the single attempt happens exactly as before, and a client with no probe at all is treated as unrestricted rather than assumed hostile.
+
+`/commune debug` now ends the level line with what the client says about chat: restricted, allowed, or not reported. The reason a send failed is carried into the status text instead of a generic "blocked".
 
 ## Critical hits say it out loud (0.4.79)
 

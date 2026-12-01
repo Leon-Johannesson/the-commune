@@ -50,7 +50,7 @@ local function UpdateSpells()
     local news=TC.LevelAnnouncementState and TC.LevelAnnouncementState(popup.after.level)
     local extra=news and 26 or 0
     popup.announce:SetShown(news~=nil)
-    popup.announce:SetText(news=="unavailable" and "Guild changed - cancelled" or news=="sent" and "Announced in guild" or news=="submitted" and "Guild chat submitted" or "Announce in guild (Enter to send)")
+    popup.announce:SetText(news=="unavailable" and "Guild changed - cancelled" or news=="sent" and "Announced in guild" or news=="submitted" and "Guild chat submitted" or "Announce in guild")
     popup.announce:SetEnabled(news=="manual")
     popup.note:SetPoint("BOTTOMLEFT",20,64+extra)
     local previous=popup.before and popup.before.level or popup.after.level-1
