@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.78",
-    text = "Fixed native death lookup for Total deaths from other players and Total deaths."
+    version = "0.4.79",
+    text = "Critical hits now say uwu out loud; /commune uwu sound mutes it."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

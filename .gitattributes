@@ -1,0 +1,3 @@
+# Audio ships byte-for-byte: CRLF conversion would corrupt it.
+*.ogg binary
+*.mp3 binary

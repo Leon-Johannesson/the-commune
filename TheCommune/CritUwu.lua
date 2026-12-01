@@ -1,6 +1,10 @@
 local _, TC = ...
 local lastUwu, seen, said, lastText = -100, 0, 0, nil
-local registered = false
+local registered, audible = false, nil
+-- Synthesised in-repo rather than lifted from a sample pack or a voice we
+-- cannot relicense; see SOUNDS-SOURCE.txt and scripts/make-uwu-sounds.py.
+local voices={uwu="Interface\\AddOns\\TheCommune\\Sounds\\uwu.ogg",
+    owo="Interface\\AddOns\\TheCommune\\Sounds\\owo.ogg"}
 
 local function Safe(fn, ...)
     if type(fn)~="function" then return end
@@ -20,6 +24,8 @@ local function Settings()
 end
 
 local faces={"uwu","owo",">w<","^w^",":3","nyaa~","UwU"}
+-- Only the spelled-out faces have a clip of their own; the rest say uwu.
+local faceVoice={owo=voices.owo,OwO=voices.owo}
 local lines={
     "Critical hit for %s!",
     "Nyaa! A critical for %s!",
@@ -37,7 +43,7 @@ local plain={
 
 -- The transform is the whole joke, so the source lines stay readable English
 -- and get mangled on the way out instead of being written pre-mangled.
-local function Uwuify(text)
+local function Uwuify(text,face)
     text=text:gsub("[rl]","w"):gsub("[RL]","W")
     text=text:gsub("n([aeiou])","ny%1"):gsub("N([aeiou])","Ny%1")
     text=text:gsub("ove","uv")
@@ -45,22 +51,35 @@ local function Uwuify(text)
         local head,tail=text:match("^(%a)(.*)$")
         if head then text=head.."-"..head:lower()..tail end
     end
-    return text.." "..faces[math.random(#faces)]
+    return text.." "..face
+end
+
+-- The clip is the point of the feature for most people, so it plays unless
+-- the character has asked for text only. "Master" keeps it audible with sound
+-- effects turned down, and the ten-second crit throttle keeps it from looping.
+local function Play(path)
+    if type(PlaySoundFile)~="function" then audible=false; return end
+    local ok,willPlay=pcall(PlaySoundFile,path,"Master")
+    audible=ok and willPlay~=false
 end
 
 function TC.CritUwu(damage)
+    local s=Settings()
     local amount=TC.Integer(damage,1,99999999)
     local text=amount and lines[math.random(#lines)]:format(amount) or plain[math.random(#plain)]
-    lastText=Uwuify(text)
+    local face=faces[math.random(#faces)]
+    lastText=Uwuify(text,face)
     said=said+1
     TC.Print(lastText)
+    if not s or not s.quiet then Play(faceVoice[face] or voices.uwu) end
 end
 
 function TC.DebugCritUwu()
     local s=Settings()
     if not s then TC.Print("Crit uwu: not initialised yet."); return end
-    TC.Print("Crit uwu: "..(s.off and "off" or "on").." | chance "..s.chance.."% | "..
-        (registered and ("crits seen "..seen) or "combat feedback unavailable on this client")..
+    TC.Print("Crit uwu: "..(s.off and "off" or "on").." | chance "..s.chance.."% | sound "..
+        (s.quiet and "muted" or (audible==false and "not playing (missing file?)" or "on"))..
+        " | "..(registered and ("crits seen "..seen) or "combat feedback unavailable on this client")..
         " | said "..said..(lastText and (" | last: "..lastText) or ""))
 end
 
@@ -69,6 +88,12 @@ function TC.CritUwuCommand(argument)
     if not s then TC.Print("Please wait until your character has finished logging in."); return end
     argument=(argument or ""):match("^%s*(.-)%s*$")
     if argument=="test" then TC.CritUwu(math.random(120,2400)); return end
+    if argument=="sound" or argument=="quiet" or argument=="mute" then
+        s.quiet=not s.quiet
+        TC.Print("Crit uwu sound "..(s.quiet and "muted; the text still prints." or "on."))
+        if not s.quiet then Play(voices.uwu) end
+        return
+    end
     local chance=TC.Integer(argument,0,100)
     if chance then
         s.chance,s.off=chance,chance==0
@@ -77,7 +102,7 @@ function TC.CritUwuCommand(argument)
     end
     if argument=="on" or argument=="off" then s.off=argument=="off"
     elseif argument=="" then s.off=not s.off
-    else TC.Print("Use /commune uwu [on | off | 0-100 | test]."); return end
+    else TC.Print("Use /commune uwu [on | off | sound | 0-100 | test]."); return end
     if not s.off and s.chance==0 then s.chance=20 end
     TC.Print("Crit uwu "..(s.off and "disabled" or ("enabled at "..s.chance.."% of your critical hits")).." for this character.")
 end
