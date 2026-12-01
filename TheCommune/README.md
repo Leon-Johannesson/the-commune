@@ -1,4 +1,10 @@
-# The Commune — 0.4.75
+# The Commune — 0.4.76
+
+## Separate PvE and PvP death columns (0.4.76)
+
+PvP Stats replaces the combined Deaths column with separately sortable PvE Deaths and PvP Deaths columns. These sum the existing zone records across all zones, with unidentified/legacy recorded deaths included under PvE, matching the zone panel. They are tracked totals, not a reconstruction of lifetime causes. Missing split data shows ? and sorts below known values in either direction. Your own fresh tracking starts at zero.
+
+The original all-cause death total remains in the selected-player details with its lifetime/tracked label. The six columns keep larger numeric text, aligned headings, scrolling and resizing. New local classifications and received zone updates refresh the table immediately. Saved counters and packet formats are unchanged.
 
 ## Critical hits uwu (0.4.75)
 

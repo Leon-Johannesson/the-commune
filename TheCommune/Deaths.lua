@@ -143,6 +143,7 @@ function TC.RecordZoneDeathCause(profile,key,cause,store)
     entry.typeRevision,entry.typeCount=entry.revision,entry.count
     if TC.guildKey and TC.store==store then BroadcastZone(key,entry) end
     if TC.RefreshZoneDeaths then TC.RefreshZoneDeaths() end
+    if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
 end
 
 local function DeathProfile(sender)
@@ -173,7 +174,8 @@ local function ReceiveZone(message,sender)
     end
     local entry={name=name,count=count,revision=revision}
     if typed then entry.pve,entry.pvp,entry.typeRevision,entry.typeCount=pve,pvp,revision,count end
-    SaveZone(DeathProfile(sender),key,entry)
+    local changed=SaveZone(DeathProfile(sender),key,entry)
+    if changed and TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
     if TC.RefreshZoneDeaths then TC.RefreshZoneDeaths() end
 end
 

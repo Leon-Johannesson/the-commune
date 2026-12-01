@@ -139,13 +139,28 @@ function TC.ReceivePvP(message,sender)
     end
     if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end; return true
 end
+local function DeathSplit(owner,profile)
+    local pve,pvp,known=0,0,owner==TC.owner or profile.deaths==0
+    for _,zone in pairs(profile.deathZones or {}) do
+        local total=TC.Integer(zone.count,0,999999999)
+        if total then
+            local players=math.min(total,TC.Integer(zone.pvp,0,999999999) or 0)
+            -- Match the zone panel: legacy/unidentified recorded deaths go in PvE.
+            pvp=pvp+players; pve=pve+total-players; known=true
+        end
+    end
+    if known then return pve,pvp end
+end
+
 function TC.PvPRows(mode,ascending)
     local rows={}
     for owner,p in pairs(TC.store.social.pvp or {}) do
         -- The existing -3 to -5 bucket is ambiguous. Only the exact -5
         -- histogram entry belongs with the two lower-level buckets.
         local shame=p.below6+p.below10+math.min(p.below3,p.diffs[-5] or 0)
-        rows[#rows+1]={owner=owner,stats=p,label=TC.DisplayName(owner),hero=p.higher,shame=shame}
+        local pveDeaths,pvpDeaths=DeathSplit(owner,p)
+        rows[#rows+1]={owner=owner,stats=p,label=TC.DisplayName(owner),hero=p.higher,shame=shame,
+            pveDeaths=pveDeaths,pvpDeaths=pvpDeaths}
     end
     -- Characters that share a given name read as one player while no surname is
     -- known, so name the stored key on the rows that still collide.
@@ -154,10 +169,12 @@ function TC.PvPRows(mode,ascending)
     local function Score(row)
         if mode=="hero" or mode=="shame" then return row[mode] end
         if mode=="deaths" then return row.stats.deaths or -1 end
+        if mode=="pveDeaths" or mode=="pvpDeaths" then return row[mode] or -1 end
         return row.stats.honorKills or row.stats.total
     end
     table.sort(rows,function(a,b)
         if mode=="deaths" and (a.stats.deaths==nil)~=(b.stats.deaths==nil) then return a.stats.deaths~=nil end
+        if (mode=="pveDeaths" or mode=="pvpDeaths") and (a[mode]==nil)~=(b[mode]==nil) then return a[mode]~=nil end
         local x,y
         if mode=="name" then x,y=TC.FoldPlayerName(a.label),TC.FoldPlayerName(b.label)
         else x,y=Score(a),Score(b) end

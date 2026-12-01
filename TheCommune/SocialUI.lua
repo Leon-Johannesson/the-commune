@@ -234,7 +234,7 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"deaths","DEATHS"},{"hero","HERO"},{"shame","SHAME"}}) do
+    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"pveDeaths","PVE DEATHS"},{"pvpDeaths","PVP DEATHS"},{"hero","HERO"},{"shame","SHAME"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
@@ -250,6 +250,10 @@ local function Build()
         header:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
+            if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
+                GameTooltip:AddLine("Recorded across all zones since tracking began; not lifetime totals.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("PvE includes unidentified/older zone records. ? means no split data received.",0.82,0.77,0.66,true)
+            end
             GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66)
             GameTooltip:Show()
         end)
@@ -261,7 +265,7 @@ local function Build()
         for i=#v.rows+1,count do
             v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
             v.rows[i].columns={}
-            for _,key in ipairs({"player","kills","deaths","hero","shame"}) do
+            for _,key in ipairs({"player","kills","pveDeaths","pvpDeaths","hero","shame"}) do
                 local field=Label(v.rows[i],"",0,0)
                 field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
                 if key~="player" then
@@ -404,7 +408,8 @@ function TC.RefreshSocialWindow()
                 local s=r.stats
                 b.columns.player:SetText(r.label)
                 b.columns.kills:SetText(s.honorKills~=nil and s.honorKills or "?")
-                b.columns.deaths:SetText(s.deaths~=nil and (s.deaths..(s.deathsLifetime and "" or "*")) or "?")
+                b.columns.pveDeaths:SetText(r.pveDeaths~=nil and r.pveDeaths or "?")
+                b.columns.pvpDeaths:SetText(r.pvpDeaths~=nil and r.pvpDeaths or "?")
                 b.columns.hero:SetText(r.hero); b.columns.shame:SetText(r.shame)
                 b:Show()
             else b:Hide() end
@@ -416,8 +421,8 @@ function TC.RefreshSocialWindow()
             local parts={}; for _,g in ipairs(gaps) do parts[#parts+1]=(g.diff>0 and "+" or "")..g.diff..": "..g.count end
             p.detail:SetText(selected.label.." | Recorded killing blows: "..stats.total.." | Unknown level: "..stats.unknown..
                 "\nLevel gaps: "..(#parts>0 and table.concat(parts," | ") or "None recorded")..
-                "\nDeaths: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)"))
-        else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you") end
+                "\nRecorded deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)"))
+        else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeath columns: recorded across all zones. PvE includes unidentified deaths; ? means no split data.") end
     end
 end
 function TC.OpenSocial(page)

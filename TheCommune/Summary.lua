@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.75",
-    text = "Your critical hits now occasionally uwu in your own chat; /commune uwu turns it off."
+    version = "0.4.76",
+    text = "PvP Stats now separates recorded PvE and PvP deaths into sortable columns."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
