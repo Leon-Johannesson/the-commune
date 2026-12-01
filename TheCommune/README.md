@@ -1,4 +1,12 @@
-# The Commune — 0.4.74
+# The Commune — 0.4.75
+
+## Critical hits uwu (0.4.75)
+
+Roughly one critical hit in five now prints a mangled uwu line in your own chat, at most one every ten seconds. The text is generated rather than picked from a list of pre-written lines: plain English is run through a transform that swaps r and l for w, turns n before a vowel into ny, and sometimes adds a stutter and a face. Nothing is sent to guild chat or over the addon channel, so nobody else sees it.
+
+`/commune uwu` toggles it for the current character, `/commune uwu 50` sets the chance in percent, `/commune uwu 0` switches it off, and `/commune uwu test` prints one immediately. The setting is saved per character, and `/commune debug` reports the state along with how many criticals have been seen.
+
+Forever forbids addons from registering the combat log, so criticals are read from the unit-frame feedback event on your target instead. That event only proves something crit your target, so the addon also requires you to be in combat; in a group a party member's critical can still set it off. Since the line is local chat only, a false positive costs nothing.
 
 ## Reliable level-up popup dismissal (0.4.74)
 

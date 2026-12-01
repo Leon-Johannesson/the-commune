@@ -544,6 +544,7 @@ SlashCmdList.THECOMMUNE = function(command)
     command = (command or ""):match("^%s*(.-)%s*$"):lower()
     if command=="levelup" then TC.ToggleLevelPopup(); return end
     if command=="announce" then TC.ComposeLevelAnnouncement(); return end
+    if command=="uwu" or command:sub(1,4)=="uwu " then TC.CritUwuCommand(command:sub(5)); return end
     if not TC.guildKey and command~="" and command~="resize" and command~="debug" then TC.GetMainWindow():Show(); TC.Refresh(); return end
     if command=="quiz" or command=="wordle" or command=="credits" or command=="hitlist" or command=="scores" or command=="pvp" or command=="aim" then TC.OpenSocial(command); return end
     if command == "sync" then TC.Query(true); return end
