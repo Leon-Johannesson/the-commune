@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.82",
-    text = "The hitlist holds 100 entries per character instead of 20."
+    version = "0.4.83",
+    text = "Biggest Hit now uses the native Largest hit dealt statistic; old accumulated spell totals are excluded."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

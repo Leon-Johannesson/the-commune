@@ -251,7 +251,7 @@ local function Build()
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
             GameTooltip:SetText(self.mode=="kills" and "Honorable kills" or self.title)
             if self.mode=="best" then
-                GameTooltip:AddLine("The largest single hit the client's own damage meter has recorded for that character, read after each fight.",0.82,0.77,0.66,true)
+                GameTooltip:AddLine("The game's lifetime Largest hit dealt statistic, including PvE and PvP. Legacy damage-meter totals are excluded.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means that character has not shared a record yet.",0.82,0.77,0.66,true)
             end
             if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
@@ -427,7 +427,7 @@ function TC.RefreshSocialWindow()
             p.detail:SetText(selected.label.." | Recorded killing blows: "..stats.total.." | Unknown level: "..stats.unknown..
                 "\nLevel gaps: "..(#parts>0 and table.concat(parts," | ") or "None recorded")..
                 "\nLifetime deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)")..
-                "\nBiggest hit: "..(stats.bestHit or "none shared").." | Biggest heal: "..(stats.bestHeal or "none shared"))
+                "\nBiggest hit: "..(stats.singleRecords and stats.singleRecords.hit or "none shared").." | Biggest heal: "..(stats.singleRecords and stats.singleRecords.heal or "none shared"))
         else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeaths use lifetime game statistics; ? means no native statistics shared yet.") end
     end
 end

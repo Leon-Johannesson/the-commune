@@ -94,6 +94,7 @@ function TC.MergeEmptyRealmGuild(guild,key)
     for owner,p in pairs(old and old.social and old.social.pvp or {}) do
         target.social=target.social or {}; target.social.pvp=target.social.pvp or {}
         local current=target.social.pvp[owner] or Copy(p); target.social.pvp[owner]=current
+        if TC.MergeSingleRecords then TC.MergeSingleRecords(current,p.singleRecords,p.singleRecords and p.singleRecords.syncSource~="owner") end
         if TC.MergeNativeDeathStats then TC.MergeNativeDeathStats(current,p.nativeDeaths,p.nativeDeaths and p.nativeDeaths.syncSource~="owner") end
         if TC.MergeDeathZones then TC.MergeDeathZones(current,p.deathZones) end
         if p.honorKills~=nil then current.honorKills=math.max(current.honorKills or 0,p.honorKills); current.honorRevision=math.max(current.honorRevision or 0,p.honorRevision or 0) end
@@ -120,6 +121,7 @@ function TC.MergeEmptyRealmGuild(guild,key)
             current.deathsLifetime=current.deathsLifetime or p.deathsLifetime
             current.deathRevision=math.max(current.deathRevision or 0,p.deathRevision or 0)
         end
+        if TC.MergeSingleRecords then TC.MergeSingleRecords(current,p.singleRecords,p.singleRecords and p.singleRecords.syncSource~="owner") end
         if TC.MergeNativeDeathStats then TC.MergeNativeDeathStats(current,p.nativeDeaths,p.nativeDeaths and p.nativeDeaths.syncSource~="owner") end
         if TC.MergeDeathZones then TC.MergeDeathZones(current,p.deathZones) end
     end

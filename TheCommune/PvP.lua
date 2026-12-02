@@ -23,6 +23,13 @@ function TC.PvPStatus()
     if C_CombatLog and Safe(C_CombatLog.IsCombatLogRestricted)==true then return "Level-gap tracking is restricted here." end
     return "Level gaps count killing blows with readable levels."
 end
+function TC.EnsurePvPProfile(owner)
+    if not TC.store or not TC.store.social then return end
+    TC.store.social.pvp=TC.store.social.pvp or {}
+    local all=TC.store.social.pvp
+    all[owner]=all[owner] or Empty()
+    return all[owner]
+end
 function TC.InitPvP()
     TC.db.fun.pvp=TC.db.fun.pvp or {}
     TC.db.fun.pvp[TC.owner]=TC.db.fun.pvp[TC.owner] or Empty()
@@ -110,7 +117,7 @@ function TC.BroadcastPvP(changedGap)
 end
 function TC.ReceivePvP(message,sender,relayed)
     if TC.ReceiveDeaths(message,sender,relayed) then return true end
-    if TC.ReceiveRecords and TC.ReceiveRecords(message,sender) then return true end
+    if TC.ReceiveRecords and TC.ReceiveRecords(message,sender,relayed) then return true end
     local kind=message:match("^([^\t]+)"); if kind~="PK" and kind~="PL" and kind~="PH" then return false end
     local f={}; for value in (message.."\t"):gmatch("(.-)\t") do f[#f+1]=value end
     local rev=TC.Integer(f[2],0,time()+86400); if not rev then return true end
@@ -154,7 +161,7 @@ function TC.PvPRows(mode,ascending)
         local shame=p.below6+p.below10+math.min(p.below3,p.diffs[-5] or 0)
         local pveDeaths,pvpDeaths=DeathSplit(owner,p)
         rows[#rows+1]={owner=owner,stats=p,label=TC.DisplayName(owner),hero=p.higher,shame=shame,
-            pveDeaths=pveDeaths,pvpDeaths=pvpDeaths,best=p.bestHit}
+            pveDeaths=pveDeaths,pvpDeaths=pvpDeaths,best=p.singleRecords and p.singleRecords.hit}
     end
     -- Characters that share a given name read as one player while no surname is
     -- known, so name the stored key on the rows that still collide.

@@ -1,4 +1,10 @@
-# The Commune — 0.4.82
+# The Commune — 0.4.83
+
+## Accurate single-hit records (0.4.83)
+
+Biggest Hit now reads the native lifetime Largest hit dealt statistic (Forever statistic 193), and Biggest Heal reads Largest heal cast (189). Category/index discovery follows the client Statistics panel, recognizes those IDs across localized labels, and verifies IDs on each read. A direct-ID fallback requires the expected English label. Records refresh after criteria updates, login, world entry, combat end and a periodic out-of-combat check. This includes PvE and PvP as defined by the game. It does not reconstruct a spell name, victim or PvP-only record.
+
+The previous damage-meter maxAmount was a maximum aggregate spell total used to scale bars, not a largest single hit. Old bestHit/bestHeal fields are retained for recovery but never displayed or used as a baseline. Corrected records live separately and use a new PR packet; legacy PB messages cannot contaminate them. Offline caches and guild-store recovery preserve the new records. Guildmates need this version and a login/reload to replace their old displayed number. Missing or restricted native records show ? rather than an estimate.
 
 ## A hundred hitlist entries (0.4.82)
 
