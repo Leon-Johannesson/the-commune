@@ -161,7 +161,7 @@ function TC.PvPRows(mode,ascending)
         local shame=p.below6+p.below10+math.min(p.below3,p.diffs[-5] or 0)
         local pveDeaths,pvpDeaths=DeathSplit(owner,p)
         rows[#rows+1]={owner=owner,stats=p,label=TC.DisplayName(owner),hero=p.higher,shame=shame,
-            pveDeaths=pveDeaths,pvpDeaths=pvpDeaths,best=p.singleRecords and p.singleRecords.hit}
+            pveDeaths=pveDeaths,pvpDeaths=pvpDeaths,deaths=p.nativeDeaths and p.nativeDeaths.total or (p.deathsLifetime and p.deaths or nil),best=p.singleRecords and p.singleRecords.hit}
     end
     -- Characters that share a given name read as one player while no surname is
     -- known, so name the stored key on the rows that still collide.
@@ -169,12 +169,12 @@ function TC.PvPRows(mode,ascending)
     for _,r in ipairs(rows) do if counts[r.label]>1 then r.label=r.label.." ("..(r.owner:match("%-(.+)$") or r.owner)..")" end end
     local function Score(row)
         if mode=="hero" or mode=="shame" then return row[mode] end
-        if mode=="deaths" then return row.stats.deaths or -1 end
+        if mode=="deaths" then return row.deaths or -1 end
         if mode=="pveDeaths" or mode=="pvpDeaths" or mode=="best" then return row[mode] or -1 end
         return row.stats.honorKills or row.stats.total
     end
     table.sort(rows,function(a,b)
-        if mode=="deaths" and (a.stats.deaths==nil)~=(b.stats.deaths==nil) then return a.stats.deaths~=nil end
+        if mode=="deaths" and (a.deaths==nil)~=(b.deaths==nil) then return a.deaths~=nil end
         if (mode=="pveDeaths" or mode=="pvpDeaths" or mode=="best") and (a[mode]==nil)~=(b[mode]==nil) then return a[mode]~=nil end
         local x,y
         if mode=="name" then x,y=TC.FoldPlayerName(a.label),TC.FoldPlayerName(b.label)

@@ -234,7 +234,7 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"pveDeaths","PVE DEATHS"},{"pvpDeaths","PVP DEATHS"},{"hero","HERO"},{"shame","SHAME"},{"best","BIGGEST HIT"}}) do
+    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"deaths","DEATHS"},{"hero","HERO"},{"shame","SHAME"},{"best","BIGGEST HIT"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
@@ -254,8 +254,8 @@ local function Build()
                 GameTooltip:AddLine("The game's lifetime Largest hit dealt statistic, including PvE and PvP. Legacy damage-meter totals are excluded.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means that character has not shared a record yet.",0.82,0.77,0.66,true)
             end
-            if self.mode=="pveDeaths" or self.mode=="pvpDeaths" then
-                GameTooltip:AddLine("Lifetime statistics: PvP = Total deaths from other players; PvE = Total deaths minus PvP.",0.82,0.77,0.66,true)
+            if self.mode=="deaths" then
+                GameTooltip:AddLine("Lifetime total deaths. Hover a player's death count for the PvE/PvP breakdown.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means the native statistics have not been shared yet.",0.82,0.77,0.66,true)
             end
             GameTooltip:AddLine("Click to sort; click again to reverse.",0.82,0.77,0.66)
@@ -269,7 +269,7 @@ local function Build()
         for i=#v.rows+1,count do
             v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
             v.rows[i].columns={}
-            for _,key in ipairs({"player","kills","pveDeaths","pvpDeaths","hero","shame","best"}) do
+            for _,key in ipairs({"player","kills","deaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
                 field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
                 if key~="player" then
@@ -280,6 +280,23 @@ local function Build()
                 if key~="player" then field:SetJustifyH("RIGHT") end
                 v.rows[i].columns[key]=field
             end
+            local hover=CreateFrame("Frame",nil,v.rows[i])
+            hover:SetAllPoints(v.rows[i].columns.deaths); hover:EnableMouse(true); hover:EnableMouseWheel(true)
+            hover.row=v.rows[i]; v.rows[i].deathHover=hover
+            hover:SetScript("OnEnter",function(self)
+                local r=self.row.entry; if not r then return end
+                GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(r.label.." - Deaths")
+                GameTooltip:AddDoubleLine("Total",tostring(r.deaths or "?"),0.82,0.77,0.66,0.82,0.77,0.66)
+                GameTooltip:AddDoubleLine("PvE",tostring(r.pveDeaths or "?"),0.58,0.76,0.86,0.58,0.76,0.86)
+                GameTooltip:AddDoubleLine("PvP",tostring(r.pvpDeaths or "?"),0.88,0.62,0.58,0.88,0.62,0.58)
+                if r.pveDeaths==nil or r.pvpDeaths==nil then GameTooltip:AddLine("Lifetime split not shared yet.",0.6,0.6,0.6) end
+                GameTooltip:Show()
+            end)
+            hover:SetScript("OnLeave",function() GameTooltip:Hide() end)
+            hover:SetScript("OnMouseDown",function(self,button)
+                if button=="LeftButton" then v.selected=self.row.owner; TC.RefreshSocialWindow() end
+            end)
+            hover:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
             v.rows[i]:EnableMouseWheel(true)
             v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
         end
@@ -407,13 +424,12 @@ function TC.RefreshSocialWindow()
             else header.label:SetTextColor(0.57,0.60,0.56) end
         end
         for i,b in ipairs(p.rows) do
-            local r=i<=(p.visible or 7) and rows[p.offset+i]; b.owner=r and r.owner
+            local r=i<=(p.visible or 7) and rows[p.offset+i] or nil; b.owner=r and r.owner; b.entry=r
             if r then
                 local s=r.stats
                 b.columns.player:SetText(r.label)
                 b.columns.kills:SetText(s.honorKills~=nil and s.honorKills or "?")
-                b.columns.pveDeaths:SetText(r.pveDeaths~=nil and r.pveDeaths or "?")
-                b.columns.pvpDeaths:SetText(r.pvpDeaths~=nil and r.pvpDeaths or "?")
+                b.columns.deaths:SetText(r.deaths~=nil and r.deaths or "?")
                 b.columns.hero:SetText(r.hero); b.columns.shame:SetText(r.shame)
                 b.columns.best:SetText(TC.ShortAmount and TC.ShortAmount(r.best) or (r.best or "?"))
                 b:Show()

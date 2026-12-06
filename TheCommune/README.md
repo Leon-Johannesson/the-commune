@@ -1,4 +1,10 @@
-# The Commune — 0.4.83
+# The Commune — 0.4.84
+
+## Compact zone panel and death breakdown hover (0.4.84)
+
+The movable zone-death panel is narrower (216 pixels instead of 252). Its + and - buttons add or remove one visible player row, with the row preference saved locally. Rows are created as needed, limited to available screen height; scrolling still reaches remaining players. Long names keep their full details on hover.
+
+PvP Stats now has one sortable Deaths column showing the native lifetime total. Hover a death count to see a small Total/PvE/PvP tooltip. Missing native splits remain ? rather than being inferred. Clicking and scrolling over a death count still selects/scrolls the player list. Native statistics, zone counters and sync formats are unchanged.
 
 ## Accurate single-hit records (0.4.83)
 
