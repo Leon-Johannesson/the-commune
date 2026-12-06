@@ -1,4 +1,10 @@
-# The Commune — 0.4.84
+# The Commune — 0.4.85
+
+## Freely resizable zone-death panel (0.4.85)
+
+The small zone-death window now resizes freely by dragging its bottom-right corner, using the same resizing behavior as the main window. Width and height are saved locally; the existing row-count preference supplies the initial height when no size has been saved. Visible player rows follow the available height and columns follow the width. The +/- controls are removed, and scrolling still reaches remaining players.
+
+The redundant Deaths tab is removed from the main window and the remaining tabs reflow. /commune deaths now reopens/enables the small zone panel instead of navigating to the removed page. Closing still hides it until the zone changes or the command reopens it. All death records, lifetime PvP Stats totals and their hover breakdowns remain unchanged.
 
 ## Compact zone panel and death breakdown hover (0.4.84)
 

@@ -1,22 +1,12 @@
 local _, TC = ...
-local panel, page, mainWindow
+local panel
 local panelStore, panelZone, dismissedZone
-local panelOffset, pageOffset = 0, 0
-local function PanelLimit()
-    local wanted=TC.Integer(TC.db and TC.db.zoneDeathRows,1,50) or 5
-    local maximum=math.max(1,math.min(50,math.floor(((UIParent:GetHeight() or 768)-90)/18)))
-    return math.min(wanted,maximum),maximum
-end
-
+local panelOffset = 0
 local function Label(parent, text, font)
     local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlightSmall")
     label:SetText(text); label:SetJustifyH("LEFT"); label:SetWordWrap(false)
     label:SetTextColor(0.82, 0.77, 0.66)
     return label
-end
-
-local function Summary(rows, total)
-    return #rows .. " guildmate" .. (#rows == 1 and "" or "s") .. "  |  " .. total .. " recorded death" .. (total == 1 and "" or "s")
 end
 
 local function PlayerLabel(row)
@@ -74,7 +64,16 @@ end
 
 local function BuildPanel()
     panel = CreateFrame("Frame", "TheCommuneZoneDeaths", UIParent, "BackdropTemplate")
-    panel:SetSize(216, 85)
+    local maxWidth=math.max(100,math.min(600,(UIParent:GetWidth() or 1024)-24))
+    local maxHeight=math.max(83,math.min(900,(UIParent:GetHeight() or 768)-24))
+    local minWidth=math.min(180,maxWidth)
+    local saved=type(TC.db.zoneDeathSize)=="table" and TC.db.zoneDeathSize or {}
+    local oldRows=TC.Integer(TC.db.zoneDeathRows,1,50) or 5
+    local width=math.max(minWidth,math.min(maxWidth,TC.Integer(saved.width,1,10000) or 216))
+    local height=math.max(83,math.min(maxHeight,TC.Integer(saved.height,1,10000) or (65+oldRows*18)))
+    panel:SetSize(width,height)
+    panel.resizeBoundsBase={minWidth,83,maxWidth,maxHeight}
+    panel:SetResizable(true); panel:SetResizeBounds(minWidth,83,maxWidth,maxHeight)
     panel:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 24, -300)
     panel:SetFrameStrata("MEDIUM")
     panel:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8", edgeFile="Interface\\Tooltips\\UI-Tooltip-Border", edgeSize=12})
@@ -85,11 +84,12 @@ local function BuildPanel()
     panel.title:SetTextColor(0.65, 0.72, 0.67)
     panel.hint = Label(panel, "", "GameFontDisableSmall")
     panel.hint:SetPoint("BOTTOMLEFT", 10, 8); panel.hint:SetWidth(148)
+    panel.headers={}
     for i, title in ipairs({"PvE", "PvP"}) do
         local header=Label(panel,title,"GameFontDisableSmall")
-        header:SetPoint("TOPLEFT",130+(i-1)*38,-26); header:SetWidth(38); header:SetJustifyH("RIGHT")
+        header:SetJustifyH("RIGHT"); panel.headers[i]=header
     end
-    local help = CreateFrame("Frame", nil, panel)
+    local help = CreateFrame("Frame", nil, panel); panel.help=help
     help:SetPoint("TOPLEFT", 128, -25); help:SetSize(78, 15); help:EnableMouse(true)
     help:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -117,24 +117,6 @@ local function BuildPanel()
             panel.rows[i] = row
         end
     end
-    local function ResizeRows(delta)
-        local rows=TC.ZoneDeathRows()
-        local limit,maximum=PanelLimit()
-        TC.db.zoneDeathRows=math.max(1,math.min(maximum,#rows,math.min(limit,#rows)+delta))
-        TC.RefreshZoneDeaths()
-    end
-    for _,entry in ipairs({{"minus","-",-1,32},{"plus","+",1,10}}) do
-        local key,text,delta,x=unpack(entry)
-        local button=CreateFrame("Button",nil,panel,"BackdropTemplate")
-        TC.StyleButton(button); button:SetSize(18,18); button:SetPoint("BOTTOMRIGHT",-x,6); button:SetText(text)
-        button:SetScript("OnClick",function() ResizeRows(delta) end)
-        button:SetScript("OnEnter",function(self)
-            GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-            GameTooltip:SetText(delta>0 and "Show one more player" or "Show one fewer player"); GameTooltip:Show()
-        end)
-        button:SetScript("OnLeave",function() GameTooltip:Hide() end)
-        panel[key]=button
-    end
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
     close:SetSize(24, 24)
     close:SetPoint("TOPRIGHT", 0, 0)
@@ -149,6 +131,38 @@ local function BuildPanel()
     end)
     close:SetScript("OnLeave", function() GameTooltip:Hide() end)
     panel.close = close
+    function panel.Layout()
+        local width,height=panel:GetWidth(),panel:GetHeight()
+        local rowWidth=width-20
+        panel.visible=math.max(1,math.floor((height-65)/18))
+        panel.EnsureRows(panel.visible)
+        panel.title:SetWidth(width-38); panel.hint:SetWidth(width-52)
+        for column,header in ipairs(panel.headers) do
+            header:ClearAllPoints(); header:SetPoint("TOPLEFT",10+rowWidth-76+(column-1)*38,-26); header:SetWidth(38)
+        end
+        panel.help:ClearAllPoints(); panel.help:SetPoint("TOPLEFT",8+rowWidth-76,-25); panel.help:SetSize(78,15)
+        for _,row in ipairs(panel.rows) do
+            row:SetWidth(rowWidth); row.name:SetWidth(rowWidth-84)
+            for column,key in ipairs({"pve","pvp"}) do
+                row[key]:ClearAllPoints(); row[key]:SetPoint("TOPLEFT",rowWidth-76+(column-1)*38,-3); row[key]:SetWidth(38)
+            end
+        end
+    end
+    local function StopResize()
+        panel.resizing=false; panel.resizeStart=nil; panel:StopMovingOrSizing()
+        TC.db.zoneDeathSize={width=panel:GetWidth(),height=panel:GetHeight()}
+        TC.SaveWindowPosition(panel,"zoneDeaths")
+    end
+    panel.grip=CreateFrame("Button",nil,panel)
+    panel.grip:SetSize(20,20); panel.grip:SetPoint("BOTTOMRIGHT",-4,4)
+    panel.grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    panel.grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    panel.grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    panel.grip:SetScript("OnMouseDown",function(_,button) if button=="LeftButton" then TC.BeginWindowResize(panel) end end)
+    panel.grip:SetScript("OnMouseUp",StopResize)
+    panel:SetScript("OnUpdate",function() TC.StepWindowResize(panel,StopResize) end)
+    panel:SetScript("OnSizeChanged",function() TC.RefreshZoneDeaths() end)
+    panel:HookScript("OnHide",StopResize)
 end
 
 function TC.RefreshZoneDeaths()
@@ -158,15 +172,7 @@ function TC.RefreshZoneDeaths()
     end
     local rows, total, key, name = TC.ZoneDeathRows()
     if panelStore ~= TC.store or panelZone ~= key then
-        panelStore, panelZone, dismissedZone, panelOffset, pageOffset = TC.store, key, nil, 0, 0
-    end
-    if page and mainWindow:IsShown() and mainWindow.activePage == "deaths" then
-        page.title:SetText(name)
-        page.summary:SetText(Summary(rows, total))
-        pageOffset = Fill(rows, page.rows, page.visible, pageOffset, name)
-        page.scrollBar.Refresh(#rows, page.visible, pageOffset)
-        page.empty:SetShown(#rows == 0)
-        page.showPanel:SetChecked(TC.db.zoneDeathPanel ~= false)
+        panelStore, panelZone, dismissedZone, panelOffset = TC.store, key, nil, 0
     end
     if TC.db.zoneDeathPanel == false or dismissedZone == key or #rows == 0 or key == "unknown" then
         if panel then panel:Hide() end
@@ -174,12 +180,10 @@ function TC.RefreshZoneDeaths()
     end
     if not panel then BuildPanel() end
     panel.title:SetText(name)
-    local panelLimit,maximum=PanelLimit()
-    panel.EnsureRows(math.min(panelLimit,#rows))
+    panel.Layout()
+    local panelLimit=panel.visible
     panelOffset = Fill(rows, panel.rows, panelLimit, panelOffset, name)
     local visible = math.min(panelLimit, #rows)
-    panel:SetHeight(65 + visible * 18)
-    panel.minus:SetEnabled(visible>1); panel.plus:SetEnabled(visible<#rows and panelLimit<maximum)
     panel.hint:SetText(#rows > panelLimit and
         ((panelOffset + 1) .. "-" .. (panelOffset + visible) .. " of " .. #rows .. "  |  Scroll") or
         (#rows.." guildmates"))
@@ -187,65 +191,10 @@ function TC.RefreshZoneDeaths()
     panel:Show()
 end
 
-function TC.BuildDeathsPage(window, H)
-    mainWindow = window
-    page = CreateFrame("Frame", nil, window); page:SetAllPoints(window); page:Hide()
-    page.rows = {}; page.visible = 1
-    page.title = H.Label(page, "", 0, 0)
-    page.title:SetFontObject("GameFontHighlightLarge")
-    page.summary = H.Label(page, "", 0, 0)
-    page.summary:SetFontObject("GameFontHighlightSmall")
-    page.headers = {H.Label(page, "GUILD MEMBER", 0, 0)}
-    for _,title in ipairs({"PvE","PvP","TOTAL"}) do
-        local header=H.Label(page,title,0,0); header:SetJustifyH("RIGHT")
-        page.headers[#page.headers+1]=header
-    end
-    page.empty = H.Label(page, "No shared deaths recorded in this zone yet.", 0, 0)
-    page.empty:SetFontObject("GameFontDisableSmall")
-    page.note = H.Label(page, "PvE includes unidentified deaths. PvP includes player damage in the final 15 seconds.", 0, 0)
-    page.note:SetFontObject("GameFontDisableSmall")
-    page.showPanel = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
-    page.panelLabel = H.Label(page, "Show zone panel while playing", 0, 0)
-    page.showPanel:SetScript("OnClick", function(self)
-        TC.db.zoneDeathPanel = not not self:GetChecked()
-        dismissedZone = nil
-        TC.RefreshZoneDeaths()
-    end)
-    page.Update = TC.RefreshZoneDeaths
-    local function Scroll(_, delta)
-        pageOffset = pageOffset - delta * 3
-        TC.RefreshZoneDeaths()
-    end
-    page:EnableMouseWheel(true); page:SetScript("OnMouseWheel", Scroll)
-    page.scrollBar = TC.AttachScrollBar(page, function(value)
-        pageOffset = value; TC.RefreshZoneDeaths()
-    end)
-    function page.Layout()
-        local width, height = window:GetWidth(), window:GetHeight()
-        local content = width - 48
-        H.Place(page.title, 24, -114, content, 24)
-        H.Place(page.summary, 24, -146, content, 18)
-        local rowWidth = content - 18
-        local numberX = rowWidth - 240
-        H.Place(page.headers[1], 32, -182, numberX - 16, 18)
-        for column=1,3 do H.Place(page.headers[column+1],24+numberX+(column-1)*80,-182,72,18) end
-        page.visible = math.max(1, math.floor((height - 292) / 30))
-        for i = 1, page.visible do
-            if not page.rows[i] then page.rows[i] = Row(page, i, Scroll) end
-            local row = page.rows[i]
-            H.Place(row, 24, -206 - (i - 1) * 30, rowWidth, 30)
-            H.Place(row.name, 8, -8, numberX - 16, 18)
-            for column,key in ipairs({"pve","pvp","count"}) do
-                H.Place(row[key],numberX+(column-1)*80,-8,72,18)
-            end
-        end
-        H.Place(page.scrollBar, width - 36, -206, 12, page.visible * 30 - 4)
-        H.Place(page.empty, 32, -220, content - 16, 20)
-        H.Place(page.showPanel, 24, -height + 70, 26, 26)
-        H.Place(page.panelLabel, 56, -height + 77, content - 32, 18)
-        H.Place(page.note, 28, -height + 34, content - 8, 18)
-    end
-    window.guildPages.deaths = page
+function TC.ShowZoneDeathPanel()
+    if not TC.db then return end
+    TC.db.zoneDeathPanel=true; dismissedZone=nil
+    TC.RefreshZoneDeaths()
 end
 
 local queued

@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.84",
-    text = "Zone deaths has a narrower panel and +/- row controls; hover PvP Stats deaths for the PvE/PvP split."
+    version = "0.4.85",
+    text = "Drag the zone-death panel corner to resize it; the redundant main Deaths tab is removed."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
