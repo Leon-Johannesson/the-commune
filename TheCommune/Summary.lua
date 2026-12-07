@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.85",
-    text = "Drag the zone-death panel corner to resize it; the redundant main Deaths tab is removed."
+    version = "0.4.86",
+    text = "Aim trainer: 15-second rounds, Space to restart, and a guild best-score board with accuracy."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

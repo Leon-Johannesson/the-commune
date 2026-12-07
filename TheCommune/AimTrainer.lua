@@ -22,20 +22,147 @@ local function NewDot(page,index)
     end
     saved.dots[index]=candidate; PlaceDot(page,index)
 end
+local function Board()
+    if not TC.guildKey or not TC.store or not TC.store.social then return end
+    TC.store.social.aimScores=TC.store.social.aimScores or {}
+    return TC.store.social.aimScores
+end
+local function Accuracy(hits,misses)
+    return hits+misses>0 and math.floor(100*hits/(hits+misses)+0.5) or 0
+end
+function TC.AimRows()
+    local rows={}
+    for owner,record in pairs(Board() or {}) do rows[#rows+1]={owner=owner,record=record} end
+    table.sort(rows,function(a,b)
+        if a.record.score~=b.record.score then return a.record.score>b.record.score end
+        return a.owner<b.owner
+    end)
+    return rows
+end
+function TC.BroadcastAim()
+    local board=Board(); local r=board and board[TC.owner]
+    if r and TC.QueueGuildPacket then
+        TC.QueueGuildPacket("aim-best",table.concat({"AT",r.revision,r.score,r.misses,r.finishedAt},"\t"))
+    end
+end
+function TC.ReceiveAim(message,sender,relayed)
+    if message:sub(1,3)~="AT\t" then return false end
+    if relayed or #message>254 then return true end
+    local rev,score,misses,finished=message:match("^AT\t(%d+)\t(%d+)\t(%d+)\t(%d+)$")
+    rev=TC.Integer(rev,1,time()+86400); score=TC.Integer(score,0,10000)
+    misses=TC.Integer(misses,0,100000); finished=TC.Integer(finished,1,time()+86400)
+    sender=TC.NormalizeName(sender)
+    local board=Board()
+    if not board or not sender or sender==TC.owner or not rev or not score or not misses or not finished then return true end
+    if not TC.GuildRoster()[sender] then return true end
+    local old=board[sender]
+    if not old or (rev>old.revision and score>=old.score) then
+        board[sender]={revision=rev,score=score,misses=misses,accuracy=Accuracy(score,misses),finishedAt=finished}
+        if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
+    end
+    return true
+end
+local function Finish(page)
+    local round=page.round
+    if not round or not round.active then return end
+    round.active=false
+    local saved=Stats(); saved.rounds=saved.rounds or {}
+    local result={score=round.hits,misses=round.misses,accuracy=Accuracy(round.hits,round.misses),finishedAt=time(),
+        day=TC.DayID(),owner=TC.owner,guild=page.roundGuild,duration=15}
+    saved.rounds[#saved.rounds+1]=result; saved.lastRound=result
+    local board=Board(); local old=board and board[TC.owner]
+    if board and page.roundGuild==TC.guildKey and (not old or result.score>old.score) then
+        board[TC.owner]={revision=TC.NextRevision(old and old.revision),score=result.score,misses=result.misses,
+            accuracy=result.accuracy,finishedAt=result.finishedAt}
+        TC.BroadcastAim()
+    end
+    page.reset:SetText("New round")
+    for _,dot in ipairs(page.dots) do dot:Hide() end
+    TC.RefreshAim(page)
+end
+local function Playing(page)
+    if not page.round or not page.round.active then return false end
+    if GetTime()>=page.round.deadline then Finish(page); return false end
+    return true
+end
+function TC.StartAimRound(page)
+    local saved=Stats(); saved.hits=0; saved.misses=0; saved.dots={}
+    page.round={active=true,hits=0,misses=0,deadline=GetTime()+15}; page.roundGuild=TC.guildKey
+    for i=1,7 do page.dots[i]:Show(); NewDot(page,i) end
+    page.reset:SetText("Restart")
+    TC.RefreshAim(page)
+end
 function TC.RefreshAim(page)
-    local saved=Stats(); local total=saved.hits+saved.misses
-    page.stats:SetText("Hits: "..saved.hits.."  |  Misses: "..saved.misses.."  |  Accuracy: "..(total>0 and math.floor(100*saved.hits/total+0.5) or 0).."%")
+    local round=page.round; local last=Stats().lastRound
+    local hits=round and round.hits or last and last.score or 0
+    local misses=round and round.misses or last and last.misses or 0
+    local remaining=round and round.active and math.max(0,round.deadline-GetTime()) or 0
+    page.stats:SetText(string.format("%s  |  Score: %d  |  Accuracy: %d%%",round and round.active and string.format("%.1fs",remaining) or "15s round",hits,Accuracy(hits,misses)))
+    page.hint:SetText(round and round.active and "1 point per ball. Space restarts; unfinished rounds are discarded." or "Space or New round to start. Completed rounds are saved; closing cancels an unfinished round.")
+    local rows=TC.AimRows(); page.boardOffset=math.min(page.boardOffset or 0,math.max(0,#rows-(page.boardVisible or 1)))
+    page.boardScroll.Refresh(#rows,page.boardVisible or 1,page.boardOffset)
+    for i,row in ipairs(page.boardRows) do
+        local entry=i<=(page.boardVisible or 1) and rows[page.boardOffset+i]
+        row:SetShown(entry~=nil)
+        if entry then
+            row.name:SetText(entry.owner==TC.owner and "You" or TC.DisplayName(entry.owner))
+            row.score:SetText(entry.record.score.." pts  |  "..entry.record.accuracy.."%")
+        end
+    end
 end
 function TC.BuildAim(page,H)
     page.stats=H.Label(page,"",24,-80,560)
-    page.reset=H.Button(page,"New round",600,-76,120,function()
-        local saved=Stats(); saved.hits=0; saved.misses=0; saved.dots={}
-        for i=1,7 do NewDot(page,i) end; TC.RefreshAim(page)
+    page.reset=H.Button(page,"New round",600,-76,120,function() TC.StartAimRound(page) end)
+    page.hint=H.Label(page,"",24,-100,720,30)
+    page.boardTitle=H.Label(page,"Guild best scores",0,0,176,20)
+    page.boardHint=H.Label(page,"Ranked by score only",0,0,176,20)
+    page.boardRows={}; page.boardOffset=0
+    page.boardArea=CreateFrame("Frame",nil,page); page.boardArea:EnableMouseWheel(true)
+    page.boardArea:SetScript("OnMouseWheel",function(_,delta) page.boardOffset=math.max(0,page.boardOffset-delta*3); TC.RefreshAim(page) end)
+    page.boardScroll=TC.AttachScrollBar(page.boardArea,function(value) page.boardOffset=value; TC.RefreshAim(page) end)
+    local keyboard=CreateFrame("Frame",nil,page); page.keyboard=keyboard
+    keyboard:Hide()
+    local function KeyboardReady()
+        local combat=InCombatLockdown and InCombatLockdown()
+        if combat then keyboard:Hide()
+        else keyboard:EnableKeyboard(true); keyboard:SetPropagateKeyboardInput(true); keyboard:Show() end
+        keyboard.spaceDown=false
+    end
+    KeyboardReady(page)
+    page:RegisterEvent("PLAYER_REGEN_DISABLED"); page:RegisterEvent("PLAYER_REGEN_ENABLED")
+    page:SetScript("OnEvent",KeyboardReady)
+    page:SetScript("OnShow",KeyboardReady)
+    keyboard:SetScript("OnKeyDown",function(self,key)
+        if InCombatLockdown and InCombatLockdown() then return end
+        local focus=GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
+        local consume=key=="SPACE" and self:IsShown() and not focus
+        self:SetPropagateKeyboardInput(not consume)
+        if consume and not self.spaceDown then self.spaceDown=true; TC.StartAimRound(page) end
+    end)
+    keyboard:SetScript("OnKeyUp",function(self,key)
+        if key=="SPACE" then self.spaceDown=false end
+        if not (InCombatLockdown and InCombatLockdown()) then self:SetPropagateKeyboardInput(true) end
+    end)
+    page:SetScript("OnHide",function(self)
+        if self.round then self.round.active=false end
+        keyboard.spaceDown=false
+        if not (InCombatLockdown and InCombatLockdown()) then keyboard:SetPropagateKeyboardInput(true) end
+        for _,dot in ipairs(self.dots) do dot:Hide() end
+        self.reset:SetText("New round")
+    end)
+    page:SetScript("OnUpdate",function(self,elapsed)
+        if not self.round or not self.round.active then return end
+        if self.roundGuild~=TC.guildKey then self.round.active=false; for _,dot in ipairs(self.dots) do dot:Hide() end; TC.RefreshAim(self); return end
+        if not Playing(self) then return end
+        self.tick=(self.tick or 0)+elapsed
+        if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self) end
     end)
     page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena:EnableMouse(true)
     page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
     page.arena:SetBackdropColor(0.055,0.06,0.055,1); page.arena:SetBackdropBorderColor(0.32,0.31,0.26,1)
     local function Miss()
+        if not Playing(page) then return end
+        page.round.misses=page.round.misses+1
         local saved=Stats(); saved.misses=saved.misses+1; saved.lifetimeMisses=saved.lifetimeMisses+1; TC.RefreshAim(page)
     end
     page.arena:SetScript("OnMouseDown",function(_,button) if button=="LeftButton" then Miss() end end)
@@ -46,7 +173,9 @@ function TC.BuildAim(page,H)
         local mask=dot:CreateMaskTexture(nil,"ARTWORK")
         mask:SetTexture("Interface\\CHARACTERFRAME\\TempPortraitAlphaMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE"); mask:SetAllPoints()
         dot.texture:AddMaskTexture(mask)
+        dot:Hide()
         dot:SetScript("OnClick",function()
+            if not Playing(page) then return end
             if GetCursorPosition then
                 local x,y=GetCursorPosition(); local scale=dot:GetEffectiveScale() or 1
                 local left,top=dot:GetLeft(),dot:GetTop()
@@ -55,6 +184,7 @@ function TC.BuildAim(page,H)
                     if dx*dx+dy*dy>14*14 then Miss(); return end
                 end
             end
+            page.round.hits=page.round.hits+1
             local saved=Stats(); saved.hits=saved.hits+1; saved.lifetimeHits=saved.lifetimeHits+1
             NewDot(page,i); TC.RefreshAim(page)
         end)
@@ -64,7 +194,20 @@ end
 function TC.LayoutAim(page,width,height)
     page.stats:SetWidth(width-220)
     page.reset:ClearAllPoints(); page.reset:SetPoint("TOPLEFT",width-144,-76)
-    page.arena:ClearAllPoints(); page.arena:SetPoint("TOPLEFT",24,-112); page.arena:SetSize(width-48,height-128)
+    page.arena:ClearAllPoints(); page.arena:SetPoint("TOPLEFT",24,-138); page.arena:SetSize(width-256,height-154)
+    page.hint:SetWidth(width-48)
+    page.boardTitle:ClearAllPoints(); page.boardTitle:SetPoint("TOPLEFT",width-208,-138)
+    page.boardHint:ClearAllPoints(); page.boardHint:SetPoint("TOPLEFT",width-208,-160)
+    page.boardArea:ClearAllPoints(); page.boardArea:SetPoint("TOPLEFT",width-208,-188); page.boardArea:SetSize(184,height-204)
+    page.boardVisible=math.max(1,math.floor((height-204)/44))
+    for i=#page.boardRows+1,page.boardVisible do
+        local row=CreateFrame("Frame",nil,page.boardArea); row:SetSize(168,40)
+        row.name=row:CreateFontString(nil,"OVERLAY","GameFontHighlight"); row.name:SetPoint("TOPLEFT",0,0); row.name:SetWidth(168); row.name:SetJustifyH("LEFT")
+        row.score=row:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); row.score:SetPoint("TOPLEFT",0,-20)
+        row.score:SetTextColor(0.82,0.77,0.66); page.boardRows[i]=row
+    end
+    for i,row in ipairs(page.boardRows) do row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-(i-1)*44) end
+    page.boardScroll:ClearAllPoints(); page.boardScroll:SetPoint("TOPRIGHT"); page.boardScroll:SetSize(12,page.boardVisible*44-4)
     local saved=Stats()
     for i=1,7 do
         local point=saved.dots[i]

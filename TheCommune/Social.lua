@@ -243,6 +243,7 @@ function TC.ScoreRows(mode,ascending)
     return rows
 end
 function TC.BroadcastSocial()
+    if TC.BroadcastAim then TC.BroadcastAim() end
     if TC.BroadcastPvP then TC.BroadcastPvP() end
     TC.BroadcastWordBoard()
     if not TC.store or not TC.store.social then return end
@@ -301,6 +302,7 @@ local function BindAccount(sender,account,revision,relayed)
     return true
 end
 function TC.ReceiveSocial(message,sender,relayed)
+    if TC.ReceiveAim and TC.ReceiveAim(message,sender,relayed) then return true end
     if TC.ReceiveHitCache(message,sender) then return true end
     if TC.ReceiveLevelNews and TC.ReceiveLevelNews(message,sender) then return true end
     if TC.ReceivePvP and TC.ReceivePvP(message,sender,relayed) then return true end

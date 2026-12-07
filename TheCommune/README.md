@@ -1,4 +1,10 @@
-# The Commune — 0.4.85
+# The Commune — 0.4.86
+
+## Timed aim trainer and guild scoreboard (0.4.86)
+
+Aim trainer rounds now last 15 seconds, with one point for each ball hit. Space starts or restarts a round while the trainer is visible and no text box has focus; the New round/Restart button does the same. Space interception is disabled in combat. Other keys keep their normal behavior. Closing the trainer or changing guild cancels an unfinished attempt. Restarted/cancelled attempts never enter the scoreboard.
+
+Every completed round saves its score, misses, accuracy, character, guild, day and completion timestamp locally. Legacy untimed hits and misses remain intact but are not eligible scores. A scrollable guild board ranks each character's best completed score, with the accuracy of that same round alongside it. Accuracy never affects rank or personal-best selection; tied scores are listed by character name. Best results persist locally and share directly with online guildmates on completion and normal guild sync; received results are retained while a player is offline. The new AT packet is ignored by older versions and does not change existing formats. Guildmates need this version to participate. The unfinished parchment PvP design stays on its development branch and is not included.
 
 ## Freely resizable zone-death panel (0.4.85)
 
