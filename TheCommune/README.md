@@ -1,4 +1,8 @@
-# The Commune — 0.4.86
+# The Commune — 0.4.87
+
+## Clearer aim controls and rankings (0.4.87)
+
+New round/Restart now sits at the top of the scoreboard sidebar, aligned with the arena instead of floating above the instructions. The guild board highlights leaders with a gold Top score label, gives other entries numbered sharpshooter ranks and adds silver/bronze accents for second and third. Equal scores share a rank; accuracy still never affects ranking. Player names, scores and accuracy remain visible, and the scrollable board adapts to resizing.
 
 ## Timed aim trainer and guild scoreboard (0.4.86)
 

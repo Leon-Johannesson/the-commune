@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.86",
-    text = "Aim trainer: 15-second rounds, Space to restart, and a guild best-score board with accuracy."
+    version = "0.4.87",
+    text = "Aim trainer controls now sit beside the arena, with a gold Top score and numbered guild rankings."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -98,13 +98,24 @@ function TC.RefreshAim(page)
     local misses=round and round.misses or last and last.misses or 0
     local remaining=round and round.active and math.max(0,round.deadline-GetTime()) or 0
     page.stats:SetText(string.format("%s  |  Score: %d  |  Accuracy: %d%%",round and round.active and string.format("%.1fs",remaining) or "15s round",hits,Accuracy(hits,misses)))
-    page.hint:SetText(round and round.active and "1 point per ball. Space restarts; unfinished rounds are discarded." or "Space or New round to start. Completed rounds are saved; closing cancels an unfinished round.")
+    page.hint:SetText(round and round.active and "1 point per ball. Space restarts; unfinished rounds are discarded." or "Space or New round to start. Only completed 15-second rounds count.")
     local rows=TC.AimRows(); page.boardOffset=math.min(page.boardOffset or 0,math.max(0,#rows-(page.boardVisible or 1)))
+    local ranks={}; local rank=1
+    for i,entry in ipairs(rows) do
+        if i>1 and entry.record.score~=rows[i-1].record.score then rank=i end
+        ranks[i]=rank
+    end
     page.boardScroll.Refresh(#rows,page.boardVisible or 1,page.boardOffset)
     for i,row in ipairs(page.boardRows) do
         local entry=i<=(page.boardVisible or 1) and rows[page.boardOffset+i]
         row:SetShown(entry~=nil)
         if entry then
+            local place=ranks[page.boardOffset+i]
+            row.rank:SetText(place==1 and "Top score" or ("#"..place.." sharpshooter"))
+            if place==1 then row.rank:SetTextColor(1,0.82,0.25)
+            elseif place==2 then row.rank:SetTextColor(0.80,0.84,0.90)
+            elseif place==3 then row.rank:SetTextColor(0.85,0.61,0.38)
+            else row.rank:SetTextColor(0.57,0.60,0.56) end
             row.name:SetText(entry.owner==TC.owner and "You" or TC.DisplayName(entry.owner))
             row.score:SetText(entry.record.score.." pts  |  "..entry.record.accuracy.."%")
         end
@@ -114,7 +125,7 @@ function TC.BuildAim(page,H)
     page.stats=H.Label(page,"",24,-80,560)
     page.reset=H.Button(page,"New round",600,-76,120,function() TC.StartAimRound(page) end)
     page.hint=H.Label(page,"",24,-100,720,30)
-    page.boardTitle=H.Label(page,"Guild best scores",0,0,176,20)
+    page.boardTitle=H.Label(page,"Guild sharpshooters",0,0,176,20)
     page.boardHint=H.Label(page,"Ranked by score only",0,0,176,20)
     page.boardRows={}; page.boardOffset=0
     page.boardArea=CreateFrame("Frame",nil,page); page.boardArea:EnableMouseWheel(true)
@@ -192,22 +203,23 @@ function TC.BuildAim(page,H)
     end
 end
 function TC.LayoutAim(page,width,height)
-    page.stats:SetWidth(width-220)
-    page.reset:ClearAllPoints(); page.reset:SetPoint("TOPLEFT",width-144,-76)
+    page.stats:SetWidth(width-48)
+    page.reset:ClearAllPoints(); page.reset:SetPoint("TOPLEFT",width-208,-138); page.reset:SetSize(176,28)
     page.arena:ClearAllPoints(); page.arena:SetPoint("TOPLEFT",24,-138); page.arena:SetSize(width-256,height-154)
     page.hint:SetWidth(width-48)
-    page.boardTitle:ClearAllPoints(); page.boardTitle:SetPoint("TOPLEFT",width-208,-138)
-    page.boardHint:ClearAllPoints(); page.boardHint:SetPoint("TOPLEFT",width-208,-160)
-    page.boardArea:ClearAllPoints(); page.boardArea:SetPoint("TOPLEFT",width-208,-188); page.boardArea:SetSize(184,height-204)
-    page.boardVisible=math.max(1,math.floor((height-204)/44))
+    page.boardTitle:ClearAllPoints(); page.boardTitle:SetPoint("TOPLEFT",width-208,-180)
+    page.boardHint:ClearAllPoints(); page.boardHint:SetPoint("TOPLEFT",width-208,-202)
+    page.boardArea:ClearAllPoints(); page.boardArea:SetPoint("TOPLEFT",width-208,-232); page.boardArea:SetSize(184,height-248)
+    page.boardVisible=math.max(1,math.floor((height-248)/62))
     for i=#page.boardRows+1,page.boardVisible do
-        local row=CreateFrame("Frame",nil,page.boardArea); row:SetSize(168,40)
-        row.name=row:CreateFontString(nil,"OVERLAY","GameFontHighlight"); row.name:SetPoint("TOPLEFT",0,0); row.name:SetWidth(168); row.name:SetJustifyH("LEFT")
-        row.score=row:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); row.score:SetPoint("TOPLEFT",0,-20)
+        local row=CreateFrame("Frame",nil,page.boardArea); row:SetSize(168,56)
+        row.rank=row:CreateFontString(nil,"OVERLAY","GameFontNormalSmall"); row.rank:SetPoint("TOPLEFT",0,0)
+        row.name=row:CreateFontString(nil,"OVERLAY","GameFontHighlight"); row.name:SetPoint("TOPLEFT",0,-18); row.name:SetWidth(168); row.name:SetJustifyH("LEFT")
+        row.score=row:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); row.score:SetPoint("TOPLEFT",0,-38)
         row.score:SetTextColor(0.82,0.77,0.66); page.boardRows[i]=row
     end
-    for i,row in ipairs(page.boardRows) do row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-(i-1)*44) end
-    page.boardScroll:ClearAllPoints(); page.boardScroll:SetPoint("TOPRIGHT"); page.boardScroll:SetSize(12,page.boardVisible*44-4)
+    for i,row in ipairs(page.boardRows) do row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-(i-1)*62) end
+    page.boardScroll:ClearAllPoints(); page.boardScroll:SetPoint("TOPRIGHT"); page.boardScroll:SetSize(12,page.boardVisible*62-4)
     local saved=Stats()
     for i=1,7 do
         local point=saved.dots[i]
