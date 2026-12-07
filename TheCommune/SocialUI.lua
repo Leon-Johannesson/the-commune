@@ -233,13 +233,33 @@ local function Build()
     c.sync=Button(c,"Sync guild",24,-554,140,function() TC.Query(true) end)
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
+    local function PvPFont(text,size,onPaper)
+        text:SetFont("Fonts\\FRIZQT__.TTF",size,"")
+        text:SetShadowOffset(onPaper and 0 or 1,onPaper and 0 or -1)
+        text:SetShadowColor(0,0,0,onPaper and 0 or 0.8)
+        if onPaper then text:SetTextColor(0.16,0.10,0.05)
+        else text:SetTextColor(1,0.96,0.85) end
+    end
+    local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
+    -- Temporary local preview using the Forever spellbook's single-page parchment.
+    v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
+    v.parchment:SetPoint("TOPLEFT",3,-3); v.parchment:SetPoint("BOTTOMRIGHT",-3,3)
+    if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
+    v.parchment:Hide()
+    v:SetScript("OnShow",function()
+        v.parchment:Show(); PvPFont(window.balance,14,true)
+    end)
+    v:SetScript("OnHide",function()
+        v.parchment:Hide(); window.balance:SetTextColor(1,1,1)
+        if balanceFont then window.balance:SetFont(balanceFont,balanceSize,balanceFlags) end
+        window.balance:SetShadowOffset(1,-1); window.balance:SetShadowColor(0,0,0,1)
+    end)
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"deaths","DEATHS"},{"hero","HERO"},{"shame","SHAME"},{"best","BIGGEST HIT"}}) do
+    for i,entry in ipairs({{"name","Player"},{"kills","Honorable kills"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"},{"best","Biggest hit"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
-        header.label:SetAllPoints(); header.label:SetFontObject("GameFontHighlightSmall")
-        header.label:SetTextColor(0.57,0.60,0.56)
+        header.label:SetAllPoints(); PvPFont(header.label,12,true)
         if i>1 then header.label:SetJustifyH("RIGHT") end
         header:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
         header:SetScript("OnClick",function(self)
@@ -265,18 +285,27 @@ local function Build()
         v.headers[i]=header
     end
     v.rows={}
+    function v.StyleRow(row,index)
+        local selected=row.owner and row.owner==v.selected
+        row.fill:SetColorTexture(0.30,0.15,0.05,index%2==0 and 0.21 or 0.04)
+        row:SetBackdropBorderColor(0.42,0.28,0.13,selected and 0.9 or 0)
+        row.selection:SetColorTexture(0.70,0.42,0.12,selected and 0.20 or 0)
+        for _,field in pairs(row.columns) do PvPFont(field,field==row.columns.player and 13 or 15,true) end
+    end
     function v.EnsureRows(count)
         for i=#v.rows+1,count do
-            v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+            local row=CreateFrame("Button",nil,v,"BackdropTemplate")
+            row:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+            row:SetScript("OnClick",function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+            row.fill=row:CreateTexture(nil,"BACKGROUND"); row.fill:SetAllPoints()
+            row.selection=row:CreateTexture(nil,"ARTWORK"); row.selection:SetAllPoints()
+            local highlight=row:CreateTexture(nil,"HIGHLIGHT"); highlight:SetAllPoints(); highlight:SetColorTexture(0.95,0.73,0.32,0.16)
+            row:SetHighlightTexture(highlight)
+            v.rows[i]=row
             v.rows[i].columns={}
             for _,key in ipairs({"player","kills","deaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
-                field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
-                if key~="player" then
-                    local font,_,flags=field:GetFont()
-                    if font then field:SetFont(font,14,flags) end
-                end
-                field:SetTextColor(0.82,0.77,0.66)
+                PvPFont(field,key=="player" and 13 or 15,false)
                 if key~="player" then field:SetJustifyH("RIGHT") end
                 v.rows[i].columns[key]=field
             end
@@ -304,8 +333,8 @@ local function Build()
     v:EnableMouseWheel(true); v:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     v.scrollBar=TC.AttachScrollBar(v,function(value) v.offset=value; TC.RefreshSocialWindow() end)
     v.detail=Label(v,"Select a player for the level-gap breakdown.",24,-464,720,112)
-    v.detail:SetFontObject("GameFontHighlightSmall")
-    v.tracking=Label(v,"",24,-592,720,38); v.tracking:SetFontObject("GameFontDisableSmall")
+    PvPFont(v.detail,12,true)
+    v.tracking=Label(v,"",24,-592,720,38); PvPFont(v.tracking,12,true)
     TC.BuildAim(pages.aim,{Label=Label,Button=Button})
     window.pages=pages
     TC.LayoutSocial()
@@ -315,6 +344,7 @@ local colours={[0]={0.23,0.24,0.25},[1]={0.71,0.62,0.23},[2]={0.33,0.55,0.31}}
 function TC.RefreshSocialWindow()
     if flight and flight:IsShown() then TC.UpdateFlightPanel() end
     if not window or not window:IsShown() or not current then return end
+    pages.pvp.parchment:SetShown(current=="pvp")
     local d=TC.DailyState(); local _,finished=TC.DailyProgress()
     window.balance:SetText(TC.db.fun.display.."  |  "..TC.CreditBalance().." Social Credits")
     if current=="quiz" then
@@ -420,11 +450,12 @@ function TC.RefreshSocialWindow()
         for _,header in ipairs(p.headers) do
             local active=header.mode==p.mode
             header.label:SetText(header.title..(active and (p.ascending and " ^" or " v") or ""))
-            if active then header.label:SetTextColor(0.47,0.84,0.68)
-            else header.label:SetTextColor(0.57,0.60,0.56) end
+            if active then header.label:SetTextColor(0.08,0.27,0.16)
+            else header.label:SetTextColor(0.16,0.10,0.05) end
         end
         for i,b in ipairs(p.rows) do
             local r=i<=(p.visible or 7) and rows[p.offset+i] or nil; b.owner=r and r.owner; b.entry=r
+            p.StyleRow(b,p.offset+i)
             if r then
                 local s=r.stats
                 b.columns.player:SetText(r.label)
