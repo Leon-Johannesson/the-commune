@@ -5,6 +5,7 @@ local function Label(parent,text,x,y,width,height)
     local f=parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     f:SetPoint("TOPLEFT",x,y); f:SetText(text); f:SetJustifyH("LEFT")
     if width then f:SetWidth(width) end; if height then f:SetHeight(height); f:SetJustifyV("TOP"); f:SetWordWrap(true) else f:SetWordWrap(false) end
+    if TC.IsPageUI(parent) then TC.PageText(f,"ink",12) end
     return f
 end
 local function Button(parent,text,x,y,width,callback)
@@ -42,11 +43,13 @@ local function Build()
     TC.LayoutSocial()
     window.tabs={}
     window.balance=Label(window,"",20,-42,700)
+    window.balance.communeTextSize=14
     pages={}
     for i,name in ipairs({"quiz","wordle","credits","pvp","aim"}) do
         local page=CreateFrame("Frame",nil,window); page:SetAllPoints(window); page:Hide(); pages[name]=page
         local title=({quiz="Daily Quiz",wordle="Daily Wordle",credits="Social Credits",pvp="PvP Stats",aim="Aim trainer"})[name]
         window.tabs[i]=Button(window,title,20+(i-1)*122,-68,116,function() TC.OpenSocial(name) end)
+        window.tabs[i].communePageKey=name
     end
     local q=pages.quiz; q.slot=1
     q.header=Label(q,"",24,-112,700)
@@ -74,6 +77,7 @@ local function Build()
     function q.EnsureRows(count)
         for i=#q.guildRows+1,count do
             local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(172,40); row:SetPoint("TOPLEFT",0,-42-(i-1)*44)
+            TC.StylePageRow(row,i)
             row.name=Label(row,"",0,0,128,16); row.name:SetFontObject("GameFontHighlightSmall")
             row.score=Label(row,"",132,0,40,16); row.score:SetJustifyH("RIGHT")
             row.tiles={}
@@ -81,6 +85,7 @@ local function Build()
                 local tile=CreateFrame("Frame",nil,row,"BackdropTemplate")
                 tile:SetSize(19,17); tile:SetPoint("TOPLEFT",(slot-1)*23,-19)
                 tile:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+                tile.communeKeepTheme=true
                 tile.mark=tile:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); tile.mark:SetPoint("CENTER")
                 row.tiles[slot]=tile
             end
@@ -98,6 +103,7 @@ local function Build()
     end
     q.guildHint=Label(q.guildArea,"No shared results yet.",0,-310,172,32)
     q.guildHint:SetFontObject("GameFontDisableSmall")
+    q.guildHint.communeTextRole="muted"
 
 
     local w=pages.wordle
@@ -112,6 +118,7 @@ local function Build()
             cell:SetPoint("TOPLEFT",258+(col-1)*54,-166-(row-1)*54)
             cell:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=2})
             cell:SetBackdropColor(0.07,0.08,0.08,1); cell:SetBackdropBorderColor(0.23,0.24,0.25,1)
+            cell.communeKeepTheme=true
             cell.letter=cell:CreateFontString(nil,"OVERLAY","GameFontNormalHuge"); cell.letter:SetPoint("CENTER")
             cell.letter:SetTextColor(1,1,1,1)
             cell:SetScript("OnClick",function()
@@ -123,6 +130,7 @@ local function Build()
     -- A real EditBox receives native typing/backspace, but only the tile
     -- letters are drawn. It moves onto the unsubmitted row after each guess.
     w.entry=CreateFrame("EditBox",nil,w)
+    w.entry.communeKeepTheme=true
     w.entry:SetSize(264,48); w.entry:SetAutoFocus(false); w.entry:SetMaxLetters(5)
     w.entry:SetFontObject("GameFontNormalLarge"); w.entry:SetTextColor(1,1,1,0)
     w.entry:SetScript("OnTextChanged",function(self)
@@ -157,7 +165,7 @@ local function Build()
         local x=(780-width+4)/2
         for _,key in ipairs(keys) do
             local size=#key>1 and 70 or 44
-            local b=CreateFrame("Button",nil,w,"BackdropTemplate"); b:SetSize(size,32)
+            local b=CreateFrame("Button",nil,w,"BackdropTemplate"); b.communeKeepTheme=true; b:SetSize(size,32)
             b:SetPoint("TOPLEFT",x,-500-(row-1)*38)
             b:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"}); b:SetBackdropColor(0.44,0.46,0.48,1)
             b.text=b:CreateFontString(nil,"OVERLAY","GameFontHighlight"); b.text:SetPoint("CENTER"); b.text:SetText(key)
@@ -214,6 +222,7 @@ local function Build()
     function c.EnsureRows(count)
         for i=#c.rows+1,count do
             local row=Button(c,"",24,-110-(i-1)*32,720,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
+            TC.StylePageRow(row,i)
             row.columns={}
             for _,key in ipairs({"player","quiz","wordle","credits"}) do
                 local field=Label(row,"",0,0)
@@ -233,114 +242,12 @@ local function Build()
     c.sync=Button(c,"Sync guild",24,-554,140,function() TC.Query(true) end)
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
-    local function PvPFont(text,size,onPaper)
-        text:SetFont("Fonts\\FRIZQT__.TTF",size,"")
-        text:SetShadowOffset(onPaper and 0 or 1,onPaper and 0 or -1)
-        text:SetShadowColor(0,0,0,onPaper and 0 or 0.8)
-        if onPaper then text:SetTextColor(0.16,0.10,0.05)
-        else text:SetTextColor(1,0.96,0.85) end
-    end
-    local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
-    v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
-    if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
-    v.bookHeader=main:CreateTexture(nil,"BORDER",nil,-7)
-    if v.bookHeader.SetAtlas then pcall(v.bookHeader.SetAtlas,v.bookHeader,"spellbook-Page-Right-C60",false) end
-    v.bookHeader:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
-    v.bookHeader:SetPoint("TOPRIGHT",main,"TOPRIGHT",-3,-3); v.bookHeader:SetHeight(45)
-    v.bookHeader:Hide()
-    -- Crop within the atlas region, not the entire atlas sheet. Its outer
-    -- artwork includes the book trim and a blue binding strip.
-    local uv={v.parchment:GetTexCoord()}
-    if #uv==8 then
-        local function Sample(x,y)
-            return (1-x)*((1-y)*uv[1]+y*uv[3])+x*((1-y)*uv[5]+y*uv[7]),
-                (1-x)*((1-y)*uv[2]+y*uv[4])+x*((1-y)*uv[6]+y*uv[8])
-        end
-        local ulx,uly=Sample(0.04,0.10); local llx,lly=Sample(0.04,0.96)
-        local urx,ury=Sample(0.94,0.10); local lrx,lry=Sample(0.94,0.96)
-        v.parchment:SetTexCoord(ulx,uly,llx,lly,urx,ury,lrx,lry)
-        local hlx,hly=Sample(0.04,0.015); local hblx,hbly=Sample(0.04,0.072)
-        local hrx,hry=Sample(0.94,0.015); local hbrx,hbry=Sample(0.94,0.072)
-        v.bookHeader:SetTexCoord(hlx,hly,hblx,hbly,hrx,hry,hbrx,hbry)
-    end
-    -- Overlap the header slightly so transparent edge pixels cannot expose a seam.
-    v.parchment:SetPoint("TOPLEFT",v.bookHeader,"BOTTOMLEFT",0,2)
-    v.parchment:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-    v.parchment:Hide()
-    local function ButtonPreview(button,style,selected)
-        local text=button:GetFontString()
-        if not button.pvpPreview then
-            local fill=button:CreateTexture(nil,"ARTWORK"); fill:SetPoint("TOPLEFT",1,-1); fill:SetPoint("BOTTOMRIGHT",-1,1)
-            local underline=button:CreateTexture(nil,"OVERLAY"); underline:SetPoint("BOTTOMLEFT",8,0); underline:SetPoint("BOTTOMRIGHT",-8,0); underline:SetHeight(2)
-            local hover=button:CreateTexture(nil,"HIGHLIGHT"); hover:SetAllPoints(); hover:SetColorTexture(1,0.78,0.28,0.18)
-            local normal=button:CreateTexture(nil,"ARTWORK"); normal:SetAllPoints()
-            local pushed=button:CreateTexture(nil,"ARTWORK"); pushed:SetAllPoints()
-            button.pvpPreview={fill=fill,underline=underline,hover=hover,normal=normal,pushed=pushed}
-        end
-        local preview=button.pvpPreview
-        -- Forever's TextureAsset setters are not nilable. Use transparent
-        -- regions when a style does not need a native button image.
-        preview.normal:SetColorTexture(0,0,0,0); preview.pushed:SetColorTexture(0,0,0,0)
-        preview.normal:SetTexCoord(0,1,0,1); preview.pushed:SetTexCoord(0,1,0,1)
-        button:SetNormalTexture(preview.normal); button:SetPushedTexture(preview.pushed)
-        if style==nil then
-            preview.fill:Hide(); preview.underline:Hide()
-            button.communeStone:Show(); button.communeBevel:Show()
-            button:SetHighlightTexture(button.communeShine)
-            button:SetBackdropColor(0.27,0.26,0.23,1); button:SetBackdropBorderColor(0.52,0.47,0.37,1)
-            text:SetFontObject("GameFontHighlight"); text:SetTextColor(0.94,0.89,0.78)
-            text:SetShadowOffset(1,-1); return
-        end
-        button.communeStone:Hide(); button.communeBevel:Hide()
-        preview.fill:Show(); preview.underline:SetShown(selected)
-        button:SetHighlightTexture(preview.hover); button:SetBackdropColor(0,0,0,0)
-        text:SetFont("Fonts\\FRIZQT__.TTF",13,""); text:SetShadowOffset(0,0)
-        if style==2 then
-            preview.fill:Hide()
-            button:SetBackdropBorderColor(0,0,0,0)
-            preview.normal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
-            preview.pushed:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down")
-            preview.normal:SetVertexColor(1,1,1,1); preview.pushed:SetVertexColor(1,1,1,1)
-            preview.normal:SetTexCoord(0,0.625,0,0.6875)
-            preview.pushed:SetTexCoord(0,0.625,0,0.6875)
-            text:SetTextColor(1,0.82,0.35); text:SetShadowOffset(1,-1)
-            preview.underline:SetColorTexture(1,0.82,0.35,1)
-        else
-            preview.fill:SetColorTexture(selected and 0.39 or 0.25,selected and 0.23 or 0.14,selected and 0.12 or 0.07,1)
-            button:SetBackdropBorderColor(0.65,0.46,0.23,1); text:SetTextColor(1,0.91,0.72)
-            text:SetShadowOffset(1,-1); preview.underline:SetColorTexture(0.91,0.70,0.32,1)
-
-        end
-    end
-    function v.ApplyButtonStyle(restore)
-        for i,button in ipairs(window.tabs) do ButtonPreview(button,not restore and 3 or nil,i==4) end
-        ButtonPreview(main.back,not restore and 2 or nil,false)
-    end
-    local backPoint={main.back:GetPoint()}
-    local backWidth,backHeight=main.back:GetWidth(),main.back:GetHeight()
-    function v.PositionBack(restore)
-        main.back:ClearAllPoints()
-        if restore then
-            main.back:SetPoint(unpack(backPoint)); main.back:SetSize(backWidth,backHeight)
-        else
-            main.back:SetPoint("TOPRIGHT",main,"TOPRIGHT",-44,-14); main.back:SetSize(140,26)
-        end
-    end
-    v:SetScript("OnShow",function()
-        v.parchment:Show(); v.bookHeader:Show(); PvPFont(window.balance,14,true); v.ApplyButtonStyle(); v.PositionBack()
-    end)
-    v:SetScript("OnHide",function()
-        v.parchment:Hide(); v.bookHeader:Hide(); window.balance:SetTextColor(1,1,1)
-        v.ApplyButtonStyle(true); v.PositionBack(true)
-        if balanceFont then window.balance:SetFont(balanceFont,balanceSize,balanceFlags) end
-        window.balance:SetShadowOffset(1,-1); window.balance:SetShadowColor(0,0,0,1)
-    end)
     v.ascending=false; v.headers={}
     for i,entry in ipairs({{"name","Player"},{"kills","Honorable kills"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"},{"best","Biggest hit"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
-        header.label:SetAllPoints(); PvPFont(header.label,12,true)
+        header.label:SetAllPoints(); TC.PageText(header.label,"ink",12)
         if i>1 then header.label:SetJustifyH("RIGHT") end
         header:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
         header:SetScript("OnClick",function(self)
@@ -367,26 +274,20 @@ local function Build()
     end
     v.rows={}
     function v.StyleRow(row,index)
-        local selected=row.owner and row.owner==v.selected
-        row.fill:SetColorTexture(0.30,0.15,0.05,index%2==0 and 0.21 or 0.04)
-        row:SetBackdropBorderColor(0.42,0.28,0.13,selected and 0.9 or 0)
-        row.selection:SetColorTexture(0.70,0.42,0.12,selected and 0.20 or 0)
-        for _,field in pairs(row.columns) do PvPFont(field,field==row.columns.player and 13 or 15,true) end
+        TC.StylePageRow(row,index,row.owner and row.owner==v.selected)
+        for key,field in pairs(row.columns) do TC.PageText(field,"ink",key=="player" and 13 or 15) end
     end
     function v.EnsureRows(count)
         for i=#v.rows+1,count do
             local row=CreateFrame("Button",nil,v,"BackdropTemplate")
             row:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
             row:SetScript("OnClick",function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
-            row.fill=row:CreateTexture(nil,"BACKGROUND"); row.fill:SetAllPoints()
-            row.selection=row:CreateTexture(nil,"ARTWORK"); row.selection:SetAllPoints()
-            local highlight=row:CreateTexture(nil,"HIGHLIGHT"); highlight:SetAllPoints(); highlight:SetColorTexture(0.95,0.73,0.32,0.16)
-            row:SetHighlightTexture(highlight)
+            TC.StylePageRow(row,i)
             v.rows[i]=row
             v.rows[i].columns={}
             for _,key in ipairs({"player","kills","deaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
-                PvPFont(field,key=="player" and 13 or 15,false)
+                TC.PageText(field,"ink",key=="player" and 13 or 15)
                 if key~="player" then field:SetJustifyH("RIGHT") end
                 v.rows[i].columns[key]=field
             end
@@ -414,8 +315,8 @@ local function Build()
     v:EnableMouseWheel(true); v:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     v.scrollBar=TC.AttachScrollBar(v,function(value) v.offset=value; TC.RefreshSocialWindow() end)
     v.detail=Label(v,"Select a player for the level-gap breakdown.",24,-464,720,112)
-    PvPFont(v.detail,12,true)
-    v.tracking=Label(v,"",24,-592,720,38); PvPFont(v.tracking,12,true)
+    TC.PageText(v.detail,"ink",12)
+    v.tracking=Label(v,"",24,-592,720,38); v.tracking.communeTextRole="muted"; TC.PageText(v.tracking,"muted",12)
     TC.BuildAim(pages.aim,{Label=Label,Button=Button})
     window.pages=pages
     TC.LayoutSocial()
@@ -425,8 +326,6 @@ local colours={[0]={0.23,0.24,0.25},[1]={0.71,0.62,0.23},[2]={0.33,0.55,0.31}}
 function TC.RefreshSocialWindow()
     if flight and flight:IsShown() then TC.UpdateFlightPanel() end
     if not window or not window:IsShown() or not current then return end
-    pages.pvp.parchment:SetShown(current=="pvp")
-    pages.pvp.bookHeader:SetShown(current=="pvp")
     local d=TC.DailyState(); local _,finished=TC.DailyProgress()
     window.balance:SetText(TC.db.fun.display.."  |  "..TC.CreditBalance().." Social Credits")
     if current=="quiz" then
@@ -514,6 +413,7 @@ function TC.RefreshSocialWindow()
             local entry=i<=(p.visible or 8) and rows[p.offset+i]; b.account=entry and entry.account
             if entry then
                 local profile=entry.profile
+                TC.StylePageRow(b,p.offset+i,entry.account==p.selected)
                 b.columns.player:SetText(profile.name)
                 if entry.account==p.selected then b.columns.player:SetTextColor(0.47,0.84,0.68)
                 else b.columns.player:SetTextColor(0.82,0.77,0.66) end
@@ -559,6 +459,7 @@ function TC.RefreshSocialWindow()
                 "\nBiggest hit: "..(stats.singleRecords and stats.singleRecords.hit or "none shared").." | Biggest heal: "..(stats.singleRecords and stats.singleRecords.heal or "none shared"))
         else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeaths use lifetime game statistics; ? means no native statistics shared yet.") end
     end
+    TC.RefreshPageTemplate(TC.GetMainWindow(),window,current)
 end
 function TC.OpenSocial(page)
     if not TC.store or not TC.db.fun then TC.Print("Please wait until login finishes."); return end

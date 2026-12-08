@@ -13,7 +13,7 @@ function TC.BuildHitlistPage(window,H)
         for i=#h.rows+1,count do h.rows[i]=Button(h,"",function(self)
             h.selected=self.entry; h.name:SetText(self.entry.hit.name or self.entry.hit.target:gsub("%-"," ")); h.reason:SetText(self.entry.hit.reason)
             h.Update()
-        end) end
+        end); TC.StylePageRow(h.rows[i],i) end
     end
     h:EnableMouseWheel(true); h:SetScript("OnMouseWheel",function(_,delta) h.offset=math.max(0,h.offset-delta*3); h.Update() end)
 
@@ -48,7 +48,7 @@ function TC.BuildHitlistPage(window,H)
         local p=h; local rows=TC.HitRows(); p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 7)))
         for i,b in ipairs(p.rows) do
             local entry=i<=(p.visible or 7) and rows[p.offset+i]; b.entry=entry
-            if entry then b:SetText((entry.hit.name or entry.hit.target).."  |  "..entry.hit.reason.."  ("..TC.DisplayName(entry.owner)..")"); b:Show() else b:Hide() end
+            if entry then TC.StylePageRow(b,h.offset+i,entry==h.selected); b:SetText((entry.hit.name or entry.hit.target).."  |  "..entry.hit.reason.."  ("..TC.DisplayName(entry.owner)..")"); b:Show() else b:Hide() end
         end
         h.scrollBar.Refresh(#rows,p.visible or 7,p.offset)
         local shown=math.min(#rows,p.visible or 7)

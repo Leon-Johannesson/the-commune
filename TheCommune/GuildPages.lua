@@ -114,8 +114,8 @@ function TC.BuildGuildPages(window,H)
     end
     local function Row(page,i)
         local row=CreateFrame("Button",nil,page)
-        local bg=row:CreateTexture(nil,"BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(1,1,1,i%2==0 and 0.045 or 0.015)
         row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+        TC.StylePageRow(row,i)
         row.icon=row:CreateTexture(nil,"ARTWORK"); row.icon:SetTexCoord(0.07,0.93,0.07,0.93)
         row.a=Label(row,"",0,0); row.b=Label(row,"",0,0); row.c=Label(row,"",0,0)
         row:EnableMouseWheel(true); row:SetScript("OnMouseWheel",function(_,delta) page.offset=page.offset-delta*3; page.Update() end)
@@ -131,6 +131,7 @@ function TC.BuildGuildPages(window,H)
             if entry then render(row,entry); row:Show() else row:Hide() end
         end
         page.scrollBar.Refresh(#data,page.visible,page.offset)
+        TC.StylePageTree(page)
     end
 
     local crafts=Page(); pages.crafts=crafts

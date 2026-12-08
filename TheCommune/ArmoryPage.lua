@@ -34,7 +34,7 @@ function TC.BuildArmoryPage(window,H)
     end)
     a.rows={}
     function a.EnsureRows(count)
-        for i=#a.rows+1,count do a.rows[i]=Button(a,"",function(self) a.selected=self.owner; a.Update() end) end
+        for i=#a.rows+1,count do a.rows[i]=Button(a,"",function(self) a.selected=self.owner; a.Update() end); TC.StylePageRow(a.rows[i],i) end
     end
     a:EnableMouseWheel(true)
     a:SetScript("OnMouseWheel",function(_,delta) a.offset=math.max(0,a.offset-delta); a.Update() end)
@@ -81,6 +81,7 @@ function TC.BuildArmoryPage(window,H)
         for i,b in ipairs(a.rows) do
             local entry=i<=visible and rows[a.offset+i]; b.owner=entry and entry.owner
             if entry then
+                TC.StylePageRow(b,a.offset+i,entry.owner==a.selected)
                 local who=entry.owner==TC.owner and own or roster[entry.owner] or {}
                 b:SetText((entry.owner==a.selected and "> " or "")..entry.label.."  -  "..(who.level and ("Lv "..who.level) or "?").."  -  ilvl "..(entry.gear.ilvl or 0))
                 b:Show()
@@ -116,6 +117,7 @@ function TC.BuildArmoryPage(window,H)
             a.subtitle:SetText("Guildmates running this version publish their equipment automatically. Press Sync armory to ask for it now.")
         end
         a.message:SetText(#rows>visible and "Scroll the list for more characters." or "")
+        TC.StylePageTree(a)
     end
 
     function a.Layout()

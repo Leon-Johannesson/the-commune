@@ -17,7 +17,9 @@ function TC.StyleButton(button)
     local bevel=button:CreateTexture(nil,"BORDER"); bevel:SetPoint("TOPLEFT",1,-1); bevel:SetPoint("TOPRIGHT",-1,-1)
     bevel:SetHeight(1); bevel:SetColorTexture(0.8,0.76,0.64,0.22)
     button.communeStone,button.communeShine,button.communeBevel=stone,shine,bevel
+    button.communeText=text
     button.communeTheme="stone"
+    if TC.IsPageUI and TC.IsPageUI(button) then TC.StylePageButton(button) end
 end
 function TC.StyleEdit(box)
     box:SetBackdrop({bgFile=white,edgeFile=white,edgeSize=1})

@@ -32,7 +32,7 @@ function TC.BuildAim(page,H)
         local saved=Stats(); saved.hits=0; saved.misses=0; saved.dots={}
         for i=1,7 do NewDot(page,i) end; TC.RefreshAim(page)
     end)
-    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena:EnableMouse(true)
+    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena:EnableMouse(true)
     page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
     page.arena:SetBackdropColor(0.055,0.06,0.055,1); page.arena:SetBackdropBorderColor(0.32,0.31,0.26,1)
     local function Miss()
