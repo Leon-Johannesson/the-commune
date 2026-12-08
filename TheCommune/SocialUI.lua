@@ -234,7 +234,6 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     local function PvPFont(text,size,onPaper)
-        onPaper=onPaper and v.lightBackground~=false
         text:SetFont("Fonts\\FRIZQT__.TTF",size,"")
         text:SetShadowOffset(onPaper and 0 or 1,onPaper and 0 or -1)
         text:SetShadowColor(0,0,0,onPaper and 0 or 0.8)
@@ -242,54 +241,10 @@ local function Build()
         else text:SetTextColor(1,0.96,0.85) end
     end
     local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
-    local backgrounds={
-        {id="quest",name="Quest",file="Interface\\QuestFrame\\QuestBG"},
-        {id="spellbook",name="Spellbook",atlas="spellbook-Page-Right-C60"},
-        {id="achievement",name="Achievement parchment",file="Interface\\AchievementFrame\\UI-Achievement-Parchment-Horizontal"},
-        {id="questbook",name="Quest book",file="Interface\\QuestFrame\\QuestBookBG"},
-        {id="stone",name="Dark stone",file="Interface\\DialogFrame\\UI-DialogBox-Background",dark=true,tiled=true},
-    }
-    v.backgroundIndex=1
-    for i,entry in ipairs(backgrounds) do
-        if entry.id==TC.db.pvpPreviewBackground then v.backgroundIndex=i end
-        -- Separate regions avoid carrying the spellbook atlas coordinates into
-        -- a file texture, which leaves much of the page transparent.
-        entry.texture=main:CreateTexture(nil,"BORDER",nil,-8)
-        if entry.atlas then
-            if entry.texture.SetAtlas then pcall(entry.texture.SetAtlas,entry.texture,entry.atlas,false) end
-        else
-            entry.texture:SetTexture(entry.file,entry.tiled and "REPEAT" or "CLAMP",entry.tiled and "REPEAT" or "CLAMP")
-            entry.texture:SetTexCoord(0,1,0,1)
-        end
-        entry.texture:Hide()
-    end
-    function v.LayoutBackground()
-        for _,entry in ipairs(backgrounds) do
-            entry.texture:ClearAllPoints()
-            entry.texture:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
-            entry.texture:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-            if entry.tiled then entry.texture:SetTexCoord(0,math.max(1,(main:GetWidth()-6)/128),0,math.max(1,(main:GetHeight()-6)/128)) end
-        end
-    end
-    function v.ApplyBackground()
-        for _,entry in ipairs(backgrounds) do entry.texture:Hide() end
-        local entry=backgrounds[v.backgroundIndex]
-        v.background=entry.id; v.lightBackground=not entry.dark; v.parchment=entry.texture
-        v.LayoutBackground(); v.parchment:SetShown(v:IsShown())
-        v.backgroundButton:SetText(v.backgroundIndex.."/"..#backgrounds.."  Background: "..entry.name)
-        if v.detail then
-            for _,header in ipairs(v.headers) do PvPFont(header.label,12,true) end
-            PvPFont(v.detail,12,true); PvPFont(v.tracking,12,true)
-            if v:IsShown() then PvPFont(window.balance,14,true) end
-            TC.RefreshSocialWindow()
-        end
-    end
-    v.backgroundButton=Button(v,"",0,0,300,function(_,button)
-        v.backgroundIndex=(v.backgroundIndex-1+(button=="RightButton" and -1 or 1))%#backgrounds+1
-        TC.db.pvpPreviewBackground=backgrounds[v.backgroundIndex].id; v.ApplyBackground()
-    end)
-    v.backgroundButton:RegisterForClicks("LeftButtonUp","RightButtonUp")
-    v.ApplyBackground()
+    v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
+    if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
+    v.parchment:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
+    v.parchment:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
     v.parchment:Hide()
     v:SetScript("OnShow",function()
         v.parchment:Show(); PvPFont(window.balance,14,true)
@@ -495,8 +450,7 @@ function TC.RefreshSocialWindow()
         for _,header in ipairs(p.headers) do
             local active=header.mode==p.mode
             header.label:SetText(header.title..(active and (p.ascending and " ^" or " v") or ""))
-            if not p.lightBackground then header.label:SetTextColor(active and 0.47 or 0.94,active and 0.84 or 0.89,active and 0.68 or 0.78)
-            elseif active then header.label:SetTextColor(0.08,0.27,0.16)
+            if active then header.label:SetTextColor(0.08,0.27,0.16)
             else header.label:SetTextColor(0.16,0.10,0.05) end
         end
         for i,b in ipairs(p.rows) do
