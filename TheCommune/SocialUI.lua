@@ -243,6 +243,11 @@ local function Build()
     local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
     v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
     if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
+    v.bookHeader=main:CreateTexture(nil,"BORDER",nil,-7)
+    if v.bookHeader.SetAtlas then pcall(v.bookHeader.SetAtlas,v.bookHeader,"spellbook-Page-Right-C60",false) end
+    v.bookHeader:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
+    v.bookHeader:SetPoint("TOPRIGHT",main,"TOPRIGHT",-3,-3); v.bookHeader:SetHeight(45)
+    v.bookHeader:Hide()
     -- Crop within the atlas region, not the entire atlas sheet. Its outer
     -- artwork includes the book trim and a blue binding strip.
     local uv={v.parchment:GetTexCoord()}
@@ -254,6 +259,9 @@ local function Build()
         local ulx,uly=Sample(0.04,0.10); local llx,lly=Sample(0.04,0.96)
         local urx,ury=Sample(0.94,0.10); local lrx,lry=Sample(0.94,0.96)
         v.parchment:SetTexCoord(ulx,uly,llx,lly,urx,ury,lrx,lry)
+        local hlx,hly=Sample(0.04,0.015); local hblx,hbly=Sample(0.04,0.085)
+        local hrx,hry=Sample(0.94,0.015); local hbrx,hbry=Sample(0.94,0.085)
+        v.bookHeader:SetTexCoord(hlx,hly,hblx,hbly,hrx,hry,hbrx,hbry)
     end
     v.parchment:SetPoint("TOPLEFT",main,"TOPLEFT",3,-48)
     v.parchment:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
@@ -318,10 +326,10 @@ local function Build()
         end
     end
     v:SetScript("OnShow",function()
-        v.parchment:Show(); PvPFont(window.balance,14,true); v.ApplyButtonStyle(); v.PositionBack()
+        v.parchment:Show(); v.bookHeader:Show(); PvPFont(window.balance,14,true); v.ApplyButtonStyle(); v.PositionBack()
     end)
     v:SetScript("OnHide",function()
-        v.parchment:Hide(); window.balance:SetTextColor(1,1,1)
+        v.parchment:Hide(); v.bookHeader:Hide(); window.balance:SetTextColor(1,1,1)
         v.ApplyButtonStyle(true); v.PositionBack(true)
         if balanceFont then window.balance:SetFont(balanceFont,balanceSize,balanceFlags) end
         window.balance:SetShadowOffset(1,-1); window.balance:SetShadowColor(0,0,0,1)
@@ -417,6 +425,7 @@ function TC.RefreshSocialWindow()
     if flight and flight:IsShown() then TC.UpdateFlightPanel() end
     if not window or not window:IsShown() or not current then return end
     pages.pvp.parchment:SetShown(current=="pvp")
+    pages.pvp.bookHeader:SetShown(current=="pvp")
     local d=TC.DailyState(); local _,finished=TC.DailyProgress()
     window.balance:SetText(TC.db.fun.display.."  |  "..TC.CreditBalance().." Social Credits")
     if current=="quiz" then
