@@ -276,7 +276,7 @@ local function Build()
         text:SetFont("Fonts\\FRIZQT__.TTF",13,""); text:SetShadowOffset(0,0)
         if style==2 then
             preview.fill:Hide()
-            button:SetBackdropBorderColor(0.63,0.45,0.19,1)
+            button:SetBackdropBorderColor(0,0,0,0)
             preview.normal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
             preview.pushed:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down")
             preview.normal:SetVertexColor(1,1,1,1); preview.pushed:SetVertexColor(1,1,1,1)
@@ -302,7 +302,7 @@ local function Build()
         if restore then
             main.back:SetPoint(unpack(backPoint)); main.back:SetSize(backWidth,backHeight)
         else
-            main.back:SetPoint("TOPLEFT",main,"TOPLEFT",24,-64); main.back:SetSize(140,26)
+            main.back:SetPoint("TOPRIGHT",main,"TOPRIGHT",-44,-14); main.back:SetSize(140,26)
         end
     end
     v:SetScript("OnShow",function()
