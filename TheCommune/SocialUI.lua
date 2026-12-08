@@ -243,7 +243,19 @@ local function Build()
     local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
     v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
     if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
-    v.parchment:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
+    -- Crop within the atlas region, not the entire atlas sheet. Its outer
+    -- artwork includes the book trim and a blue binding strip.
+    local uv={v.parchment:GetTexCoord()}
+    if #uv==8 then
+        local function Sample(x,y)
+            return (1-x)*((1-y)*uv[1]+y*uv[3])+x*((1-y)*uv[5]+y*uv[7]),
+                (1-x)*((1-y)*uv[2]+y*uv[4])+x*((1-y)*uv[6]+y*uv[8])
+        end
+        local ulx,uly=Sample(0.04,0.10); local llx,lly=Sample(0.04,0.96)
+        local urx,ury=Sample(0.94,0.10); local lrx,lry=Sample(0.94,0.96)
+        v.parchment:SetTexCoord(ulx,uly,llx,lly,urx,ury,lrx,lry)
+    end
+    v.parchment:SetPoint("TOPLEFT",main,"TOPLEFT",3,-48)
     v.parchment:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
     v.parchment:Hide()
     local function ButtonPreview(button,style,selected)
