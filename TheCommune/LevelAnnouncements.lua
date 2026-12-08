@@ -39,7 +39,8 @@ local function ChatRestricted()
     local kind=Enum and Enum.AddOnRestrictionType and Enum.AddOnRestrictionType.Chat
     -- An unknown answer is not a denial: older clients simply have no probe.
     if type(probe)~="function" or kind==nil then return end
-    return Safe(probe,kind)==true
+    local restricted=Safe(probe,kind)
+    if type(restricted)=="boolean" then return restricted end
 end
 function TC.LevelChatStatus()
     local restricted=ChatRestricted()
@@ -107,6 +108,9 @@ local function Announce(level)
     end
     local sent,why=Submit()
     if sent then AwaitConfirmation(); return end
+    if why=="chat is locked in combat" then
+        SetState("waiting","waiting for combat to end before announcing in guild"); return
+    end
     SetState("manual",(why or "guild chat blocked").."; use Announce in guild or /commune announce")
 end
 
@@ -117,11 +121,20 @@ function TC.ReceiveLevelNews(message)
 end
 
 local events = CreateFrame("Frame")
-for _,event in ipairs({"PLAYER_LOGIN","PLAYER_LEVEL_UP","PLAYER_LEVEL_CHANGED","CHAT_MSG_GUILD","ADDON_ACTION_BLOCKED","ADDON_ACTION_FORBIDDEN"}) do
+for _,event in ipairs({"PLAYER_LOGIN","PLAYER_LEVEL_UP","PLAYER_LEVEL_CHANGED","PLAYER_REGEN_ENABLED","CHAT_MSG_GUILD","ADDON_ACTION_BLOCKED","ADDON_ACTION_FORBIDDEN"}) do
     pcall(events.RegisterEvent,events,event)
 end
 events:SetScript("OnEvent", function(_, event, level, newLevel, real)
     if not TC.db or not TC.owner then return end
+    if event=="PLAYER_REGEN_ENABLED" then
+        if not pending or pending.state~="waiting" then return end
+        if Safe(GetGuildInfo,"player")~=pending.guild then SetState("unavailable","guild changed; announcement cancelled"); return end
+        if ChatRestricted()~=false then SetState("manual","use Announce in guild or /commune announce"); return end
+        local sent,why=Submit()
+        if sent then AwaitConfirmation()
+        else SetState("manual",(why or "guild chat blocked").."; use Announce in guild or /commune announce") end
+        return
+    end
     if event=="CHAT_MSG_GUILD" then
         if pending and not (issecretvalue and (issecretvalue(level) or issecretvalue(newLevel))) and
             level==pending.message and TC.NormalizeName(newLevel)==TC.owner then SetState("sent","confirmed in guild chat") end

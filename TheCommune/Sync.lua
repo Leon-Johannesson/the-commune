@@ -39,8 +39,9 @@ function TC.DebugSync()
         restricted = ok and tostring(result) or "API error"
     end
     TC.Print("v" .. TC.version .. " | " .. tostring(TC.owner) .. " | Guild: " .. tostring(TC.guildKey or "none"))
+    if TC.guildKey and TC.guildKey:sub(1,1)==":" then TC.Print("WoW has not supplied a realm name. Guild data is saved; recovery runs when the realm becomes available.") end
     TC.Print("Prefix: " .. stats.registered .. " | restriction flag: " .. restricted .. " | queued: " .. QueueLength())
-    TC.Print("Sent: " .. stats.sent .. " | received: " .. stats.received .. " | applied: " .. stats.applied .. " | rejected: " .. stats.rejected)
+    TC.Print("Sent: " .. stats.sent .. " | received: " .. stats.received .. " | requests applied: " .. stats.applied .. " | requests rejected: " .. stats.rejected)
     TC.Print("Last send: " .. stats.lastSend .. " | last peer: " .. (stats.peer or "none"))
     TC.Print("Send spacing: "..string.format("%.1f",sendInterval).."s | throttles: "..stats.throttled.." | guild addon peer: "..tostring(peerSeen))
     TC.Print(TC.syncStatus)
@@ -93,7 +94,7 @@ end
 local function Enqueue(key, message)
     if not TC.guildKey then return end
     if not pending[key] then
-        local target = key:sub(1,11)=="relay:data:" and relayDataQueue or key:sub(1,6)=="relay:" and relayQueue or key:sub(1,5)=="craft" and craftQueue or queue
+        local target = (key:sub(1,11)=="relay:data:" or key:sub(1,10)=="hit-cache:") and relayDataQueue or key:sub(1,6)=="relay:" and relayQueue or key:sub(1,5)=="craft" and craftQueue or queue
         target.tail = target.tail + 1
         target[target.tail] = key
     end

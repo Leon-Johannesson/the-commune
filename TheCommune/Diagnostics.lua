@@ -15,7 +15,7 @@ frame:SetScript("OnEvent",function(_,event,name,action)
 end)
 function TC.DebugProtection()
     local entry=TC.db and TC.db.lastBlockedAction
-    if entry then TC.Print("Last blocked action (v"..entry.version.."): "..entry.action.." ["..entry.event.."]") end
+    if entry then TC.Print("Last blocked action (v"..entry.version..(entry.version~=TC.version and "; saved from an older version" or "").."): "..entry.action.." ["..entry.event.."]") end
 end
 
 -- The debug reports run to a couple of dozen lines that people paste into

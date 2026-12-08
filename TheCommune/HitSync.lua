@@ -1,6 +1,7 @@
 local _,TC=...
 local stages={}
 local hitStore
+local offered={}
 local stats={sent=0,received=0,applied=0,rejected=0}
 function TC.HitKey(r)
     return table.concat({r.target or "",r.faction or "",r.reason or "",r.officer or ""},"\t")
@@ -9,7 +10,7 @@ local function Fields(message)
     local result={}; for value in (message.."\t"):gmatch("(.-)\t") do result[#result+1]=value end; return result
 end
 function TC.InitHitlist()
-    if hitStore~=TC.store then stages={}; hitStore=TC.store end
+    if hitStore~=TC.store then stages={}; offered={}; hitStore=TC.store end
     local rebuilt={}
     for owner,slots in pairs(TC.store.social.hits) do
         owner=TC.NormalizeName(owner)
@@ -34,9 +35,14 @@ function TC.BroadcastHitCache()
             while last>first and (body:byte(last+1) or 0)>=128 and (body:byte(last+1) or 0)<192 do last=last-1 end
             chunks[#chunks+1]=body:sub(first,last); first=last+1
         end
-        for part,chunk in ipairs(chunks) do
-            TC.QueueGuildPacket("hit-cache:"..owner..":"..slot..":"..part,table.concat({"HT",owner,slot,r.revision,part,#chunks,chunk},"\t"))
-            stats.sent=stats.sent+1
+        local key=owner..":"..slot
+        local previous=offered[key]
+        if not previous or previous.revision~=r.revision or previous.body~=body or GetTime()-previous.when>=120 then
+            offered[key]={revision=r.revision,body=body,when=GetTime()}
+            for part,chunk in ipairs(chunks) do
+                TC.QueueGuildPacket("hit-cache:"..key..":"..part,table.concat({"HT",owner,slot,r.revision,part,#chunks,chunk},"\t"))
+                stats.sent=stats.sent+1
+            end
         end
     end end
 end

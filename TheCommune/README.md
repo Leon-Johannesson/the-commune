@@ -1,4 +1,10 @@
-# The Commune — 0.4.87
+# The Commune — 0.4.88
+
+## Safer announcements and quieter guild sync (0.4.88)
+
+A milestone blocked only by combat now waits and retries once when combat ends, provided the client explicitly reports guild chat is allowed and the guild is unchanged. Restricted chat still uses the existing Announce button/manual path. No combat send or replay of old milestones is attempted.
+
+Unchanged legacy hitlist cache copies are coalesced for two minutes; edits still enqueue immediately. Bulk hitlist copies now wait behind requests and profession data while preserving the existing one-second send spacing and throttle backoff. Missing Largest hit/heal placeholders no longer become zero: prior placeholder zeros are cleared when the current native read is unavailable, genuine numeric zero is accepted, and prior positive native records are preserved. Unknown snapshots share using the existing -1 field convention. Older blocked-action reports are marked as historical, request counters are labeled explicitly, and missing realm names explain that saved guild data remains safe pending the existing recovery path.
 
 ## Clearer aim controls and rankings (0.4.87)
 

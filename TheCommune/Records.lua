@@ -16,7 +16,7 @@ local function Profile()
 end
 local function Number(value)
     if type(value)=="string" then
-        if value:match("^%s*%-%-?%s*$") then return 0 end
+        if value:match("^%s*%-%-?%s*$") then return end
         if not value:find("%d") or value:find("[^%d%s,%.']") then return end
         value=tonumber((value:gsub("[^0-9]","")))
     end
@@ -81,7 +81,7 @@ function TC.MergeSingleRecords(profile,incoming,relayed)
     if type(incoming)~="table" then return end
     local revision=TC.Integer(incoming.revision,1,time()+86400)
     local hit,heal=TC.Integer(incoming.hit,0,2147483647),TC.Integer(incoming.heal,0,2147483647)
-    if not revision or (hit==nil and heal==nil) then return end
+    if not revision then return end
     local record={revision=revision,hit=hit,heal=heal}
     if TC.SnapshotNewer(profile.singleRecords,record,relayed,Key(profile.singleRecords),Key(record)) then
         profile.singleRecords=TC.StampSnapshot(record,relayed); return true
@@ -97,13 +97,13 @@ function TC.RefreshRecords(send)
     Discover()
     local hit,heal=Read("hit"),Read("heal")
     reason=(hit~=nil or heal~=nil) and "native Largest hit dealt / Largest heal cast" or "native record statistics unavailable/restricted"
-    if hit==nil and heal==nil then return end
     local old=p.singleRecords
+    if hit==nil and heal==nil and not old then return end
     -- Legacy bestHit/bestHeal came from aggregate spell totals. Keep them for
     -- recovery only; never use them as a baseline for genuine single hits.
     if old then
-        hit=hit==nil and old.hit or hit
-        heal=heal==nil and old.heal or heal
+        hit=hit==nil and old.hit~=0 and old.hit or hit
+        heal=heal==nil and old.heal~=0 and old.heal or heal
     end
     if old and hit==old.hit and heal==old.heal then return end
     p.singleRecords=TC.StampSnapshot({revision=TC.NextRevision(old and old.revision),hit=hit,heal=heal},false)
@@ -124,7 +124,7 @@ function TC.ReceiveRecords(message,sender,relayed)
     local rev,hit,heal=message:match("^PR"..TAB.."(%d+)"..TAB.."([%-0-9]+)"..TAB.."([%-0-9]+)$")
     rev=TC.Integer(rev,1,time()+86400)
     hit,heal=TC.Integer(hit,-1,2147483647),TC.Integer(heal,-1,2147483647)
-    if not rev or not hit or not heal or (hit==-1 and heal==-1) then return true end
+    if not rev or not hit or not heal then return true end
     local p=TC.EnsurePvPProfile and TC.EnsurePvPProfile(sender)
     if p and TC.MergeSingleRecords(p,{revision=rev,hit=hit~=-1 and hit or nil,heal=heal~=-1 and heal or nil},relayed) and TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
     return true
