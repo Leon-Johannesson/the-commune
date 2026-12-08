@@ -254,10 +254,16 @@ local function Build()
             local fill=button:CreateTexture(nil,"ARTWORK"); fill:SetPoint("TOPLEFT",1,-1); fill:SetPoint("BOTTOMRIGHT",-1,1)
             local underline=button:CreateTexture(nil,"OVERLAY"); underline:SetPoint("BOTTOMLEFT",8,0); underline:SetPoint("BOTTOMRIGHT",-8,0); underline:SetHeight(2)
             local hover=button:CreateTexture(nil,"HIGHLIGHT"); hover:SetAllPoints(); hover:SetColorTexture(1,0.78,0.28,0.18)
-            button.pvpPreview={fill=fill,underline=underline,hover=hover}
+            local normal=button:CreateTexture(nil,"ARTWORK"); normal:SetAllPoints()
+            local pushed=button:CreateTexture(nil,"ARTWORK"); pushed:SetAllPoints()
+            button.pvpPreview={fill=fill,underline=underline,hover=hover,normal=normal,pushed=pushed}
         end
         local preview=button.pvpPreview
-        button:SetNormalTexture(nil); button:SetPushedTexture(nil)
+        -- Forever's TextureAsset setters are not nilable. Use transparent
+        -- regions when a style does not need a native button image.
+        preview.normal:SetColorTexture(0,0,0,0); preview.pushed:SetColorTexture(0,0,0,0)
+        preview.normal:SetTexCoord(0,1,0,1); preview.pushed:SetTexCoord(0,1,0,1)
+        button:SetNormalTexture(preview.normal); button:SetPushedTexture(preview.pushed)
         if style==nil then
             preview.fill:Hide(); preview.underline:Hide()
             button.communeStone:Show(); button.communeBevel:Show()
@@ -277,10 +283,11 @@ local function Build()
         elseif style==2 then
             preview.fill:Hide()
             button:SetBackdropBorderColor(0.63,0.45,0.19,1)
-            button:SetNormalTexture("Interface\\Buttons\\UI-Panel-Button-Up")
-            button:SetPushedTexture("Interface\\Buttons\\UI-Panel-Button-Down")
-            button:GetNormalTexture():SetTexCoord(0,0.625,0,0.6875)
-            button:GetPushedTexture():SetTexCoord(0,0.625,0,0.6875)
+            preview.normal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+            preview.pushed:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down")
+            preview.normal:SetVertexColor(1,1,1,1); preview.pushed:SetVertexColor(1,1,1,1)
+            preview.normal:SetTexCoord(0,0.625,0,0.6875)
+            preview.pushed:SetTexCoord(0,0.625,0,0.6875)
             text:SetTextColor(1,0.82,0.35); text:SetShadowOffset(1,-1)
             preview.underline:SetColorTexture(1,0.82,0.35,1)
         elseif style==3 or style==1 then
