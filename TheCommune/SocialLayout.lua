@@ -70,7 +70,7 @@ function TC.LayoutSocialPages(window,main,pages)
     Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
     Place(c.sync,width/2-70,height-48,140,28)
     local v=pages.pvp
-    Place(v.styleButton,width/2-140,58,280,20)
+    if v:IsShown() then v.PositionBack() end
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
     local numberWidth=(rowWidth-nameWidth-16)/5

@@ -246,9 +246,7 @@ local function Build()
     v.parchment:SetPoint("TOPLEFT",main,"TOPLEFT",3,-3)
     v.parchment:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
     v.parchment:Hide()
-    local buttonStyles={"Book tabs","Classic red","Brown leather","Ink labels"}
-    v.buttonStyle=TC.Integer(TC.db.pvpPreviewButtons,1,4) or 1
-    local function ButtonPreview(button,style,selected,action)
+    local function ButtonPreview(button,style,selected)
         local text=button:GetFontString()
         if not button.pvpPreview then
             local fill=button:CreateTexture(nil,"ARTWORK"); fill:SetPoint("TOPLEFT",1,-1); fill:SetPoint("BOTTOMRIGHT",-1,1)
@@ -276,11 +274,7 @@ local function Build()
         preview.fill:Show(); preview.underline:SetShown(selected)
         button:SetHighlightTexture(preview.hover); button:SetBackdropColor(0,0,0,0)
         text:SetFont("Fonts\\FRIZQT__.TTF",13,""); text:SetShadowOffset(0,0)
-        if style==1 and not action then
-            preview.fill:SetColorTexture(selected and 0.88 or 0.68,selected and 0.73 or 0.51,selected and 0.47 or 0.30,1)
-            button:SetBackdropBorderColor(0.36,0.22,0.10,1); text:SetTextColor(0.20,0.12,0.05)
-            preview.underline:SetColorTexture(0.35,0.19,0.06,1)
-        elseif style==2 then
+        if style==2 then
             preview.fill:Hide()
             button:SetBackdropBorderColor(0.63,0.45,0.19,1)
             preview.normal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
@@ -290,35 +284,33 @@ local function Build()
             preview.pushed:SetTexCoord(0,0.625,0,0.6875)
             text:SetTextColor(1,0.82,0.35); text:SetShadowOffset(1,-1)
             preview.underline:SetColorTexture(1,0.82,0.35,1)
-        elseif style==3 or style==1 then
+        else
             preview.fill:SetColorTexture(selected and 0.39 or 0.25,selected and 0.23 or 0.14,selected and 0.12 or 0.07,1)
             button:SetBackdropBorderColor(0.65,0.46,0.23,1); text:SetTextColor(1,0.91,0.72)
             text:SetShadowOffset(1,-1); preview.underline:SetColorTexture(0.91,0.70,0.32,1)
-        else
-            preview.fill:Hide(); button:SetBackdropBorderColor(0,0,0,0)
-            text:SetTextColor(0.20,0.12,0.05); preview.underline:SetColorTexture(0.30,0.17,0.06,1)
-            -- The back action sits on the spellbook's dark top trim.
-            if action then text:SetTextColor(1,0.91,0.72) end
+
         end
     end
     function v.ApplyButtonStyle(restore)
-        for i,button in ipairs(window.tabs) do ButtonPreview(button,not restore and v.buttonStyle or nil,i==4) end
-        ButtonPreview(main.back,not restore and v.buttonStyle or nil,false,true)
+        for i,button in ipairs(window.tabs) do ButtonPreview(button,not restore and 3 or nil,i==4) end
+        ButtonPreview(main.back,not restore and 2 or nil,false)
     end
-    v.styleButton=Button(v,"",0,0,280,function(_,button)
-        v.buttonStyle=(v.buttonStyle-1+(button=="RightButton" and -1 or 1))%#buttonStyles+1
-        TC.db.pvpPreviewButtons=v.buttonStyle
-        v.styleButton:SetText("Buttons: "..buttonStyles[v.buttonStyle].." ("..v.buttonStyle.."/4)")
-        v.ApplyButtonStyle()
-    end)
-    v.styleButton:RegisterForClicks("LeftButtonUp","RightButtonUp")
-    v.styleButton:SetText("Buttons: "..buttonStyles[v.buttonStyle].." ("..v.buttonStyle.."/4)")
+    local backPoint={main.back:GetPoint()}
+    local backWidth,backHeight=main.back:GetWidth(),main.back:GetHeight()
+    function v.PositionBack(restore)
+        main.back:ClearAllPoints()
+        if restore then
+            main.back:SetPoint(unpack(backPoint)); main.back:SetSize(backWidth,backHeight)
+        else
+            main.back:SetPoint("TOPLEFT",main,"TOPLEFT",24,-64); main.back:SetSize(140,26)
+        end
+    end
     v:SetScript("OnShow",function()
-        v.parchment:Show(); PvPFont(window.balance,14,true); v.ApplyButtonStyle()
+        v.parchment:Show(); PvPFont(window.balance,14,true); v.ApplyButtonStyle(); v.PositionBack()
     end)
     v:SetScript("OnHide",function()
         v.parchment:Hide(); window.balance:SetTextColor(1,1,1)
-        v.ApplyButtonStyle(true)
+        v.ApplyButtonStyle(true); v.PositionBack(true)
         if balanceFont then window.balance:SetFont(balanceFont,balanceSize,balanceFlags) end
         window.balance:SetShadowOffset(1,-1); window.balance:SetShadowColor(0,0,0,1)
     end)
