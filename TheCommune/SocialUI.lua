@@ -241,10 +241,21 @@ local function Build()
         else text:SetTextColor(1,0.96,0.85) end
     end
     local balanceFont,balanceSize,balanceFlags=window.balance:GetFont()
-    -- Temporary local preview using the Forever spellbook's single-page parchment.
+    -- Development-only comparison of the client's two parchment textures.
     v.parchment=main:CreateTexture(nil,"BORDER",nil,-8)
     v.parchment:SetPoint("TOPLEFT",3,-3); v.parchment:SetPoint("BOTTOMRIGHT",-3,3)
-    if v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
+    v.background=TC.db.pvpPreviewBackground=="spellbook" and "spellbook" or "quest"
+    function v.ApplyBackground()
+        v.parchment:SetTexture(nil); v.parchment:SetTexCoord(0,1,0,1)
+        if v.background=="quest" then v.parchment:SetTexture("Interface\\QuestFrame\\QuestBG")
+        elseif v.parchment.SetAtlas then pcall(v.parchment.SetAtlas,v.parchment,"spellbook-Page-Right-C60",false) end
+        v.backgroundButton:SetText("Background: "..(v.background=="quest" and "Quest" or "Spellbook"))
+    end
+    v.backgroundButton=Button(v,"",0,0,220,function()
+        v.background=v.background=="quest" and "spellbook" or "quest"
+        TC.db.pvpPreviewBackground=v.background; v.ApplyBackground()
+    end)
+    v.ApplyBackground()
     v.parchment:Hide()
     v:SetScript("OnShow",function()
         v.parchment:Show(); PvPFont(window.balance,14,true)
