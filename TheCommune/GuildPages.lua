@@ -247,15 +247,15 @@ function TC.BuildGuildPages(window,H)
             check:SetHitRectInsets(0,22-cellWidth,0,0)
         end
         local gridHeight=optionCount>0 and math.ceil(optionCount/columns)*22+6 or 0
-        local rowTop=182+gridHeight
+        local rowTop=194+gridHeight
         local recipeW,professionW=math.floor(content*0.42),math.floor(content*0.23)
         -- Reserve the bar's gutter even when it is hidden, so rows keep their
         -- width instead of reflowing as the result count crosses the page size.
         local rowW=content-18
-        Place(crafts.headers[1],54,-160-gridHeight,recipeW-36); Place(crafts.headers[2],24+recipeW,-160-gridHeight,professionW-10)
-        Place(crafts.headers[3],24+recipeW+professionW,-160-gridHeight,rowW-recipeW-professionW)
+        Place(crafts.headers[1],54,-172-gridHeight,recipeW-36); Place(crafts.headers[2],24+recipeW,-172-gridHeight,professionW-10)
+        Place(crafts.headers[3],24+recipeW+professionW,-172-gridHeight,rowW-recipeW-professionW)
         -- Keep only a compact footer; recipe details live in the row tooltip.
-        crafts.visible=math.max(1,math.floor((h-44-rowTop)/30))
+        crafts.visible=math.max(1,math.floor((h-56-rowTop)/30))
         for i=1,crafts.visible do
             if not crafts.rows[i] then crafts.rows[i]=Row(crafts,i) end
             local row=crafts.rows[i]; Place(row,24,-rowTop-(i-1)*30,rowW,30)
@@ -271,7 +271,7 @@ function TC.BuildGuildPages(window,H)
             end)
         end
         Place(crafts.scrollBar,24+rowW+6,-rowTop,12,crafts.visible*30-4)
-        TC.LayoutPageListBorder(crafts,"recipes",18,rowTop-28,content+12,crafts.visible*30+34)
+        TC.LayoutPageListBorder(crafts,"recipes",10,rowTop-40,content+28,crafts.visible*30+52)
         Place(crafts.count,24,-h+28,120)
         Place(crafts.details,156,-h+28,content-132,20)
         crafts.details:SetFontObject("GameFontHighlightSmall")
@@ -359,7 +359,7 @@ function TC.BuildGuildPages(window,H)
         Place(projects.headers[1],54,-160,titleW-36); Place(projects.headers[2],24+titleW,-160,progressW-10)
         Place(projects.headers[3],24+titleW+progressW,-160,rowW-titleW-progressW)
         local editorY=-h+290
-        projects.visible=math.max(1,math.floor((h-290-28-182)/30))
+        projects.visible=math.max(1,math.floor((h-290-44-182)/30))
         for i=1,projects.visible do
             if not projects.rows[i] then projects.rows[i]=Row(projects,i) end
             local row=projects.rows[i]; Place(row,24,-182-(i-1)*30,rowW,30)
@@ -367,7 +367,7 @@ function TC.BuildGuildPages(window,H)
             Place(row.b,titleW,-9,progressW-10); Place(row.c,titleW+progressW,-9,rowW-titleW-progressW)
         end
         Place(projects.scrollBar,24+rowW+6,-182,12,projects.visible*30-4)
-        TC.LayoutPageListBorder(projects,"projects",18,154,content+12,projects.visible*30+34)
+        TC.LayoutPageListBorder(projects,"projects",10,144,content+28,projects.visible*30+50)
         Place(projects.count,24,editorY+25,content)
         Place(projects.editor,24,editorY,content,270)
         PlaceEdit(f.title,0,-32,column); PlaceEdit(f.quantity,column+24,-32,numberW)

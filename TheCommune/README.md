@@ -1,4 +1,8 @@
-# The Commune — 0.4.100
+# The Commune — 0.4.101
+
+## Roomier lists and bounded daily results (0.4.101)
+
+List headings and rows now have more clearance from their metal frames, with extra footer space reserved when calculating visible rows. Crafts headings sit below the border. Aim rankings have a wider sidebar and inset headings, names and scores. Quiz guild results have a wider content area, more spacing between players, and a frame sized to the visible results rather than the whole window. Wordle guild boards are padded and limited to two rows beside the grid, with scrolling for additional results; their frame ends above the keyboard. Existing backgrounds and result colours are preserved.
 
 ## Shared list and daily-result borders (0.4.100)
 

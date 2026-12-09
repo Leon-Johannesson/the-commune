@@ -302,23 +302,24 @@ function TC.BuildAim(page,H)
 end
 function TC.LayoutAim(page,width,height)
     page.stats:SetWidth(width-48)
-    page.reset:ClearAllPoints(); page.reset:SetPoint("TOPLEFT",width-208,-138); page.reset:SetSize(176,28)
-    page.arena:ClearAllPoints(); page.arena:SetPoint("TOPLEFT",24,-138); page.arena:SetSize(width-256,height-154)
+    page.reset:ClearAllPoints(); page.reset:SetPoint("TOPLEFT",width-240,-138); page.reset:SetSize(208,28)
+    page.arena:ClearAllPoints(); page.arena:SetPoint("TOPLEFT",24,-138); page.arena:SetSize(width-288,height-154)
     page.hint:SetWidth(width-48)
-    page.boardTitle:ClearAllPoints(); page.boardTitle:SetPoint("TOPLEFT",width-208,-180)
-    page.boardHint:ClearAllPoints(); page.boardHint:SetPoint("TOPLEFT",width-208,-202)
-    page.boardArea:ClearAllPoints(); page.boardArea:SetPoint("TOPLEFT",width-208,-232); page.boardArea:SetSize(184,height-248)
-    page.boardVisible=math.max(1,math.floor((height-248)/62))
+    page.boardTitle:ClearAllPoints(); page.boardTitle:SetPoint("TOPLEFT",width-240,-190)
+    page.boardHint:ClearAllPoints(); page.boardHint:SetPoint("TOPLEFT",width-240,-212)
+    page.boardTitle:SetWidth(208); page.boardHint:SetWidth(208)
+    page.boardArea:ClearAllPoints(); page.boardArea:SetPoint("TOPLEFT",width-240,-242); page.boardArea:SetSize(208,height-266)
+    page.boardVisible=math.max(1,math.floor((height-266)/62))
     for i=#page.boardRows+1,page.boardVisible do
-        local row=CreateFrame("Frame",nil,page.boardArea); row:SetSize(168,56)
+        local row=CreateFrame("Frame",nil,page.boardArea); row:SetSize(188,56)
         row.rank=row:CreateFontString(nil,"OVERLAY","GameFontNormalSmall"); row.rank:SetPoint("TOPLEFT",0,0)
-        row.name=row:CreateFontString(nil,"OVERLAY","GameFontHighlight"); row.name:SetPoint("TOPLEFT",0,-18); row.name:SetWidth(168); row.name:SetJustifyH("LEFT")
+        row.name=row:CreateFontString(nil,"OVERLAY","GameFontHighlight"); row.name:SetPoint("TOPLEFT",0,-18); row.name:SetWidth(188); row.name:SetJustifyH("LEFT")
         row.score=row:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); row.score:SetPoint("TOPLEFT",0,-38)
         row.score:SetTextColor(0.82,0.77,0.66); page.boardRows[i]=row
     end
     for i,row in ipairs(page.boardRows) do row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-(i-1)*62) end
     page.boardScroll:ClearAllPoints(); page.boardScroll:SetPoint("TOPRIGHT"); page.boardScroll:SetSize(12,page.boardVisible*62-4)
-    TC.LayoutPageListBorder(page,"ranking",width-214,174,196,height-184)
+    TC.LayoutPageListBorder(page,"ranking",width-252,178,240,height-190)
     local saved=Stats()
     for i=1,7 do
         local point=saved.dots[i]

@@ -66,8 +66,8 @@ local function Build()
     q.next=Button(q,"Next",158,-550,120,function() q.slot=q.slot>=TC.DailyQuizCount() and 1 or q.slot+1; TC.RefreshSocialWindow() end)
 
     q.guildArea=CreateFrame("Frame",nil,q); q.guildArea:SetSize(172,344)
-    q.guildHeading=Label(q.guildArea,"Guild today",0,0,172,18)
-    q.guildLegend=Label(q.guildArea,"|cff69bc80+ Right|r  |cffe07872x Wrong|r  |cff909090- To do|r",0,-20,172,16)
+    q.guildHeading=Label(q.guildArea,"Guild today",0,0,196,18)
+    q.guildLegend=Label(q.guildArea,"|cff69bc80+ Right|r  |cffe07872x Wrong|r  |cff909090- To do|r",0,-22,196,16)
     q.guildLegend:SetFontObject("GameFontHighlightSmall")
     q.guildRows={}; q.boardOffset=0
     local function ScrollQuiz(_,delta)
@@ -76,10 +76,10 @@ local function Build()
     q.guildArea:EnableMouseWheel(true); q.guildArea:SetScript("OnMouseWheel",ScrollQuiz)
     function q.EnsureRows(count)
         for i=#q.guildRows+1,count do
-            local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(172,40); row:SetPoint("TOPLEFT",0,-42-(i-1)*44)
+            local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(196,40); row:SetPoint("TOPLEFT",0,-52-(i-1)*48)
             TC.StylePageRow(row,i)
-            row.name=Label(row,"",0,0,128,16); row.name:SetFontObject("GameFontHighlightSmall")
-            row.score=Label(row,"",132,0,40,16); row.score:SetJustifyH("RIGHT")
+            row.name=Label(row,"",0,0,148,16); row.name:SetFontObject("GameFontHighlightSmall")
+            row.score=Label(row,"",156,0,40,16); row.score:SetJustifyH("RIGHT")
             row.tiles={}
             for slot=1,5 do
                 local tile=CreateFrame("Frame",nil,row,"BackdropTemplate")
@@ -175,12 +175,12 @@ local function Build()
 
 
     w.miniArea=CreateFrame("Frame",nil,w); w.miniArea:SetSize(172,260)
-    w.miniHeading=Label(w.miniArea,"Guild solves",0,16,172,16)
+    w.miniHeading=Label(w.miniArea,"Guild solves",0,0,172,16)
     w.miniBoards={}; w.boardOffset=0
     function w.EnsureRows(count)
         for i=#w.miniBoards+1,count do
             local mini=CreateFrame("Frame",nil,w.miniArea); mini:SetSize(82,74)
-            mini:SetPoint("TOPLEFT",((i-1)%2)*86,-math.floor((i-1)/2)*80)
+            mini:SetPoint("TOPLEFT",((i-1)%2)*86,-24-math.floor((i-1)/2)*80)
             mini.name=Label(mini,"",0,0,82,14); mini.name:SetFontObject("GameFontHighlightSmall")
             mini.cells={}
             for row=1,6 do for col=1,5 do
@@ -340,6 +340,7 @@ function TC.RefreshSocialWindow()
         end
         p.message:SetText(a and ((a.correct and "Correct! +1 Social Credit.\n" or "Not quite.\n").."Answer: "..question.answer.."\n"..question.explanation) or "")
         local boards=TC.QuizBoards()
+        TC.LayoutQuizResults(p,#boards)
         if p.boardDay~=TC.DayID() then p.boardDay=TC.DayID(); p.boardOffset=0 end
         p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
         for i,row in ipairs(p.guildRows) do
@@ -384,7 +385,7 @@ function TC.RefreshSocialWindow()
             local value=letters[key]; local c=value~=nil and colours[value] or {0.44,0.46,0.48}
             b:SetBackdropColor(c[1],c[2],c[3],1); b:SetEnabled(not finished)
         end
-        local boards=TC.WordBoards(); p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
+        local boards=TC.WordBoards(); TC.LayoutWordResults(p,#boards); p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
         p.miniHeading:SetShown(#boards>0)
         for i,mini in ipairs(p.miniBoards) do
             local entry=i<=(p.boardVisible or 6) and boards[p.boardOffset+i] or nil; mini:SetShown(entry~=nil)

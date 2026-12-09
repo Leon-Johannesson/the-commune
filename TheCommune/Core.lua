@@ -1,6 +1,6 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.100"
+TC.version = "0.4.101"
 TC.limit = 20
 -- How many hitlist entries one character may hold. Kept as a number rather
 -- than removed because slot numbers arrive from other players: an unbounded

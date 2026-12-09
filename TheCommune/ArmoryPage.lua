@@ -124,14 +124,14 @@ function TC.BuildArmoryPage(window,H)
         local paperX=left+listWidth+16
         local paperWidth=content-listWidth-16
         local column=math.floor((paperWidth-16)/2)
-        a.visible=math.max(1,math.floor((height-154)/30))
+        a.visible=math.max(1,math.floor((height-170)/30))
         a.EnsureRows(a.visible)
         for i,b in ipairs(a.rows) do
             Place(b,left,106+(i-1)*30,listWidth,26)
             b:SetShown(i<=a.visible)
         end
-        TC.LayoutPageListBorder(a,"members",left-6,100,listWidth+12,a.visible*30+6)
-        Place(a.message,left,106+a.visible*30+6,listWidth,18)
+        TC.LayoutPageListBorder(a,"members",left-14,92,listWidth+28,a.visible*30+24)
+        Place(a.message,left,106+a.visible*30+24,listWidth,18)
         Place(a.title,paperX,100,paperWidth,24)
         Place(a.subtitle,paperX,128,paperWidth,18)
         for index,entry in ipairs(a.slots) do
