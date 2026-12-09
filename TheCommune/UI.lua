@@ -549,6 +549,13 @@ SlashCmdList.THECOMMUNE = function(command)
     if not TC.store then TC.Print("Please wait until your character has finished logging in."); return end
     TC.RefreshGuildMembership()
     command = (command or ""):match("^%s*(.-)%s*$"):lower()
+    if command=="ui" then
+        TC.db.uiStyle=TC.IsModernUI() and "wow" or "modern"
+        local main=TC.GetMainWindow()
+        TC.ApplyPageAppearance(main); main:Show(); TC.Refresh()
+        TC.Print("UI style: "..(TC.IsModernUI() and "Modern (dark)" or "WoW (parchment)")..". /commune ui switches styles.")
+        return
+    end
     if command=="levelup" then TC.ToggleLevelPopup(); return end
     if command=="deaths" then TC.ShowZoneDeathPanel(); return end
     if command=="announce" then TC.ComposeLevelAnnouncement(); return end

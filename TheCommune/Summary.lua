@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.102",
-    text = "Restored compact list spacing; Requests, Crafts and daily results now frame entries with headings outside."
+    version = "0.4.103",
+    text = "Use /commune ui to switch instantly between modern dark and WoW parchment styles; your choice is saved."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

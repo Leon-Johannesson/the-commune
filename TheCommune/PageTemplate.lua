@@ -15,6 +15,17 @@ TC.PageTemplate={
     rankGold={0.46,0.28,0.04}, rankSilver={0.29,0.31,0.34}, rankBronze={0.43,0.22,0.10},
 }
 local P=TC.PageTemplate
+local wowPalette={}; for key,value in pairs(P) do wowPalette[key]=value end
+function TC.IsModernUI() return TC.db and TC.db.uiStyle=="modern" end
+local function ApplyPalette()
+    for key,value in pairs(wowPalette) do P[key]=value end
+    if TC.IsModernUI() then
+        local colors={ink={0.94,0.89,0.78},muted={0.65,0.62,0.56},brand={0.47,0.84,0.68},
+            active={0.47,0.84,0.68},error={1,0.40,0.32},disabledText={0.60,0.58,0.52},
+            rankGold={1,0.82,0.35},rankSilver={0.78,0.80,0.84},rankBronze={0.82,0.58,0.38}}
+        for key,value in pairs(colors) do P[key]=value end
+    end
+end
 function TC.IsPageUI(frame)
     for _=1,64 do
         if not frame then return false end
@@ -26,7 +37,7 @@ end
 function TC.PageText(text,role,size)
     local color=P[role or "ink"] or P.ink
     text:SetFont(P.font,size or 12,""); text:SetTextColor(unpack(color))
-    local light=role=="text" or role=="brand" or role=="gold" or role=="disabledText" or role=="quizCorrectLight" or role=="quizWrongLight"
+    local light=TC.IsModernUI() or role=="text" or role=="brand" or role=="gold" or role=="disabledText" or role=="quizCorrectLight" or role=="quizWrongLight"
     text:SetShadowOffset(light and 1 or 0,light and -1 or 0)
     text:SetShadowColor(0,0,0,light and 0.8 or 0)
 end
@@ -62,6 +73,15 @@ function TC.StylePageButton(button,selected,red)
                 texture:SetAllPoints(); texture:SetTexCoord(0,0.625,0,0.6875)
             end
         end
+        if button.communeWasModern then
+            button.communeRedNormal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+            button.communeRedPushed:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down")
+            button.communeRedHighlight:SetTexture("Interface\\Buttons\\UI-Panel-Button-Highlight")
+            button.communeRedHighlight:SetTexCoord(0,0.625,0,0.6875)
+            for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled,button.communeRedHighlight}) do
+                texture:SetVertexColor(1,1,1,1)
+            end
+        end
         -- Active navigation tabs are disabled to clicks, but retain the up art.
         button.communeRedDisabled:SetTexture(selected and "Interface\\Buttons\\UI-Panel-Button-Up"
             or "Interface\\Buttons\\UI-Panel-Button-Disabled")
@@ -70,9 +90,22 @@ function TC.StylePageButton(button,selected,red)
         button:SetBackdropBorderColor(unpack(P.border))
     end
     if not red then button.communeShine:SetColorTexture(1,0.78,0.28,0.18) end
-    TC.PageText((button.communeText or button:GetFontString()),red and "gold" or "text",13)
+    button.communeWasModern=not not TC.IsModernUI()
+    if TC.IsModernUI() then
+        button.communeTheme="stone"; fill:Show(); button.communeBevel:Show()
+        fill:SetColorTexture(selected and 0.34 or 0.27,selected and 0.33 or 0.26,selected and 0.28 or 0.23,1)
+        button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+        button:SetBackdropBorderColor(0.52,0.47,0.37,1)
+        for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled}) do
+            texture:SetColorTexture(0,0,0,0)
+        end
+        button.communeRedHighlight:SetColorTexture(1,1,1,0.09)
+        button.communeRedHighlight:SetTexCoord(0,1,0,1)
+    end
+    TC.PageText((button.communeText or button:GetFontString()),TC.IsModernUI() and "text" or red and "gold" or "text",13)
 end
 function TC.StylePageRow(row,index,selected)
+    row.communeRowIndex=index; row.communeRowSelected=selected
     if not row.communePageRow then
         local fill=row.fill or row:CreateTexture(nil,"BACKGROUND"); fill:SetAllPoints()
         local mark=row:CreateTexture(nil,"ARTWORK"); mark:SetAllPoints(); mark:SetColorTexture(0.70,0.42,0.12,0.20)
@@ -96,9 +129,11 @@ function TC.StylePageRow(row,index,selected)
         row.communeTheme="row"
     end
     row.communePageRow.fill:SetColorTexture(0.30,0.15,0.05,index%2==0 and 0.21 or 0.04)
+    if TC.IsModernUI() then row.communePageRow.fill:SetColorTexture(0.27,0.26,0.23,index%2==0 and 1 or 0.75) end
     row.communePageRow.mark:SetShown(not not selected)
 end
 function TC.AttachPageTemplate(main)
+    ApplyPalette()
     main.communePageRoot=true
     main:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
         edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
@@ -141,10 +176,19 @@ function TC.AttachPageTemplate(main)
     end
     LayoutDivider()
     main.pageTemplate={paper=paper,header=header,divider=divider,LayoutDivider=LayoutDivider}
+    TC.ApplyPageAppearance(main)
 end
 function TC.StylePageTree(frame)
-    if not frame or not frame:IsShown() or frame.communeKeepTheme then return end
-    local light=frame.communeTheme=="leather" or frame.communeTheme=="red"
+    if not frame or not frame:IsShown() then return end
+    if frame.communeListBorder then TC.StylePageListBorder(frame); return end
+    if frame.communePageScroll then TC.StylePageScrollBar(frame) end
+    if frame.communeAimArena then TC.StyleAimArena(frame) end
+    if frame.communeKeepTheme then return end
+    if frame.communeTheme=="row" then TC.StylePageRow(frame,frame.communeRowIndex or 1,frame.communeRowSelected) end
+    if frame.communeTheme=="leather" or frame.communeTheme=="red" or frame.communeTheme=="stone" then
+        TC.StylePageButton(frame,frame.communeSelected)
+    end
+    local light=frame.communeTheme=="leather" or frame.communeTheme=="red" or frame.communeTheme=="stone"
     for _,region in ipairs({frame:GetRegions()}) do
         if region:GetObjectType()=="FontString" and not region.communeKeepTheme then
             local role=region.communeTextRole or (frame.communeTheme=="red" and "gold" or light and "text" or "ink")
@@ -201,14 +245,20 @@ function TC.StylePageScrollBar(bar)
         parts[3]:SetPoint("BOTTOM",frame,"BOTTOM"); parts[3]:SetHeight(4)
         parts[2]:SetPoint("TOPLEFT",parts[1],"BOTTOMLEFT")
         parts[2]:SetPoint("BOTTOMRIGHT",parts[3],"TOPRIGHT")
-        return true
+        return parts
     end
-    if Pieces(bar,"minimal-scrollbar-track-","BACKGROUND") then bar.track:Hide() end
-    if Pieces(bar.thumb,"minimal-scrollbar-small-thumb-","ARTWORK") then bar.thumb.texture:Hide() end
+    bar.communePageScroll=true
+    if bar.communeNativeTrack==nil then bar.communeNativeTrack=Pieces(bar,"minimal-scrollbar-track-","BACKGROUND") end
+    if bar.communeNativeThumb==nil then bar.communeNativeThumb=Pieces(bar.thumb,"minimal-scrollbar-small-thumb-","ARTWORK") end
+    for _,entry in ipairs({{bar.track,bar.communeNativeTrack},{bar.thumb.texture,bar.communeNativeThumb}}) do
+        entry[1]:SetShown(TC.IsModernUI() or not entry[2])
+        for _,part in ipairs(entry[2] or {}) do part:SetShown(not TC.IsModernUI()) end
+    end
 end
 
 function TC.StyleQuizAnswer(button,answered,chosen,correct)
-    if not button.communeQuizAnswer then
+    if not button.communeQuizAnswer or button.communeQuizModern~=not not TC.IsModernUI() then
+        button.communeQuizModern=not not TC.IsModernUI()
         button.communeQuizAnswer=true; button.communeTheme="quizAnswer"
         button.communeStone:Hide(); button.communeBevel:Hide(); button.communeTabMark:Hide()
         for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled}) do
@@ -223,16 +273,21 @@ function TC.StyleQuizAnswer(button,answered,chosen,correct)
         button.communeText:SetPoint("LEFT",14,0); button.communeText:SetPoint("RIGHT",-14,0)
         button.communeText:SetHeight(30); button.communeText:SetJustifyH("CENTER")
         button.communeText:SetWordWrap(true); button.communeText:SetMaxLines(2)
+        if TC.IsModernUI() then
+            button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+        end
         button.communeText.communeTextSize=13
         button:SetPushedTextOffset(0,-1)
     end
-    local role=answered and correct and "quizCorrectLight" or answered and chosen and "quizWrongLight" or "gold"
+    local role=answered and correct and "quizCorrectLight" or answered and chosen and "quizWrongLight" or (TC.IsModernUI() and "text" or "gold")
     button.communeText.communeTextRole=role
     button:SetDisabledFontObject("GameFontHighlight")
     TC.PageText(button.communeText,role,13)
     button:SetBackdropColor(chosen and 0.42 or 0.30,0.035,0.025,1)
+    if TC.IsModernUI() then button:SetBackdropColor(chosen and 0.34 or 0.27,0.26,0.23,1) end
     if answered and correct then button:SetBackdropBorderColor(0.45,0.85,0.47,1)
     elseif answered and chosen then button:SetBackdropBorderColor(0.90,0.40,0.28,1)
+    elseif TC.IsModernUI() then button:SetBackdropBorderColor(0.52,0.47,0.37,1)
     else button:SetBackdropBorderColor(1,1,1,1) end
 end
 
@@ -243,13 +298,46 @@ function TC.LayoutPageListBorder(parent,key,x,y,width,height)
     local border=parent.communeListBorders[key]
     if not border then
         border=CreateFrame("Frame",nil,parent,"BackdropTemplate")
-        border.communeKeepTheme=true; border:EnableMouse(false)
+        border.communeKeepTheme=true; border.communeListBorder=true; border:EnableMouse(false)
         border:SetFrameLevel(parent:GetFrameLevel())
         border:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
         border:SetBackdropBorderColor(1,1,1,1)
         parent.communeListBorders[key]=border
     end
+    TC.StylePageListBorder(border)
     border:ClearAllPoints(); border:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
     border:SetSize(math.max(24,width),math.max(24,height))
     return border
+end
+
+function TC.StylePageListBorder(border)
+    local modern=not not TC.IsModernUI()
+    if border.communeModernBorder==modern then return end
+    border.communeModernBorder=modern
+    border:SetBackdrop({edgeFile=modern and "Interface\\Buttons\\WHITE8X8" or "Interface\\DialogFrame\\UI-DialogBox-Border",
+        tileEdge=true,edgeSize=modern and 1 or 24})
+    if modern then border:SetBackdropBorderColor(0.45,0.40,0.31,1) else border:SetBackdropBorderColor(1,1,1,1) end
+end
+function TC.StyleAimArena(arena)
+    local modern=not not TC.IsModernUI()
+    if arena.communeModernArena==modern then return end
+    arena.communeModernArena=modern
+    arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+        edgeFile=modern and "Interface\\Buttons\\WHITE8X8" or "Interface\\DialogFrame\\UI-DialogBox-Border",
+        tileEdge=true,edgeSize=modern and 1 or 24,insets={left=5,right=5,top=5,bottom=5}})
+    arena:SetBackdropColor(0.055,0.06,0.055,1)
+    if modern then arena:SetBackdropBorderColor(0.32,0.31,0.26,1) else arena:SetBackdropBorderColor(1,1,1,1) end
+end
+function TC.ApplyPageAppearance(main)
+    ApplyPalette()
+    local modern=not not TC.IsModernUI()
+    local template=main.pageTemplate
+    if template then
+        template.paper:SetShown(not modern); template.header:SetShown(not modern); template.divider:SetShown(not modern)
+    end
+    main:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+        edgeFile=modern and "Interface\\Tooltips\\UI-Tooltip-Border" or "Interface\\DialogFrame\\UI-DialogBox-Border",
+        tileEdge=true,edgeSize=modern and 16 or 24,insets={left=4,right=4,top=4,bottom=4}})
+    main:SetBackdropColor(0.12,0.11,0.09,1)
+    if modern then main:SetBackdropBorderColor(0.45,0.40,0.31,1) else main:SetBackdropBorderColor(1,1,1,1) end
 end

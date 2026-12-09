@@ -264,7 +264,7 @@ function TC.BuildAim(page,H)
         self.tick=(self.tick or 0)+elapsed
         if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self) end
     end)
-    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena:EnableMouse(true)
+    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena.communeAimArena=true; page.arena:EnableMouse(true)
     page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
         edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
         insets={left=5,right=5,top=5,bottom=5}})

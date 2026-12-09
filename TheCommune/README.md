@@ -1,4 +1,8 @@
-# The Commune — 0.4.102
+# The Commune — 0.4.103
+
+## Saved modern and WoW UI styles (0.4.103)
+
+Use /commune ui to switch immediately between the earlier dark modern appearance and the current WoW parchment appearance. The local account-wide setting survives reloads and alt changes; existing installations keep parchment until they switch. Modern uses the original dark panel, stone controls, cream text, mint title, grey list bands and simpler borders/scrollbars. WoW restores parchment, gold/red controls and textured trim. The toggle keeps current layouts, tabs, daily games, guild data and all later features; it does not revert addon code. Game-result colours and the dark aim arena remain meaningful in both styles.
 
 ## List-only frames and restored compact pages (0.4.102)
 
