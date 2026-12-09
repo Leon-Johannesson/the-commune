@@ -7,7 +7,7 @@ local _,TC=...
 -- communeKeepTheme exempts game surfaces whose colours carry meaning.
 TC.PageTemplate={
     font="Fonts\\FRIZQT__.TTF", ink={0.16,0.10,0.05}, muted={0.34,0.25,0.16},
-    active={0.08,0.27,0.16}, brand={0.47,0.84,0.68}, leather={0.25,0.14,0.07}, selected={0.39,0.23,0.12},
+    active={0.08,0.27,0.16}, brand={1,0.82,0.35}, leather={0.25,0.14,0.07}, selected={0.39,0.23,0.12},
     border={0.65,0.46,0.23}, text={1,0.91,0.72}, gold={1,0.82,0.35}, error={0.60,0.12,0.07},
     headerHeight=45, bodySize=12, rowSize=13,
     buttonStyle="red",
@@ -47,18 +47,29 @@ function TC.StylePageButton(button,selected,red)
     if red then
         fill:Hide(); button:SetBackdropBorderColor(0,0,0,0)
         if not button.communeRedNormal then
-            local normal=button:CreateTexture(nil,"ARTWORK"); normal:SetAllPoints()
-            normal:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up"); normal:SetTexCoord(0,0.625,0,0.6875)
-            local pushed=button:CreateTexture(nil,"ARTWORK"); pushed:SetAllPoints()
-            pushed:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down"); pushed:SetTexCoord(0,0.625,0,0.6875)
-            button.communeRedNormal,button.communeRedPushed=normal,pushed
+            -- Let Button own visibility of each state. Ordinary ARTWORK regions can
+            -- leave the down image over the up image when the page is restyled.
+            button:SetNormalTexture("Interface\\Buttons\\UI-Panel-Button-Up")
+            button:SetPushedTexture("Interface\\Buttons\\UI-Panel-Button-Down")
+            button:SetDisabledTexture("Interface\\Buttons\\UI-Panel-Button-Disabled")
+            button:SetHighlightTexture("Interface\\Buttons\\UI-Panel-Button-Highlight", "ADD")
+            button.communeRedNormal=button:GetNormalTexture()
+            button.communeRedPushed=button:GetPushedTexture()
+            button.communeRedDisabled=button:GetDisabledTexture()
+            button.communeRedHighlight=button:GetHighlightTexture()
+            for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,
+                button.communeRedDisabled,button.communeRedHighlight}) do
+                texture:SetAllPoints(); texture:SetTexCoord(0,0.625,0,0.6875)
+            end
         end
-        button:SetNormalTexture(button.communeRedNormal); button:SetPushedTexture(button.communeRedPushed)
+        -- Active navigation tabs are disabled to clicks, but retain the up art.
+        button.communeRedDisabled:SetTexture(selected and "Interface\\Buttons\\UI-Panel-Button-Up"
+            or "Interface\\Buttons\\UI-Panel-Button-Disabled")
     else
         fill:Show(); fill:SetColorTexture(unpack(selected and P.selected or P.leather))
         button:SetBackdropBorderColor(unpack(P.border))
     end
-    button.communeShine:SetColorTexture(1,0.78,0.28,0.18)
+    if not red then button.communeShine:SetColorTexture(1,0.78,0.28,0.18) end
     TC.PageText((button.communeText or button:GetFontString()),red and "gold" or "text",13)
 end
 function TC.StylePageRow(row,index,selected)
@@ -79,6 +90,7 @@ function TC.StylePageRow(row,index,selected)
         if row.communeRedNormal then
             row.communeRedNormal:SetColorTexture(0,0,0,0)
             row.communeRedPushed:SetColorTexture(0,0,0,0)
+            row.communeRedDisabled:SetColorTexture(0,0,0,0)
         end
         if row.SetBackdropBorderColor then row:SetBackdropBorderColor(0,0,0,0) end
         row.communeTheme="row"
@@ -88,6 +100,10 @@ function TC.StylePageRow(row,index,selected)
 end
 function TC.AttachPageTemplate(main)
     main.communePageRoot=true
+    main:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+        edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
+        insets={left=5,right=5,top=5,bottom=5}})
+    main:SetBackdropColor(0.12,0.11,0.09,1); main:SetBackdropBorderColor(1,1,1,1)
     local paper=main:CreateTexture(nil,"BORDER",nil,-8)
     local header=main:CreateTexture(nil,"BORDER",nil,-7)
     for _,texture in ipairs({paper,header}) do
@@ -126,7 +142,7 @@ function TC.StylePageTree(frame)
             end
             local _,size=region:GetFont()
             local minimum=frame.communeTheme=="row" and P.rowSize or P.bodySize
-            TC.PageText(region,role,region.communeTextSize or math.max(minimum,math.min(18,size or minimum)))
+            TC.PageText(region,role,region.communeTextSize or (role=="brand" and 14) or math.max(minimum,math.min(18,size or minimum)))
         end
     end
     for _,child in ipairs({frame:GetChildren()}) do TC.StylePageTree(child) end
@@ -142,4 +158,29 @@ function TC.RefreshPageTemplate(main,social,current)
         main.back:ClearAllPoints(); main.back:SetPoint("TOPRIGHT",main,"TOPRIGHT",-44,-14); main.back:SetSize(140,26)
     end
     TC.StylePageTree(main)
+end
+
+-- Skin the existing manual scrollbar without changing its offset/drag logic.
+function TC.StylePageScrollBar(bar)
+    if not TC.IsPageUI(bar) then return end
+    local function Pieces(frame,prefix,layer)
+        local parts={}
+        for _,name in ipairs({"top","middle","bottom"}) do
+            local texture=frame:CreateTexture(nil,layer)
+            local atlas=prefix..name
+            if name=="middle" and prefix=="minimal-scrollbar-track-" then atlas="!"..atlas end
+            if not texture.SetAtlas or not pcall(texture.SetAtlas,texture,atlas,false) then
+                for _,part in ipairs(parts) do part:Hide() end
+                texture:Hide(); return false
+            end
+            texture:SetWidth(8); parts[#parts+1]=texture
+        end
+        parts[1]:SetPoint("TOP",frame,"TOP"); parts[1]:SetHeight(4)
+        parts[3]:SetPoint("BOTTOM",frame,"BOTTOM"); parts[3]:SetHeight(4)
+        parts[2]:SetPoint("TOPLEFT",parts[1],"BOTTOMLEFT")
+        parts[2]:SetPoint("BOTTOMRIGHT",parts[3],"TOPRIGHT")
+        return true
+    end
+    if Pieces(bar,"minimal-scrollbar-track-","BACKGROUND") then bar.track:Hide() end
+    if Pieces(bar.thumb,"minimal-scrollbar-small-thumb-","ARTWORK") then bar.thumb.texture:Hide() end
 end

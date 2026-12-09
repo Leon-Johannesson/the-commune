@@ -20,6 +20,7 @@ function TC.AttachScrollBar(parent,apply)
     bar.thumb.texture=bar.thumb:CreateTexture(nil,"ARTWORK"); bar.thumb.texture:SetAllPoints()
     bar.thumb.texture:SetColorTexture(0.55,0.48,0.34,1)
     bar.thumb:SetWidth(10)
+    if TC.StylePageScrollBar then TC.StylePageScrollBar(bar) end
     bar:EnableMouse(true); bar:Hide()
     bar.total,bar.visible,bar.offset=0,1,0
 

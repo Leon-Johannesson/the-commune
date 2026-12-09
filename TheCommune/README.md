@@ -1,4 +1,8 @@
-# The Commune — 0.4.90
+# The Commune — 0.4.91
+
+## Native button states and window trim (0.4.91)
+
+Red controls now use client-managed up, pressed, disabled and highlight textures, assigned once instead of reattaching ordinary artwork on every refresh. Selected navigation tabs retain the normal red artwork and selection marker; unavailable actions use the native disabled artwork. Parchment list rows remain transparent to button states. The shared window adds WoW dialog trim, gold headings and native textured scrollbar pieces, retaining the existing parchment, layout and scrolling behavior.
 
 ## Account-wide aim highscores and red controls (0.4.90)
 

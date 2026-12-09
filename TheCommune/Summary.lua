@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.90",
-    text = "Aim trainer highscores now combine your alts into one account entry; standard controls use WoW red buttons."
+    version = "0.4.91",
+    text = "Red buttons now use native hover/pressed states, with WoW window trim, gold headings and textured scrollbars."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
