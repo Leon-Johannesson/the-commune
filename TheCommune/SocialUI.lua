@@ -61,6 +61,10 @@ local function Build()
         end)
         q.buttons[i]:SetHeight(34)
     end
+    q.appearance=Button(q,"",24,-192,260,function()
+        TC.db.quizAnswerStyle=TC.QuizAnswerStyle()%3+1
+        TC.RefreshSocialWindow()
+    end)
     q.message=Label(q,"",24,-412,700,104)
     q.previous=Button(q,"Previous",24,-550,120,function() q.slot=q.slot==1 and TC.DailyQuizCount() or q.slot-1; TC.RefreshSocialWindow() end)
     q.next=Button(q,"Next",158,-550,120,function() q.slot=q.slot>=TC.DailyQuizCount() and 1 or q.slot+1; TC.RefreshSocialWindow() end)
@@ -333,6 +337,7 @@ function TC.RefreshSocialWindow()
         local question,a=questions[p.slot],d.answers[p.slot]
         p.header:SetText("Question "..p.slot.."/"..#questions)
         p.question:SetText(question.question)
+        p.appearance:SetText("Answers: "..select(2,TC.QuizAnswerStyle()))
         for i,b in ipairs(p.buttons) do
             local chosen=a and a.choice==i
             b:SetText(i..". "..question.options[i]..(chosen and " (your answer)" or "")); b:SetEnabled(a==nil)

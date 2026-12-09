@@ -1,4 +1,10 @@
-# The Commune — 0.4.97
+# The Commune — 0.4.98
+
+## Compact quiz answer style previews (0.4.98)
+
+The quiz has an Answers selector for three looks: Compact red, Framed red and Framed parchment. All four answer buttons are centred, at most 360 units wide and 28 high, with two-line text support. The framed variants reuse the native dialog border around each answer; the red version retains a dark red fill, while the parchment version keeps dark ink. The compact native red version is the default and keeps its red up artwork after answering instead of becoming a stretched grey disabled bar.
+
+The style choice is saved locally and can be changed on answered questions without changing answers, rewards or daily results. Correct answers and a wrong selection retain readable feedback in each palette. Question navigation and the guild results sidebar keep their existing behavior.
 
 ## Shared navigation and one guild sync (0.4.97)
 

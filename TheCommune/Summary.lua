@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.97",
-    text = "Guild fun and Back to guild share a header position; Sync guild handles every page, including profession scans."
+    version = "0.4.98",
+    text = "Quiz answers have three switchable compact styles: red, window-framed red and window-framed parchment."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
