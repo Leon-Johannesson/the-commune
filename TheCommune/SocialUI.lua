@@ -5,6 +5,7 @@ local function Label(parent,text,x,y,width,height)
     local f=parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     f:SetPoint("TOPLEFT",x,y); f:SetText(text); f:SetJustifyH("LEFT")
     if width then f:SetWidth(width) end; if height then f:SetHeight(height); f:SetJustifyV("TOP"); f:SetWordWrap(true) else f:SetWordWrap(false) end
+    if TC.IsPageUI(parent) then TC.PageText(f,"ink",12) end
     return f
 end
 local function Button(parent,text,x,y,width,callback)
@@ -42,11 +43,13 @@ local function Build()
     TC.LayoutSocial()
     window.tabs={}
     window.balance=Label(window,"",20,-42,700)
+    window.balance.communeTextSize=14
     pages={}
     for i,name in ipairs({"quiz","wordle","credits","pvp","aim"}) do
         local page=CreateFrame("Frame",nil,window); page:SetAllPoints(window); page:Hide(); pages[name]=page
         local title=({quiz="Daily Quiz",wordle="Daily Wordle",credits="Social Credits",pvp="PvP Stats",aim="Aim trainer"})[name]
         window.tabs[i]=Button(window,title,20+(i-1)*122,-68,116,function() TC.OpenSocial(name) end)
+        window.tabs[i].communePageKey=name
     end
     local q=pages.quiz; q.slot=1
     q.header=Label(q,"",24,-112,700)
@@ -74,6 +77,7 @@ local function Build()
     function q.EnsureRows(count)
         for i=#q.guildRows+1,count do
             local row=CreateFrame("Frame",nil,q.guildArea); row:SetSize(172,40); row:SetPoint("TOPLEFT",0,-42-(i-1)*44)
+            TC.StylePageRow(row,i)
             row.name=Label(row,"",0,0,128,16); row.name:SetFontObject("GameFontHighlightSmall")
             row.score=Label(row,"",132,0,40,16); row.score:SetJustifyH("RIGHT")
             row.tiles={}
@@ -81,6 +85,7 @@ local function Build()
                 local tile=CreateFrame("Frame",nil,row,"BackdropTemplate")
                 tile:SetSize(19,17); tile:SetPoint("TOPLEFT",(slot-1)*23,-19)
                 tile:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
+                tile.communeKeepTheme=true
                 tile.mark=tile:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall"); tile.mark:SetPoint("CENTER")
                 row.tiles[slot]=tile
             end
@@ -98,6 +103,7 @@ local function Build()
     end
     q.guildHint=Label(q.guildArea,"No shared results yet.",0,-310,172,32)
     q.guildHint:SetFontObject("GameFontDisableSmall")
+    q.guildHint.communeTextRole="muted"
 
 
     local w=pages.wordle
@@ -112,6 +118,7 @@ local function Build()
             cell:SetPoint("TOPLEFT",258+(col-1)*54,-166-(row-1)*54)
             cell:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=2})
             cell:SetBackdropColor(0.07,0.08,0.08,1); cell:SetBackdropBorderColor(0.23,0.24,0.25,1)
+            cell.communeKeepTheme=true
             cell.letter=cell:CreateFontString(nil,"OVERLAY","GameFontNormalHuge"); cell.letter:SetPoint("CENTER")
             cell.letter:SetTextColor(1,1,1,1)
             cell:SetScript("OnClick",function()
@@ -123,6 +130,7 @@ local function Build()
     -- A real EditBox receives native typing/backspace, but only the tile
     -- letters are drawn. It moves onto the unsubmitted row after each guess.
     w.entry=CreateFrame("EditBox",nil,w)
+    w.entry.communeKeepTheme=true
     w.entry:SetSize(264,48); w.entry:SetAutoFocus(false); w.entry:SetMaxLetters(5)
     w.entry:SetFontObject("GameFontNormalLarge"); w.entry:SetTextColor(1,1,1,0)
     w.entry:SetScript("OnTextChanged",function(self)
@@ -157,7 +165,7 @@ local function Build()
         local x=(780-width+4)/2
         for _,key in ipairs(keys) do
             local size=#key>1 and 70 or 44
-            local b=CreateFrame("Button",nil,w,"BackdropTemplate"); b:SetSize(size,32)
+            local b=CreateFrame("Button",nil,w,"BackdropTemplate"); b.communeKeepTheme=true; b:SetSize(size,32)
             b:SetPoint("TOPLEFT",x,-500-(row-1)*38)
             b:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"}); b:SetBackdropColor(0.44,0.46,0.48,1)
             b.text=b:CreateFontString(nil,"OVERLAY","GameFontHighlight"); b.text:SetPoint("CENTER"); b.text:SetText(key)
@@ -214,6 +222,7 @@ local function Build()
     function c.EnsureRows(count)
         for i=#c.rows+1,count do
             local row=Button(c,"",24,-110-(i-1)*32,720,function(self) c.selected=self.account; TC.RefreshSocialWindow() end)
+            TC.StylePageRow(row,i)
             row.columns={}
             for _,key in ipairs({"player","quiz","wordle","credits"}) do
                 local field=Label(row,"",0,0)
@@ -234,12 +243,11 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","PLAYER"},{"kills","HONOR KILLS"},{"deaths","DEATHS"},{"hero","HERO"},{"shame","SHAME"},{"best","BIGGEST HIT"}}) do
+    for i,entry in ipairs({{"name","Player"},{"kills","Honorable kills"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"},{"best","Biggest hit"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
-        header.label:SetAllPoints(); header.label:SetFontObject("GameFontHighlightSmall")
-        header.label:SetTextColor(0.57,0.60,0.56)
+        header.label:SetAllPoints(); TC.PageText(header.label,"ink",12)
         if i>1 then header.label:SetJustifyH("RIGHT") end
         header:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
         header:SetScript("OnClick",function(self)
@@ -265,18 +273,21 @@ local function Build()
         v.headers[i]=header
     end
     v.rows={}
+    function v.StyleRow(row,index)
+        TC.StylePageRow(row,index,row.owner and row.owner==v.selected)
+        for key,field in pairs(row.columns) do TC.PageText(field,"ink",key=="player" and 13 or 15) end
+    end
     function v.EnsureRows(count)
         for i=#v.rows+1,count do
-            v.rows[i]=Button(v,"",24,-222-(i-1)*32,720,function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+            local row=CreateFrame("Button",nil,v,"BackdropTemplate")
+            row:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+            row:SetScript("OnClick",function(self) v.selected=self.owner; TC.RefreshSocialWindow() end)
+            TC.StylePageRow(row,i)
+            v.rows[i]=row
             v.rows[i].columns={}
             for _,key in ipairs({"player","kills","deaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
-                field:SetFontObject(key=="player" and "GameFontHighlight" or "GameFontHighlightLarge")
-                if key~="player" then
-                    local font,_,flags=field:GetFont()
-                    if font then field:SetFont(font,14,flags) end
-                end
-                field:SetTextColor(0.82,0.77,0.66)
+                TC.PageText(field,"ink",key=="player" and 13 or 15)
                 if key~="player" then field:SetJustifyH("RIGHT") end
                 v.rows[i].columns[key]=field
             end
@@ -304,8 +315,8 @@ local function Build()
     v:EnableMouseWheel(true); v:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
     v.scrollBar=TC.AttachScrollBar(v,function(value) v.offset=value; TC.RefreshSocialWindow() end)
     v.detail=Label(v,"Select a player for the level-gap breakdown.",24,-464,720,112)
-    v.detail:SetFontObject("GameFontHighlightSmall")
-    v.tracking=Label(v,"",24,-592,720,38); v.tracking:SetFontObject("GameFontDisableSmall")
+    TC.PageText(v.detail,"ink",12)
+    v.tracking=Label(v,"",24,-592,720,38); v.tracking.communeTextRole="muted"; TC.PageText(v.tracking,"muted",12)
     TC.BuildAim(pages.aim,{Label=Label,Button=Button})
     window.pages=pages
     TC.LayoutSocial()
@@ -402,6 +413,7 @@ function TC.RefreshSocialWindow()
             local entry=i<=(p.visible or 8) and rows[p.offset+i]; b.account=entry and entry.account
             if entry then
                 local profile=entry.profile
+                TC.StylePageRow(b,p.offset+i,entry.account==p.selected)
                 b.columns.player:SetText(profile.name)
                 if entry.account==p.selected then b.columns.player:SetTextColor(0.47,0.84,0.68)
                 else b.columns.player:SetTextColor(0.82,0.77,0.66) end
@@ -420,11 +432,12 @@ function TC.RefreshSocialWindow()
         for _,header in ipairs(p.headers) do
             local active=header.mode==p.mode
             header.label:SetText(header.title..(active and (p.ascending and " ^" or " v") or ""))
-            if active then header.label:SetTextColor(0.47,0.84,0.68)
-            else header.label:SetTextColor(0.57,0.60,0.56) end
+            if active then header.label:SetTextColor(0.08,0.27,0.16)
+            else header.label:SetTextColor(0.16,0.10,0.05) end
         end
         for i,b in ipairs(p.rows) do
             local r=i<=(p.visible or 7) and rows[p.offset+i] or nil; b.owner=r and r.owner; b.entry=r
+            p.StyleRow(b,p.offset+i)
             if r then
                 local s=r.stats
                 b.columns.player:SetText(r.label)
@@ -446,6 +459,7 @@ function TC.RefreshSocialWindow()
                 "\nBiggest hit: "..(stats.singleRecords and stats.singleRecords.hit or "none shared").." | Biggest heal: "..(stats.singleRecords and stats.singleRecords.heal or "none shared"))
         else p.detail:SetText("Hero: 3+ levels above you   |   Shame: 5+ levels below you\nDeaths use lifetime game statistics; ? means no native statistics shared yet.") end
     end
+    TC.RefreshPageTemplate(TC.GetMainWindow(),window,current)
 end
 function TC.OpenSocial(page)
     if not TC.store or not TC.db.fun then TC.Print("Please wait until login finishes."); return end

@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.88",
-    text = "Level announcements retry after combat when allowed; sync backlog and missing hit/heal records are handled more clearly."
+    version = "0.4.89",
+    text = "The parchment UI now covers every tab, with shared leather controls and readable lists; all recent features remain included."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -116,6 +116,8 @@ function TC.RefreshAim(page)
             elseif place==2 then row.rank:SetTextColor(0.80,0.84,0.90)
             elseif place==3 then row.rank:SetTextColor(0.85,0.61,0.38)
             else row.rank:SetTextColor(0.57,0.60,0.56) end
+            row.rank.communeTextRole=place==1 and "rankGold" or place==2 and "rankSilver" or place==3 and "rankBronze" or "muted"
+            TC.PageText(row.rank,row.rank.communeTextRole,12)
             row.name:SetText(entry.owner==TC.owner and "You" or TC.DisplayName(entry.owner))
             row.score:SetText(entry.record.score.." pts  |  "..entry.record.accuracy.."%")
         end
@@ -168,7 +170,7 @@ function TC.BuildAim(page,H)
         self.tick=(self.tick or 0)+elapsed
         if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self) end
     end)
-    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena:EnableMouse(true)
+    page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena:EnableMouse(true)
     page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
     page.arena:SetBackdropColor(0.055,0.06,0.055,1); page.arena:SetBackdropBorderColor(0.32,0.31,0.26,1)
     local function Miss()

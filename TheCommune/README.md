@@ -1,4 +1,10 @@
-# The Commune — 0.4.88
+# The Commune — 0.4.89
+
+## Shared parchment UI across every tab (0.4.89)
+
+The spellbook parchment design now covers Requests, Crafts, Projects, Hitlist, Armory, Daily Quiz, Daily Wordle, Social Credits, PvP Stats and Aim trainer. A single internal PageTemplate.lua owns the cropped parchment, textured header, leather controls, tab selection, readable text and alternating player/list bands. Back to guild uses the red WoW button in the title bar. There is no extra visible template tab. Meaningful game colours, Wordle input and the aim trainer's dark arena are exempt from the paper styling.
+
+This merges only the UI work onto the current main version. The 15-second aim rounds, Space restart, saved scores and accuracy, score-only guild rankings, native statistics, combat-delayed level announcement retry and reduced hitlist sync traffic remain intact. Aim ranking accents use darker gold/silver/bronze tones for contrast on parchment. Saved data, packet formats, permissions and gameplay logic are unchanged.
 
 ## Safer announcements and quieter guild sync (0.4.88)
 

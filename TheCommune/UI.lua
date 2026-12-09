@@ -18,6 +18,7 @@ local function Label(parent, text, x, y, width)
     local label = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     Place(label, x, y, width)
     label:SetText(text); label:SetJustifyH("LEFT"); label:SetWordWrap(false); label:SetTextColor(0.82,0.77,0.66)
+    if TC.IsPageUI(parent) then TC.PageText(label,"ink",12) end
     return label
 end
 
@@ -123,15 +124,16 @@ end
 
 local function CreateRow(i)
     local row = CreateFrame("Button", nil, window.requestPage)
-    local bg = row:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints()
-    bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.045 or 0.015)
     row.highlight = row:CreateTexture(nil, "ARTWORK"); row.highlight:SetAllPoints()
     row.highlight:SetColorTexture(0.3, 0.7, 0.5, 0.2)
     row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
+    TC.StylePageRow(row,i)
+    row.highlight:SetColorTexture(0.70,0.42,0.12,0.20)
     row.owner = Label(row, "", 0, 0)
     row.published = Label(row, "", 0, 0)
     row.published:SetFontObject("GameFontDisableSmall")
     row.published:SetTextColor(0.57,0.60,0.56)
+    row.published.communeTextSize=12; row.published.communeTextRole="muted"
     row.icon = row:CreateTexture(nil, "ARTWORK")
     row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     row.item = Label(row, "", 0, 0)
@@ -165,13 +167,14 @@ end
 
 function TC.Refresh()
     if not window or not window:IsShown() or not TC.store or not window.ready then return end
-    if not TC.ApplyGuildAvailability(window) then editingSlot=nil; editingOwner=nil; selectedRequest=nil; selected=nil; return end
+    if not TC.ApplyGuildAvailability(window) then editingSlot=nil; editingOwner=nil; selectedRequest=nil; selected=nil; TC.RefreshPageTemplate(window); return end
     if window.guildStateChanged then window.guildStateChanged=false; LoadSelection(nil); Layout(); return end
     if window.activePage=="social" then TC.RefreshSocialWindow(); return end
     if window.activePage~="requests" then
         local page = window.guildPages[window.activePage]
         if page then page.Update() end
         window.status:SetText(TC.syncStatus)
+        TC.RefreshPageTemplate(window)
         return
     end
     if editingSlot then
@@ -214,7 +217,8 @@ function TC.Refresh()
     UpdateMarkControls()
     window.count:SetText(#rows .. " requests" .. (#rows > visibleRows and "  |  Scroll for more" or ""))
     window.status:SetText(TC.syncStatus)
-    for name, button in pairs(filterButtons) do button:SetEnabled(filter ~= name) end
+    for name, button in pairs(filterButtons) do button:SetEnabled(filter ~= name); TC.StylePageButton(button,filter==name) end
+    TC.RefreshPageTemplate(window)
 end
 
 local refreshQueued
@@ -243,8 +247,8 @@ Layout = function()
     local column = (content - 24) / 2
     local numberWidth = (column - 24) / 2
     local editorY = -(height - 252)
-    Place(window.new, width - 276, -28, 116, 26)
-    Place(window.sync, width - 148, -28, 124, 26)
+    Place(window.new, width - 300, -14, 116, 26)
+    Place(window.sync, width - 176, -14, 124, 26)
     window.status:SetWidth(width - 324)
     if window.activePage=="social" then
         if TC.LayoutSocial then TC.LayoutSocial() end
@@ -322,12 +326,14 @@ local function Build()
     window:SetScript("OnDragStop", StopSizing)
     window:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16, insets = {left=4, right=4, top=4, bottom=4} })
     TC.StyleWindow(window)
+    TC.AttachPageTemplate(window)
     window.requestPage=CreateFrame("Frame",nil,window); window.requestPage:SetAllPoints(window)
     window.activePage="requests"
     table.insert(UISpecialFrames, "TheCommuneWindow")
-    Label(window,"THE COMMUNE",24,-20):SetTextColor(0.47,0.84,0.68)
-    window.status = Label(window, "", 24, -44)
+    local title=Label(window,"THE COMMUNE",24,-20); title.communeTextRole="brand"; title:SetTextColor(0.47,0.84,0.68)
+    window.status = Label(window, "", 24, -50)
     window.status:SetFontObject("GameFontDisableSmall")
+    window.status.communeTextRole="muted"
     local close = CreateFrame("Button", nil, window, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
     close:SetFrameLevel((window:GetFrameLevel() or 0)+50)
