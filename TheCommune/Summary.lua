@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.95",
-    text = "The header divider now draws the full native bevel at the same thickness as the outer window border."
+    version = "0.4.96",
+    text = "The header seam now sits beneath the side rails and follows the parchment edge when resized."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -1,4 +1,8 @@
-# The Commune — 0.4.95
+# The Commune — 0.4.96
+
+## Header seam layering and joins (0.4.96)
+
+The divider is now a tiled texture on the main window itself, beneath its native outer border, instead of a child backdrop that can cover the side rails. Its visible bevel follows the top of the parchment, accounting for the native artwork padding. Native top-edge texture coordinates retain the 24-unit border scale as the window is resized; no extra header frame or clipped border pieces are used.
 
 ## Full-thickness header bevel (0.4.95)
 

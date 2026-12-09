@@ -126,24 +126,21 @@ function TC.AttachPageTemplate(main)
     end
     paper:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,2)
     paper:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-    -- Draw the full native bottom edge at the same scale as the outer frame.
-    -- Cropping its transparent padding also crops the bevel and makes it hairline-thin.
-    local divider=CreateFrame("Frame",nil,main,"BackdropTemplate")
-    divider:SetPoint("TOPLEFT",header,"TOPLEFT"); divider:SetPoint("TOPRIGHT",header,"TOPRIGHT")
-    divider:SetHeight(P.headerHeight)
-    divider:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
-    divider:SetBackdropBorderColor(1,1,1,1)
-    for _,name in ipairs({"TopLeftCorner","TopRightCorner","BottomLeftCorner","BottomRightCorner",
-        "TopEdge","LeftEdge","RightEdge"}) do
-        if divider[name] then divider[name]:Hide() end
+    -- Keep the seam on the root's BORDER layer, below its native side rails.
+    -- A child backdrop renders above those rails regardless of texture sublevel.
+    local divider=main:CreateTexture(nil,"BORDER",nil,-6)
+    divider:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Border",true,true)
+    divider:SetPoint("TOPLEFT",paper,"TOPLEFT",0,4)
+    divider:SetPoint("TOPRIGHT",paper,"TOPRIGHT",0,4); divider:SetHeight(24)
+    local function LayoutDivider()
+        -- Native Backdrop.lua TopEdge UVs, rotated and tiled at edgeSize 24.
+        -- The painted bevel is four units inside its transparent texture bounds.
+        local repeatX=math.max(0.0625,(main:GetWidth()-6)/24-0.0625)
+        divider:SetTexCoord(0.2578125,repeatX,0.3671875,repeatX,
+            0.2578125,0.0625,0.3671875,0.0625)
     end
-    if divider.BottomEdge then
-        local edge=divider.BottomEdge
-        edge:ClearAllPoints()
-        edge:SetPoint("BOTTOMLEFT",header,"BOTTOMLEFT",0,0)
-        edge:SetPoint("BOTTOMRIGHT",header,"BOTTOMRIGHT",0,0); edge:SetHeight(24)
-    end
-    main.pageTemplate={paper=paper,header=header,divider=divider}
+    LayoutDivider()
+    main.pageTemplate={paper=paper,header=header,divider=divider,LayoutDivider=LayoutDivider}
 end
 function TC.StylePageTree(frame)
     if not frame or not frame:IsShown() or frame.communeKeepTheme then return end
@@ -165,6 +162,7 @@ function TC.StylePageTree(frame)
     for _,child in ipairs({frame:GetChildren()}) do TC.StylePageTree(child) end
 end
 function TC.RefreshPageTemplate(main,social,current)
+    if main.pageTemplate then main.pageTemplate.LayoutDivider() end
     for key,tab in pairs(main.pageTabs or {}) do TC.StylePageButton(tab,main.activePage==key) end
     if main.funButton then TC.StylePageButton(main.funButton,main.activePage=="social") end
     if social then
