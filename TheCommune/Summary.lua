@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.94",
-    text = "Header trim stays inside the title bar; Projects is hidden while its saved data is retained."
+    version = "0.4.95",
+    text = "The header divider now draws the full native bevel at the same thickness as the outer window border."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

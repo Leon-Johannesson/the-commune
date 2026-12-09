@@ -1,4 +1,8 @@
-# The Commune — 0.4.94
+# The Commune — 0.4.95
+
+## Full-thickness header bevel (0.4.95)
+
+The header divider now draws the complete native dialog bottom edge at the same 24-unit artwork scale as the outer window border. Removing the narrow clipping strip restores the bevel instead of reducing it to a thin line. Its bottom is anchored directly to the header seam without the previous vertical offset.
 
 ## Contained header trim and dormant Projects (0.4.94)
 

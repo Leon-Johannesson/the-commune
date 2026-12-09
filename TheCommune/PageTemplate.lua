@@ -126,25 +126,23 @@ function TC.AttachPageTemplate(main)
     end
     paper:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,2)
     paper:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-    -- Clip the decorative edge to the header itself: backdrop art extends past
-    -- its painted line and must never overlap the status text below the seam.
-    local divider=CreateFrame("Frame",nil,main)
-    divider:SetPoint("BOTTOMLEFT",header,"BOTTOMLEFT",5,0)
-    divider:SetPoint("BOTTOMRIGHT",header,"BOTTOMRIGHT",-5,0); divider:SetHeight(8)
-    divider:SetClipsChildren(true)
-    local trim=CreateFrame("Frame",nil,divider,"BackdropTemplate")
-    trim:SetPoint("TOPLEFT",divider,"TOPLEFT",0,12); trim:SetPoint("TOPRIGHT",divider,"TOPRIGHT",0,12)
-    trim:SetHeight(24)
-    trim:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
-    trim:SetBackdropBorderColor(1,1,1,1)
+    -- Draw the full native bottom edge at the same scale as the outer frame.
+    -- Cropping its transparent padding also crops the bevel and makes it hairline-thin.
+    local divider=CreateFrame("Frame",nil,main,"BackdropTemplate")
+    divider:SetPoint("TOPLEFT",header,"TOPLEFT"); divider:SetPoint("TOPRIGHT",header,"TOPRIGHT")
+    divider:SetHeight(P.headerHeight)
+    divider:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
+    divider:SetBackdropBorderColor(1,1,1,1)
     for _,name in ipairs({"TopLeftCorner","TopRightCorner","BottomLeftCorner","BottomRightCorner",
         "TopEdge","LeftEdge","RightEdge"}) do
-        if trim[name] then trim[name]:Hide() end
+        if divider[name] then divider[name]:Hide() end
     end
-    if trim.BottomEdge then
-        trim.BottomEdge:ClearAllPoints(); trim.BottomEdge:SetAllPoints(trim)
+    if divider.BottomEdge then
+        local edge=divider.BottomEdge
+        edge:ClearAllPoints()
+        edge:SetPoint("BOTTOMLEFT",header,"BOTTOMLEFT",0,0)
+        edge:SetPoint("BOTTOMRIGHT",header,"BOTTOMRIGHT",0,0); edge:SetHeight(24)
     end
-    divider.trim=trim
     main.pageTemplate={paper=paper,header=header,divider=divider}
 end
 function TC.StylePageTree(frame)
