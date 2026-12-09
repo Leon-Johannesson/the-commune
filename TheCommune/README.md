@@ -1,4 +1,8 @@
-# The Commune — 0.4.93
+# The Commune — 0.4.94
+
+## Contained header trim and dormant Projects (0.4.94)
+
+The textured header edge is clipped inside the bottom of the title bar so it cannot spill onto the status text or parchment. Projects is removed from navigation and the login reminder, with no new-project notices. Old Projects entry points return to Requests. Project code, saved records and compatible guild synchronization remain intact for future use; the other tabs close the navigation gap.
 
 ## Matching textured header trim (0.4.93)
 

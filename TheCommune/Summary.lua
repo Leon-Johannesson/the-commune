@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.93",
-    text = "The header divider now uses the same textured metal trim as the window frame."
+    version = "0.4.94",
+    text = "Header trim stays inside the title bar; Projects is hidden while its saved data is retained."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
@@ -81,7 +81,7 @@ function TC.UpdateSummary()
         local parts={}
         local nr,np=TC.summaryCounts.newRequests,TC.summaryCounts.newProjects
         if nr>0 then parts[#parts+1]=nr.." new request"..(nr==1 and "" or "s") end
-        if np>0 then parts[#parts+1]=np.." new project"..(np==1 and "" or "s") end
+        -- Project notices stay dormant while the page is hidden.
         bubble.news:SetText(table.concat(parts,"\n"))
         bubble.news:SetShown(#parts>0)
         LayoutPatchNote(#parts)
@@ -137,6 +137,7 @@ local function Build()
             SlashCmdList.THECOMMUNE(page)
             TC.DismissSummary()
         end); bubble[page]=button
+        if page=="projects" then button:Hide() else button:SetWidth(236) end
     end
     for i,page in ipairs({"quiz","wordle"}) do
         local button=CreateFrame("Button",nil,bubble,"BackdropTemplate")

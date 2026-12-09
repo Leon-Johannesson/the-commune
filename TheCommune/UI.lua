@@ -237,11 +237,11 @@ Layout = function()
     local width, height = window:GetWidth(), window:GetHeight()
     local content = width - 48
     if window.pageTabs then
-        local tabWidth = math.min(112, math.floor((content - 5 * 8) / 6))
-        for i, key in ipairs({"requests", "crafts", "projects", "hitlist", "armory"}) do
+        local tabWidth = math.min(112, math.floor((content - 4 * 8) / 5))
+        for i, key in ipairs({"requests", "crafts", "hitlist", "armory"}) do
             Place(window.pageTabs[key], 24 + (i - 1) * (tabWidth + 8), -70, tabWidth, 26)
         end
-        Place(window.funButton, 24 + 5 * (tabWidth + 8), -70, tabWidth, 26)
+        Place(window.funButton, 24 + 4 * (tabWidth + 8), -70, tabWidth, 26)
     end
     if window.noGuildText then window.noGuildText:SetWidth(width-96) end
     local column = (content - 24) / 2
@@ -414,6 +414,8 @@ local function Build()
     TC.BuildArmoryPage(window,{Place=Place,Label=Label,Button=Button,Edit=Edit,PlaceEdit=PlaceEdit})
     window.pageTabs={}
     TC.ShowPage=function(name)
+        -- Projects is retained internally for a future return, but has no public entry point.
+        if name=="projects" then name="requests" end
         if name~="requests" and not window.guildPages[name] then return end
         local changed=window.activePage~=name
         window.activePage=name
@@ -426,7 +428,7 @@ local function Build()
         if TC.guildKey and changed and name=="hitlist" then TC.Query(false, true); TC.BroadcastHitCache() end
         if TC.guildKey and changed and name=="armory" then TC.Query(false, true); TC.BroadcastGear(true) end
     end
-    for i,entry in ipairs({{"requests","Requests"},{"crafts","Crafts"},{"projects","Projects"},{"hitlist","Hitlist"},{"armory","Armory"}}) do
+    for i,entry in ipairs({{"requests","Requests"},{"crafts","Crafts"},{"hitlist","Hitlist"},{"armory","Armory"}}) do
         local key=entry[1]
         local tab=Button(window,entry[2],function() TC.ShowPage(key) end)
         Place(tab,24+(i-1)*120,-70,112,26); window.pageTabs[key]=tab
