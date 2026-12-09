@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.92",
-    text = "Quiz answers use readable parchment choices; the aim arena and header have matching border trim."
+    version = "0.4.93",
+    text = "The header divider now uses the same textured metal trim as the window frame."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

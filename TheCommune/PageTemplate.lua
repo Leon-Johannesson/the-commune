@@ -126,15 +126,18 @@ function TC.AttachPageTemplate(main)
     end
     paper:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,2)
     paper:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-    -- A three-line metal lip separates the dark header from the paper without
-    -- stretching a button or a corner ornament across the entire window.
-    local divider=CreateFrame("Frame",nil,main)
-    divider:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,1)
-    divider:SetPoint("TOPRIGHT",header,"BOTTOMRIGHT",0,1); divider:SetHeight(3)
-    for i,color in ipairs({{0.08,0.06,0.04,1},{0.60,0.46,0.27,1},{0.22,0.15,0.08,1}}) do
-        local line=divider:CreateTexture(nil,"ARTWORK")
-        line:SetPoint("TOPLEFT",0,1-i); line:SetPoint("TOPRIGHT",0,1-i); line:SetHeight(1)
-        line:SetColorTexture(unpack(color))
+    -- Reuse the dialog's tiled metal edge so the seam matches the outer frame.
+    local divider=CreateFrame("Frame",nil,main,"BackdropTemplate")
+    divider:SetPoint("TOPLEFT",header,"BOTTOMLEFT",5,12)
+    divider:SetPoint("TOPRIGHT",header,"BOTTOMRIGHT",-5,12); divider:SetHeight(24)
+    divider:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
+    divider:SetBackdropBorderColor(1,1,1,1)
+    for _,name in ipairs({"TopLeftCorner","TopRightCorner","BottomLeftCorner","BottomRightCorner",
+        "TopEdge","LeftEdge","RightEdge"}) do
+        if divider[name] then divider[name]:Hide() end
+    end
+    if divider.BottomEdge then
+        divider.BottomEdge:ClearAllPoints(); divider.BottomEdge:SetAllPoints(divider)
     end
     main.pageTemplate={paper=paper,header=header,divider=divider}
 end

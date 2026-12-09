@@ -1,4 +1,8 @@
-# The Commune — 0.4.92
+# The Commune — 0.4.93
+
+## Matching textured header trim (0.4.93)
+
+The flat gold header separator is replaced by the same native tiled dialog edge as the outer window and aim arena. Only the horizontal edge is drawn, inset to meet the side rails, and it follows the window width when resized.
 
 ## Framed aim arena and parchment quiz choices (0.4.92)
 
