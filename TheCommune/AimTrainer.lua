@@ -265,8 +265,10 @@ function TC.BuildAim(page,H)
         if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self) end
     end)
     page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena:EnableMouse(true)
-    page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
-    page.arena:SetBackdropColor(0.055,0.06,0.055,1); page.arena:SetBackdropBorderColor(0.32,0.31,0.26,1)
+    page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+        edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
+        insets={left=5,right=5,top=5,bottom=5}})
+    page.arena:SetBackdropColor(0.055,0.06,0.055,1); page.arena:SetBackdropBorderColor(1,1,1,1)
     local function Miss()
         if not Playing(page) then return end
         page.round.misses=page.round.misses+1

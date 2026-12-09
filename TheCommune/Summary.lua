@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.91",
-    text = "Red buttons now use native hover/pressed states, with WoW window trim, gold headings and textured scrollbars."
+    version = "0.4.92",
+    text = "Quiz answers use readable parchment choices; the aim arena and header have matching border trim."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

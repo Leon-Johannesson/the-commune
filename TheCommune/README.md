@@ -1,4 +1,8 @@
-# The Commune — 0.4.91
+# The Commune — 0.4.92
+
+## Framed aim arena and parchment quiz choices (0.4.92)
+
+The aim trainer's dark arena now has matching WoW dialog trim. Quiz answers use lightly shaded parchment rows with readable dark text instead of long stretched red/disabled button artwork. Numbered choices remain readable after answering; the selected answer is labelled, with green trim for the solution and red trim for a wrong selection. Navigation and actions retain the native red controls. A narrow metal divider now separates the shared textured header from the parchment on every tab.
 
 ## Native button states and window trim (0.4.91)
 

@@ -334,7 +334,11 @@ function TC.RefreshSocialWindow()
         local question,a=questions[p.slot],d.answers[p.slot]
         p.header:SetText("Question "..p.slot.."/"..#questions)
         p.question:SetText(question.question)
-        for i,b in ipairs(p.buttons) do b:SetText(question.options[i]); b:SetEnabled(a==nil) end
+        for i,b in ipairs(p.buttons) do
+            local chosen=a and a.choice==i
+            b:SetText(i..". "..question.options[i]..(chosen and " (your answer)" or "")); b:SetEnabled(a==nil)
+            TC.StyleQuizAnswer(b,a~=nil,chosen,question.options[i]==question.answer)
+        end
         p.message:SetText(a and ((a.correct and "Correct! +1 Social Credit.\n" or "Not quite.\n").."Answer: "..question.answer.."\n"..question.explanation) or "")
         local boards=TC.QuizBoards()
         if p.boardDay~=TC.DayID() then p.boardDay=TC.DayID(); p.boardOffset=0 end

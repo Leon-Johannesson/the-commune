@@ -126,7 +126,17 @@ function TC.AttachPageTemplate(main)
     end
     paper:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,2)
     paper:SetPoint("BOTTOMRIGHT",main,"BOTTOMRIGHT",-3,3)
-    main.pageTemplate={paper=paper,header=header}
+    -- A three-line metal lip separates the dark header from the paper without
+    -- stretching a button or a corner ornament across the entire window.
+    local divider=CreateFrame("Frame",nil,main)
+    divider:SetPoint("TOPLEFT",header,"BOTTOMLEFT",0,1)
+    divider:SetPoint("TOPRIGHT",header,"BOTTOMRIGHT",0,1); divider:SetHeight(3)
+    for i,color in ipairs({{0.08,0.06,0.04,1},{0.60,0.46,0.27,1},{0.22,0.15,0.08,1}}) do
+        local line=divider:CreateTexture(nil,"ARTWORK")
+        line:SetPoint("TOPLEFT",0,1-i); line:SetPoint("TOPRIGHT",0,1-i); line:SetHeight(1)
+        line:SetColorTexture(unpack(color))
+    end
+    main.pageTemplate={paper=paper,header=header,divider=divider}
 end
 function TC.StylePageTree(frame)
     if not frame or not frame:IsShown() or frame.communeKeepTheme then return end
@@ -183,4 +193,31 @@ function TC.StylePageScrollBar(bar)
     end
     if Pieces(bar,"minimal-scrollbar-track-","BACKGROUND") then bar.track:Hide() end
     if Pieces(bar.thumb,"minimal-scrollbar-small-thumb-","ARTWORK") then bar.thumb.texture:Hide() end
+end
+
+-- Answers are parchment choices, not stretched action buttons. Preserve readable
+-- ink even after the question is locked, and show both the choice and solution.
+function TC.StyleQuizAnswer(button,answered,chosen,correct)
+    if not button.communeQuizAnswer then
+        button.communeQuizAnswer=true; button.communeTheme="quizAnswer"
+        button.communeStone:Hide(); button.communeBevel:Hide(); button.communeTabMark:Hide()
+        for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled}) do
+            texture:SetColorTexture(0,0,0,0)
+        end
+        button.communeRedHighlight:SetColorTexture(1,0.86,0.55,0.18)
+        button.communeRedHighlight:SetTexCoord(0,1,0,1)
+        button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+            edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12,
+            insets={left=3,right=3,top=3,bottom=3}})
+        button.communeText:SetPoint("LEFT",14,0); button.communeText:SetPoint("RIGHT",-14,0)
+        button.communeText:SetJustifyH("LEFT"); button.communeText:SetWordWrap(false)
+        button:SetPushedTextOffset(0,-1)
+    end
+    local role=answered and correct and "active" or answered and chosen and "error" or "ink"
+    button.communeText.communeTextRole=role
+    TC.PageText(button.communeText,role,13)
+    button:SetBackdropColor(0.65,0.43,0.19,chosen and 0.32 or 0.12)
+    if answered and correct then button:SetBackdropBorderColor(0.20,0.44,0.23,1)
+    elseif answered and chosen then button:SetBackdropBorderColor(0.58,0.18,0.10,1)
+    else button:SetBackdropBorderColor(0.44,0.32,0.18,0.8) end
 end
