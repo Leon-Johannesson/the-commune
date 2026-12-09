@@ -1,4 +1,8 @@
-# The Commune — 0.4.101
+# The Commune — 0.4.102
+
+## List-only frames and restored compact pages (0.4.102)
+
+Armory, Hitlist, Social Credits and PvP Stats return to their 0.4.100 list spacing and frame dimensions. Requests and Crafts frame only the actual entries, leaving column names above the border. Quiz and Wordle guild-result headings and legends also sit outside their entry frames. Empty daily-result frames are hidden, and the Wordle result list still ends above the keyboard. The roomier aim rankings and existing backgrounds are retained.
 
 ## Roomier lists and bounded daily results (0.4.101)
 

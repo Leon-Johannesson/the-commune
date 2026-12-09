@@ -59,7 +59,7 @@ function TC.LayoutSocialPages(window,main,pages)
         local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
         Place(header,left+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
     end
-    c.visible=math.max(1,math.floor((height-148)/32))
+    c.visible=math.max(1,math.floor((height-132)/32))
     c.EnsureRows(c.visible)
     for i,b in ipairs(c.rows) do
         Place(b,left,110+(i-1)*32,creditRowWidth,28)
@@ -69,7 +69,7 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
-    TC.LayoutPageListBorder(c,"scores",left-14,68,content+28,c.visible*32+56)
+    TC.LayoutPageListBorder(c,"scores",left-6,76,content+12,c.visible*32+40)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
@@ -84,7 +84,7 @@ function TC.LayoutSocialPages(window,main,pages)
         end
         Place(header,left+x,82,headerWidth,22)
     end
-    v.visible=math.max(1,math.floor((height-252)/32))
+    v.visible=math.max(1,math.floor((height-236)/32))
     v.EnsureRows(v.visible)
     for i,b in ipairs(v.rows) do
         Place(b,left,110+(i-1)*32,rowWidth,28)
@@ -94,7 +94,7 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     Place(v.scrollBar,left+content-12,110,12,v.visible*32-4)
-    TC.LayoutPageListBorder(v,"pvp",left-14,68,content+28,v.visible*32+56)
+    TC.LayoutPageListBorder(v,"pvp",left-6,76,content+12,v.visible*32+40)
     Place(v.detail,left,height-112,content,68); Place(v.tracking,left,height-40,content,32)
 end
 
@@ -102,13 +102,12 @@ function TC.LayoutQuizResults(page,count)
     page.boardVisible=math.max(1,math.floor(((page.resultsHeight or 380)-96)/48))
     page.EnsureRows(page.boardVisible)
     local shown=math.min(count,page.boardVisible)
-    local footer=count>page.boardVisible and 32 or 0
-    local panelHeight=math.max(100,52+shown*48+16+footer)
-    Place(page.guildHint,0,52+shown*48+4,196,20)
-    TC.LayoutPageListBorder(page.guildArea,"daily",-12,-12,220,panelHeight)
+    Place(page.guildHint,0,68+shown*48,196,20)
+    local border=TC.LayoutPageListBorder(page.guildArea,"daily",-12,40,220,shown*48+16)
+    border:SetShown(shown>0)
 end
 function TC.LayoutWordResults(page,count)
     local rows=math.ceil(math.min(count,page.boardVisible or 4)/2)
-    local border=TC.LayoutPageListBorder(page.miniArea,"solves",-12,-12,196,48+rows*80)
+    local border=TC.LayoutPageListBorder(page.miniArea,"solves",-12,20,196,24+rows*80)
     border:SetShown(count>0)
 end

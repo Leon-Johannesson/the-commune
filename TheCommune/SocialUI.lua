@@ -180,7 +180,7 @@ local function Build()
     function w.EnsureRows(count)
         for i=#w.miniBoards+1,count do
             local mini=CreateFrame("Frame",nil,w.miniArea); mini:SetSize(82,74)
-            mini:SetPoint("TOPLEFT",((i-1)%2)*86,-24-math.floor((i-1)/2)*80)
+            mini:SetPoint("TOPLEFT",((i-1)%2)*86,-36-math.floor((i-1)/2)*80)
             mini.name=Label(mini,"",0,0,82,14); mini.name:SetFontObject("GameFontHighlightSmall")
             mini.cells={}
             for row=1,6 do for col=1,5 do

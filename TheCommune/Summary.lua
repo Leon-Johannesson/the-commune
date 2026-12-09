@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.101",
-    text = "List borders have more padding; daily result panels fit their contents and Wordle stays above the keyboard."
+    version = "0.4.102",
+    text = "Restored compact list spacing; Requests, Crafts and daily results now frame entries with headings outside."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

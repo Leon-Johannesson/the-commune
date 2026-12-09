@@ -60,15 +60,15 @@ function TC.BuildHitlistPage(window,H)
         local width,height=window:GetWidth(),window:GetHeight()
         local content=width-48
         local left,half=(width-content)/2,(content-24)/2
-        h.visible=math.max(1,math.floor((height-320)/32))
+        h.visible=math.max(1,math.floor((height-304)/32))
         h.EnsureRows(h.visible)
         -- Reserve the bar's gutter even when it is hidden, so rows keep their
         -- width instead of reflowing as entries cross the visible count.
         local rowWidth=content-18
         for i,b in ipairs(h.rows) do Place(b,left,106+(i-1)*32,rowWidth,28) end
         Place(h.scrollBar,left+rowWidth+6,106,12,h.visible*32-4)
-        Place(h.scrollHint,left,106+h.visible*32+20,content,16)
-        TC.LayoutPageListBorder(h,"hits",left-14,92,content+28,h.visible*32+24)
+        Place(h.scrollHint,left,106+h.visible*32+4,content,16)
+        TC.LayoutPageListBorder(h,"hits",left-6,100,content+12,h.visible*32+6)
         local formY=height-170
         Field(h.name,left,formY,half); Field(h.reason,left+half+24,formY,half)
         local buttonWidth=(content-3*8)/4

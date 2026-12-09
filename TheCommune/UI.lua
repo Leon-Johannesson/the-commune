@@ -269,11 +269,11 @@ Layout = function()
     Place(window.headers[2], 24 + itemX, -160, itemWidth - 12)
     Place(window.headers[3], 24 + needX, -160, 74)
     Place(window.headers[4], 24 + purposeX, -160, content - purposeX - 8)
-    visibleRows = math.max(1, math.floor((height - 252 - 44 - 182) / 30))
+    visibleRows = math.max(1, math.floor((height - 252 - 44 - 194) / 30))
     for i = 1, visibleRows do
         if not list[i] then list[i] = CreateRow(i) end
         local row = list[i]
-        Place(row, 24, -182 - (i - 1) * 30, content, 30)
+        Place(row, 24, -194 - (i - 1) * 30, content, 30)
         Place(row.owner, 4, -2, ownerWidth - 12)
         Place(row.published, 4, -17, ownerWidth - 12, 12)
         Place(row.icon, itemX, -4, 22, 22)
@@ -281,7 +281,7 @@ Layout = function()
         Place(row.need, needX, -9, 74)
         Place(row.purpose, purposeX, -9, content - purposeX - 8)
     end
-    TC.LayoutPageListBorder(window.requestPage,"requests",10,144,content+28,visibleRows*30+50)
+    TC.LayoutPageListBorder(window.requestPage,"requests",10,182,content+28,visibleRows*30+24)
     Place(window.count, 28, editorY + 25, content)
     Place(window.editor, 24, editorY, content, 232)
     Place(window.editorTitle, 0, -8, content)
