@@ -318,6 +318,7 @@ function TC.LayoutAim(page,width,height)
     end
     for i,row in ipairs(page.boardRows) do row:ClearAllPoints(); row:SetPoint("TOPLEFT",0,-(i-1)*62) end
     page.boardScroll:ClearAllPoints(); page.boardScroll:SetPoint("TOPRIGHT"); page.boardScroll:SetSize(12,page.boardVisible*62-4)
+    TC.LayoutPageListBorder(page,"ranking",width-214,174,196,height-184)
     local saved=Stats()
     for i=1,7 do
         local point=saved.dots[i]

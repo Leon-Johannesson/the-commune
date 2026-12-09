@@ -1,4 +1,8 @@
-# The Commune — 0.4.99
+# The Commune — 0.4.100
+
+## Shared list and daily-result borders (0.4.100)
+
+Lists now share one border-only template helper using the same native dialog trim as the window and quiz answers. It frames Requests, Crafts, Hitlist, the Armory member list, Social Credits/Guild Scores, PvP Stats, quiz daily results, Wordle guild solves and aim rankings; the dormant Projects list follows the same rule. Existing row backgrounds, alternating bands, game tile colours, selection behavior and scroll handlers are preserved. Borders resize with their list panels and do not intercept clicks.
 
 ## Taller framed red quiz answers (0.4.99)
 

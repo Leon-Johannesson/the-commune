@@ -130,6 +130,7 @@ function TC.BuildArmoryPage(window,H)
             Place(b,left,106+(i-1)*30,listWidth,26)
             b:SetShown(i<=a.visible)
         end
+        TC.LayoutPageListBorder(a,"members",left-6,100,listWidth+12,a.visible*30+6)
         Place(a.message,left,106+a.visible*30+6,listWidth,18)
         Place(a.title,paperX,100,paperWidth,24)
         Place(a.subtitle,paperX,128,paperWidth,18)

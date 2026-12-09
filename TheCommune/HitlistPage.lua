@@ -68,6 +68,7 @@ function TC.BuildHitlistPage(window,H)
         for i,b in ipairs(h.rows) do Place(b,left,106+(i-1)*32,rowWidth,28) end
         Place(h.scrollBar,left+rowWidth+6,106,12,h.visible*32-4)
         Place(h.scrollHint,left,106+h.visible*32+4,content,16)
+        TC.LayoutPageListBorder(h,"hits",left-6,100,content+12,h.visible*32+6)
         local formY=height-170
         Field(h.name,left,formY,half); Field(h.reason,left+half+24,formY,half)
         local buttonWidth=(content-3*8)/4

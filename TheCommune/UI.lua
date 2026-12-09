@@ -281,6 +281,7 @@ Layout = function()
         Place(row.need, needX, -9, 74)
         Place(row.purpose, purposeX, -9, content - purposeX - 8)
     end
+    TC.LayoutPageListBorder(window.requestPage,"requests",18,154,content+12,visibleRows*30+34)
     Place(window.count, 28, editorY + 25, content)
     Place(window.editor, 24, editorY, content, 232)
     Place(window.editorTitle, 0, -8, content)

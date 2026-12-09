@@ -32,12 +32,14 @@ function TC.LayoutSocialPages(window,main,pages)
     q.EnsureRows(q.boardVisible)
     Place(q.guildArea,left+quizWidth+24,68,172,height-80)
     Place(q.guildHint,0,42+q.boardVisible*44+4,172,32)
+    TC.LayoutPageListBorder(q.guildArea,"daily",-6,-6,184,height-68)
     local w=pages.wordle; top=68+math.max(0,math.floor((height-68-400)/2))
     Place(w.header,12,top,width-24,18); Place(w.message,12,top+18,width-24,18)
     w.gridX=(width-216)/2; w.gridY=top+36
     w.boardVisible=math.max(1,math.floor((height-118)/80))*2
     w.EnsureRows(w.boardVisible)
     Place(w.miniArea,width-184,100,172,height-112)
+    TC.LayoutPageListBorder(w,"solves",width-190,78,184,height-84)
     for row=1,6 do for col=1,5 do Place(w.cells[row][col],w.gridX+(col-1)*44,w.gridY+(row-1)*44,40,40) end end
     for row,letters in ipairs({"QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
         local keys={}; if row==3 then keys[#keys+1]="ENTER" end
@@ -69,6 +71,7 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
+    TC.LayoutPageListBorder(c,"scores",left-6,76,content+12,c.visible*32+40)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
@@ -93,5 +96,6 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     Place(v.scrollBar,left+content-12,110,12,v.visible*32-4)
+    TC.LayoutPageListBorder(v,"pvp",left-6,76,content+12,v.visible*32+40)
     Place(v.detail,left,height-112,content,68); Place(v.tracking,left,height-40,content,32)
 end

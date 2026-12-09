@@ -235,3 +235,21 @@ function TC.StyleQuizAnswer(button,answered,chosen,correct)
     elseif answered and chosen then button:SetBackdropBorderColor(0.90,0.40,0.28,1)
     else button:SetBackdropBorderColor(1,1,1,1) end
 end
+
+-- Template rule: every list/results panel gets this border-only frame. Keep
+-- row backgrounds, game tile colours and mouse/scroll handlers on their owners.
+function TC.LayoutPageListBorder(parent,key,x,y,width,height)
+    parent.communeListBorders=parent.communeListBorders or {}
+    local border=parent.communeListBorders[key]
+    if not border then
+        border=CreateFrame("Frame",nil,parent,"BackdropTemplate")
+        border.communeKeepTheme=true; border:EnableMouse(false)
+        border:SetFrameLevel(parent:GetFrameLevel())
+        border:SetBackdrop({edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24})
+        border:SetBackdropBorderColor(1,1,1,1)
+        parent.communeListBorders[key]=border
+    end
+    border:ClearAllPoints(); border:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
+    border:SetSize(math.max(24,width),math.max(24,height))
+    return border
+end
