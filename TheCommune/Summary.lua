@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.96",
-    text = "The header seam now sits beneath the side rails and follows the parchment edge when resized."
+    version = "0.4.97",
+    text = "Guild fun and Back to guild share a header position; Sync guild handles every page, including profession scans."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -283,7 +283,7 @@ function TC.ScanProfessions(manual)
     for _,profile in pairs(mine.professions) do for _,learned in pairs(profile.recipes) do if learned then count=count+1 end end end
     if observed==0 then
         TC.craftStatus=count>0 and (count.." learned recipes cached. Open a profession to refresh; /commune craftsdebug") or
-            "No recipes read. Keep a profession open, clear its filters, then Scan. /commune craftsdebug"
+            "No recipes read. Keep a profession open, clear its filters, then Sync guild. /commune craftsdebug"
     else
         TC.craftStatus=count.." learned recipes cached. "..(partial and "Visible recipes merged; clear profession filters to scan more." or "Own profession recipes scanned.")
     end

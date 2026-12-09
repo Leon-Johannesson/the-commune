@@ -136,7 +136,6 @@ function TC.BuildGuildPages(window,H)
 
     local crafts=Page(); pages.crafts=crafts
     crafts.search.label:SetText("Search recipes, categories, or crafters")
-    crafts.scan=Button(crafts,"Scan professions",function() TC.ScanProfessions(true) end)
     local function ResetCraftsList()
         crafts.offset,crafts.selected=0,nil
         crafts.Update()
@@ -228,12 +227,11 @@ function TC.BuildGuildPages(window,H)
         crafts.count:SetText(#data.." recipes")
         if #data==0 then
             crafts.details:SetText((query~="" or crafts.professions or crafts.crafter) and
-                "No matching recipes." or "Open your profession and click Scan professions.")
+                "No matching recipes." or "Open your profession and click Sync guild.")
         else crafts.details:SetText("") end
     end
     crafts.Layout=function()
         local w,h=window:GetWidth(),window:GetHeight(); local content=w-48
-        Place(crafts.scan,w-290,-28,130,26)
         local searchW=math.floor(content*0.64)
         PlaceEdit(crafts.search,24,-106,searchW)
         PlaceEdit(crafts.crafterButton,24+searchW+12,-106,content-searchW-12)

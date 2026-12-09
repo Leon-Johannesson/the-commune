@@ -237,18 +237,17 @@ Layout = function()
     local width, height = window:GetWidth(), window:GetHeight()
     local content = width - 48
     if window.pageTabs then
-        local tabWidth = math.min(112, math.floor((content - 4 * 8) / 5))
+        local tabWidth = math.min(112, math.floor((content - 3 * 8) / 4))
         for i, key in ipairs({"requests", "crafts", "hitlist", "armory"}) do
             Place(window.pageTabs[key], 24 + (i - 1) * (tabWidth + 8), -70, tabWidth, 26)
         end
-        Place(window.funButton, 24 + 4 * (tabWidth + 8), -70, tabWidth, 26)
     end
     if window.noGuildText then window.noGuildText:SetWidth(width-96) end
     local column = (content - 24) / 2
     local numberWidth = (column - 24) / 2
     local editorY = -(height - 252)
-    Place(window.new, width - 300, -14, 116, 26)
-    Place(window.sync, width - 176, -14, 124, 26)
+    Place(window.new, width - 440, -14, 116, 26)
+    TC.LayoutPageHeader(window)
     window.status:SetWidth(width - 324)
     if window.activePage=="social" then
         if TC.LayoutSocial then TC.LayoutSocial() end
@@ -339,7 +338,7 @@ local function Build()
     close:SetFrameLevel((window:GetFrameLevel() or 0)+50)
     close:SetScript("OnClick",function() window:Hide() end); window.close=close
     window.new = Button(window, "New request", function() LoadSelection(nil) end)
-    window.sync = Button(window, "Sync guild", TC.Query)
+    window.sync = Button(window, "Sync guild", function() TC.Query(true) end)
     for i, entry in ipairs({{"all", "All requests"}, {"mine", "My requests"}}) do
         local key = entry[1]
         filterButtons[key] = Button(window.requestPage, entry[2], function() filter = key; offset = 0; TC.Refresh() end)
@@ -435,7 +434,7 @@ local function Build()
         tab:SetEnabled(key~="requests")
     end
     window.funButton=Button(window,"Guild fun",function() TC.OpenSocial("scores") end)
-    Place(window.funButton,624,-70,112,26)
+    TC.LayoutPageHeader(window)
     window.socialHost=CreateFrame("Frame",nil,window)
     window.socialHost:SetPoint("TOPLEFT",12,-64); window.socialHost:SetPoint("BOTTOMRIGHT",-12,12); window.socialHost:Hide()
     window.back=Button(window,"Back to guild",function() TC.ShowPage(window.previousPage or "requests") end)
@@ -499,7 +498,7 @@ function TC.EnterSocial()
     TC.GetMainWindow()
     if window.activePage~="social" then window.previousPage=window.activePage end
     window.activePage="social"
-    window.requestPage:Hide(); window.new:Hide(); window.sync:Hide(); window.funButton:Hide()
+    window.requestPage:Hide(); window.new:Hide(); window.sync:Show(); window.funButton:Hide()
     for _,page in pairs(window.guildPages) do page:Hide() end
     for _,tab in pairs(window.pageTabs) do tab:Hide() end
     window.status:SetText("")

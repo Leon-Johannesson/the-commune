@@ -161,8 +161,15 @@ function TC.StylePageTree(frame)
     end
     for _,child in ipairs({frame:GetChildren()}) do TC.StylePageTree(child) end
 end
+function TC.LayoutPageHeader(main)
+    for _,button in ipairs({main.funButton,main.back}) do
+        button:ClearAllPoints(); button:SetPoint("TOPRIGHT",main,"TOPRIGHT",-44,-14); button:SetSize(140,26)
+    end
+    main.sync:ClearAllPoints(); main.sync:SetPoint("TOPRIGHT",main,"TOPRIGHT",-192,-14); main.sync:SetSize(124,26)
+end
 function TC.RefreshPageTemplate(main,social,current)
     if main.pageTemplate then main.pageTemplate.LayoutDivider() end
+    TC.LayoutPageHeader(main)
     for key,tab in pairs(main.pageTabs or {}) do TC.StylePageButton(tab,main.activePage==key) end
     if main.funButton then TC.StylePageButton(main.funButton,main.activePage=="social") end
     if social then

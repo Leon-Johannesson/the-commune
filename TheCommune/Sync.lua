@@ -148,6 +148,9 @@ function TC.Query(manual, lightweight)
         return
     end
     lastQuery = GetTime()
+    -- Refresh readable own profession data before the full snapshot. This does
+    -- not open professions or discard recipes unavailable in the current view.
+    if manual and not lightweight and TC.ScanProfessions then TC.ScanProfessions(false) end
     Enqueue("query", "Q\t1")
     if lightweight then
         -- Keep the legacy query so older peers can still answer. Our full

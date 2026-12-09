@@ -1,4 +1,10 @@
-# The Commune — 0.4.96
+# The Commune — 0.4.97
+
+## Shared navigation and one guild sync (0.4.97)
+
+Guild fun now sits in the header where Back to guild appears on social pages. Sync guild stays immediately to their left on every page, with New request farther left when needed. The extra Armory, Hitlist, profession-scan and Social Credits sync buttons are removed; their lists reclaim the available space.
+
+Manual Sync guild and /commune sync now scan readable own profession data before the existing full guild query and snapshot. That shared path includes requests, crafts, social/game results, hitlist records and cached entries, equipment, death zones and offline cache discovery. The existing cooldown, packet queues and throttle remain in force. To refresh recipes the client has not exposed yet, open your own profession first and press Sync guild; inaccessible profession data is never invented or discarded.
 
 ## Header seam layering and joins (0.4.96)
 

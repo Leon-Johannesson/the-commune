@@ -239,7 +239,6 @@ local function Build()
     end
     c:EnableMouseWheel(true); c:SetScript("OnMouseWheel",Scroll)
     c.scrollBar=TC.AttachScrollBar(c,function(value) c.offset=value; TC.RefreshSocialWindow() end)
-    c.sync=Button(c,"Sync guild",24,-554,140,function() TC.Query(true) end)
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}

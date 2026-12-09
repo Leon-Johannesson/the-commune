@@ -58,7 +58,7 @@ function TC.LayoutSocialPages(window,main,pages)
         local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
         Place(header,left+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
     end
-    c.visible=math.max(1,math.floor((height-168)/32))
+    c.visible=math.max(1,math.floor((height-132)/32))
     c.EnsureRows(c.visible)
     for i,b in ipairs(c.rows) do
         Place(b,left,110+(i-1)*32,creditRowWidth,28)
@@ -68,7 +68,6 @@ function TC.LayoutSocialPages(window,main,pages)
         end
     end
     Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
-    Place(c.sync,width/2-70,height-48,140,28)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)

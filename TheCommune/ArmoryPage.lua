@@ -28,10 +28,6 @@ function TC.BuildArmoryPage(window,H)
     local function Place(widget,x,y,width,height) H.Place(widget,x,-y,width,height) end
     local a=CreateFrame("Frame",nil,window); a:SetAllPoints(window); a:Hide(); a.offset=0
 
-    a.sync=Button(a,"Sync armory",function()
-        if not TC.Query(true) then TC.BroadcastGear(true) end
-        a.message:SetText("Armory sync queued. Guildmates answer over the next few seconds.")
-    end)
     a.rows={}
     function a.EnsureRows(count)
         for i=#a.rows+1,count do a.rows[i]=Button(a,"",function(self) a.selected=self.owner; a.Update() end); TC.StylePageRow(a.rows[i],i) end
@@ -114,7 +110,7 @@ function TC.BuildArmoryPage(window,H)
             a.subtitle:SetText((who.class or "Unknown class").."  |  Level "..(who.level or "?").."  |  Equipped item level "..(snapshot.ilvl or 0).."  |  Updated "..Ago(snapshot.when))
         else
             a.title:SetText("No gear shared yet")
-            a.subtitle:SetText("Guildmates running this version publish their equipment automatically. Press Sync armory to ask for it now.")
+            a.subtitle:SetText("Guildmates running this version publish their equipment automatically. Press Sync guild to ask for it now.")
         end
         a.message:SetText(#rows>visible and "Scroll the list for more characters." or "")
         TC.StylePageTree(a)
@@ -128,14 +124,13 @@ function TC.BuildArmoryPage(window,H)
         local paperX=left+listWidth+16
         local paperWidth=content-listWidth-16
         local column=math.floor((paperWidth-16)/2)
-        a.visible=math.max(1,math.floor((height-194)/30))
+        a.visible=math.max(1,math.floor((height-154)/30))
         a.EnsureRows(a.visible)
-        Place(a.sync,left,106,listWidth,28)
         for i,b in ipairs(a.rows) do
-            Place(b,left,146+(i-1)*30,listWidth,26)
+            Place(b,left,106+(i-1)*30,listWidth,26)
             b:SetShown(i<=a.visible)
         end
-        Place(a.message,left,146+a.visible*30+6,listWidth,18)
+        Place(a.message,left,106+a.visible*30+6,listWidth,18)
         Place(a.title,paperX,100,paperWidth,24)
         Place(a.subtitle,paperX,128,paperWidth,18)
         for index,entry in ipairs(a.slots) do
