@@ -30,22 +30,116 @@ end
 local function Accuracy(hits,misses)
     return hits+misses>0 and math.floor(100*hits/(hits+misses)+0.5) or 0
 end
+local pendingAccounts={}
+local function Account(id)
+    return type(id)=="string" and #id<=40 and id:match("^[a-zA-Z0-9%-]+$")
+end
+local function Accounts()
+    if not Board() then return end
+    TC.store.social.aimAccounts=TC.store.social.aimAccounts or {}
+    return TC.store.social.aimAccounts
+end
+local function Result(record)
+    if type(record)~="table" then return end
+    local score=TC.Integer(record.score,0,10000); local misses=TC.Integer(record.misses,0,100000)
+    local finished=TC.Integer(record.finishedAt,1,time()+86400)
+    if score and misses and finished then return {score=score,misses=misses,accuracy=Accuracy(score,misses),finishedAt=finished} end
+end
+local function Better(a,b)
+    return a and (not b or a.score>b.score or (a.score==b.score and a.finishedAt<b.finishedAt))
+end
+local function OwnBest(extra)
+    local saved=Stats(); local account=TC.db.fun.account
+    saved.accountBests=saved.accountBests or {}; saved.accountBestMigrated=saved.accountBestMigrated or {}
+    local best=saved.accountBests[account]; local candidate=best
+    local function Consider(record)
+        local r=Result(record); if Better(r,candidate) then candidate=r end
+    end
+    if not saved.accountBestMigrated[account] then
+        -- Recover completed rounds and locally owned legacy scores without
+        -- deleting the character records that mixed-version guildmates use.
+        for _,r in ipairs(saved.rounds or {}) do
+            if r.duration==15 and (not r.account or r.account==account) then Consider(r) end
+        end
+        for _,store in pairs(TC.db.guilds or {}) do
+            for owner,r in pairs(store.social and store.social.aimScores or {}) do
+                if TC.CanEditRequest(owner) then Consider(r) end
+            end
+        end
+        saved.accountBestMigrated[account]=true
+    end
+    for owner,r in pairs(Board() or {}) do if TC.CanEditRequest(owner) then Consider(r) end end
+    Consider(extra)
+    if candidate~=best then
+        candidate.revision=TC.NextRevision(best and best.revision)
+        saved.accountBests[account]=candidate; best=candidate
+    end
+    local all=Accounts()
+    if best and all then
+        all[account]={revision=best.revision,score=best.score,misses=best.misses,accuracy=best.accuracy,finishedAt=best.finishedAt}
+    end
+    return best
+end
 function TC.AimRows()
-    local rows={}
-    for owner,record in pairs(Board() or {}) do rows[#rows+1]={owner=owner,record=record} end
+    OwnBest()
+    local social=TC.store and TC.store.social; local grouped={}
+    local function Include(account,record,owner)
+        if not Account(account) then return end
+        record=Result(record); if not record then return end
+        local old=grouped[account]
+        if not old or Better(record,old.record) then
+            local profile=social and social.accounts[account]
+            grouped[account]={account=account,owner=owner or account,own=account==TC.db.fun.account,
+                name=profile and profile.name or (owner and TC.DisplayName(owner)) or "Guild account",record=record}
+        end
+    end
+    for account,r in pairs(Accounts() or {}) do Include(account,r) end
+    for owner,r in pairs(Board() or {}) do
+        local account=TC.CanEditRequest(owner) and TC.db.fun.account or (social and social.characters[owner])
+        Include(account,r,owner)
+    end
+    local rows={}; for _,entry in pairs(grouped) do rows[#rows+1]=entry end
     table.sort(rows,function(a,b)
         if a.record.score~=b.record.score then return a.record.score>b.record.score end
-        return a.owner<b.owner
+        if a.name~=b.name then return a.name<b.name end
+        return a.account<b.account
     end)
     return rows
 end
 function TC.BroadcastAim()
-    local board=Board(); local r=board and board[TC.owner]
-    if r and TC.QueueGuildPacket then
-        TC.QueueGuildPacket("aim-best",table.concat({"AT",r.revision,r.score,r.misses,r.finishedAt},"\t"))
-    end
+    local best=OwnBest(); local board=Board(); local r=board and board[TC.owner]
+    if not TC.QueueGuildPacket then return end
+    if r then TC.QueueGuildPacket("aim-best",table.concat({"AT",r.revision,r.score,r.misses,r.finishedAt},"\t")) end
+    if best then TC.QueueGuildPacket("aim-account-best",table.concat({"AT2",TC.db.fun.account,best.revision,best.score,best.misses,best.finishedAt},"\t")) end
+end
+function TC.RetryAimAccount(sender)
+    local waiting=pendingAccounts[sender]; pendingAccounts[sender]=nil
+    if waiting and waiting.store==TC.store and GetTime()-waiting.when<=120 then TC.ReceiveAim(waiting.message,sender,false) end
 end
 function TC.ReceiveAim(message,sender,relayed)
+    if message:sub(1,4)=="AT2\t" then
+        if relayed or #message>254 then return true end
+        local account,rev,score,misses,finished=message:match("^AT2\t([^\t]+)\t(%d+)\t(%d+)\t(%d+)\t(%d+)$")
+        rev=TC.Integer(rev,1,time()+86400)
+        local record=Result({score=score,misses=misses,finishedAt=finished})
+        sender=TC.NormalizeName(sender)
+        if not Accounts() or not Account(account) or not rev or not record or not sender or not TC.GuildRoster()[sender] then return true end
+        local bound=TC.store.social.characters[sender]
+        if not bound then
+            local count=0
+            for key,waiting in pairs(pendingAccounts) do
+                if waiting.store~=TC.store or GetTime()-waiting.when>120 then pendingAccounts[key]=nil else count=count+1 end
+            end
+            if pendingAccounts[sender] or count<128 then pendingAccounts[sender]={message=message,store=TC.store,when=GetTime()} end
+            return true
+        end
+        if bound~=account or account==TC.db.fun.account then return true end
+        record.revision=rev
+        local all=Accounts(); local old=all[account]
+        if not old or (rev>old.revision and record.score>=old.score) then all[account]=record end
+        if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
+        return true
+    end
     if message:sub(1,3)~="AT\t" then return false end
     if relayed or #message>254 then return true end
     local rev,score,misses,finished=message:match("^AT\t(%d+)\t(%d+)\t(%d+)\t(%d+)$")
@@ -68,14 +162,14 @@ local function Finish(page)
     round.active=false
     local saved=Stats(); saved.rounds=saved.rounds or {}
     local result={score=round.hits,misses=round.misses,accuracy=Accuracy(round.hits,round.misses),finishedAt=time(),
-        day=TC.DayID(),owner=TC.owner,guild=page.roundGuild,duration=15}
+        day=TC.DayID(),owner=TC.owner,account=TC.db.fun.account,guild=page.roundGuild,duration=15}
     saved.rounds[#saved.rounds+1]=result; saved.lastRound=result
     local board=Board(); local old=board and board[TC.owner]
     if board and page.roundGuild==TC.guildKey and (not old or result.score>old.score) then
         board[TC.owner]={revision=TC.NextRevision(old and old.revision),score=result.score,misses=result.misses,
             accuracy=result.accuracy,finishedAt=result.finishedAt}
-        TC.BroadcastAim()
     end
+    OwnBest(result); TC.BroadcastAim()
     page.reset:SetText("New round")
     for _,dot in ipairs(page.dots) do dot:Hide() end
     TC.RefreshAim(page)
@@ -118,7 +212,7 @@ function TC.RefreshAim(page)
             else row.rank:SetTextColor(0.57,0.60,0.56) end
             row.rank.communeTextRole=place==1 and "rankGold" or place==2 and "rankSilver" or place==3 and "rankBronze" or "muted"
             TC.PageText(row.rank,row.rank.communeTextRole,12)
-            row.name:SetText(entry.owner==TC.owner and "You" or TC.DisplayName(entry.owner))
+            row.name:SetText(entry.own and "You" or entry.name)
             row.score:SetText(entry.record.score.." pts  |  "..entry.record.accuracy.."%")
         end
     end
@@ -127,8 +221,8 @@ function TC.BuildAim(page,H)
     page.stats=H.Label(page,"",24,-80,560)
     page.reset=H.Button(page,"New round",600,-76,120,function() TC.StartAimRound(page) end)
     page.hint=H.Label(page,"",24,-100,720,30)
-    page.boardTitle=H.Label(page,"Guild sharpshooters",0,0,176,20)
-    page.boardHint=H.Label(page,"Ranked by score only",0,0,176,20)
+    page.boardTitle=H.Label(page,"Guild account scores",0,0,176,20)
+    page.boardHint=H.Label(page,"One best score per account",0,0,176,20)
     page.boardRows={}; page.boardOffset=0
     page.boardArea=CreateFrame("Frame",nil,page); page.boardArea:EnableMouseWheel(true)
     page.boardArea:SetScript("OnMouseWheel",function(_,delta) page.boardOffset=math.max(0,page.boardOffset-delta*3); TC.RefreshAim(page) end)

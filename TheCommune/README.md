@@ -1,4 +1,12 @@
-# The Commune — 0.4.89
+# The Commune — 0.4.90
+
+## Account-wide aim highscores and red controls (0.4.90)
+
+The aim trainer now shows one guild scoreboard entry per addon account, combining known alts and keeping the highest completed 15-second score. Accuracy comes from that same round and never affects ranking; equal best scores retain the earliest round. Local completed-round history and locally owned legacy scores recover the account best without deleting character records. Switching alts carries the account highscore, and lower rounds cannot replace it. Characters whose account identity has not arrived yet wait for their social profile rather than appearing as duplicate standalone rows.
+
+A separate AT2 account-score packet validates the guild sender against the existing character/account binding. Scores arriving before that identity are briefly deferred and retried after the profile arrives. Legacy AT character records are still sent and retained for mixed-version compatibility. Guildmates should update to see account grouping. New rounds also save their account identity alongside the existing character, timestamp and accuracy history.
+
+The shared page template now uses WoW's original red button artwork for standard controls throughout the tabs, including Sync guild and Sync armory. Alternating list rows, Wordle feedback colours and the dark aim arena remain unchanged.
 
 ## Shared parchment UI across every tab (0.4.89)
 

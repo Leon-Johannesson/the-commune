@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.89",
-    text = "The parchment UI now covers every tab, with shared leather controls and readable lists; all recent features remain included."
+    version = "0.4.90",
+    text = "Aim trainer highscores now combine your alts into one account entry; standard controls use WoW red buttons."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

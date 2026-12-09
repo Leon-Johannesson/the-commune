@@ -243,7 +243,6 @@ function TC.ScoreRows(mode,ascending)
     return rows
 end
 function TC.BroadcastSocial()
-    if TC.BroadcastAim then TC.BroadcastAim() end
     if TC.BroadcastPvP then TC.BroadcastPvP() end
     TC.BroadcastWordBoard()
     if not TC.store or not TC.store.social then return end
@@ -253,6 +252,7 @@ function TC.BroadcastSocial()
     local answered=math.min(p.answered-(p.fifthAnswered and 1 or 0),4)
     local correct=p.correct-(p.fifthCorrect and 1 or 0)
     TC.QueueGuildPacket("social-head",table.concat({"FA",f.account,p.revision,p.name,p.qa,p.qc,p.qd,p.wp,p.ww,p.wg,p.day,answered,correct,p.result,p.earned,p.spent,p.title},"\t"))
+    if TC.BroadcastAim then TC.BroadcastAim() end
     if TC.BroadcastDailyScore then TC.BroadcastDailyScore() end
     for to,amount in pairs(w.transfers) do TC.QueueGuildPacket("social-transfer:"..to,table.concat({"FB",f.account,to,p.revision,amount},"\t")) end
     if TC.IsGuildMaster(TC.owner)==true then
@@ -355,6 +355,7 @@ function TC.ReceiveSocial(message,sender,relayed)
         elseif old then
             for _,field in ipairs({"qa","qc","qd","wp","ww","wg","earned","spent"}) do old[field]=math.max(old[field] or 0,incoming[field]) end
         end
+        if TC.RetryAimAccount then TC.RetryAimAccount(sender) end
         local waiting=pendingCounters[sender]; pendingCounters[sender]=nil
         for _,packet in ipairs(waiting or {}) do TC.ReceiveSocial(packet.message,sender,packet.relayed) end
     else

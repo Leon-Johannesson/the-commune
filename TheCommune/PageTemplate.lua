@@ -10,6 +10,7 @@ TC.PageTemplate={
     active={0.08,0.27,0.16}, brand={0.47,0.84,0.68}, leather={0.25,0.14,0.07}, selected={0.39,0.23,0.12},
     border={0.65,0.46,0.23}, text={1,0.91,0.72}, gold={1,0.82,0.35}, error={0.60,0.12,0.07},
     headerHeight=45, bodySize=12, rowSize=13,
+    buttonStyle="red",
     disabledText={0.65,0.55,0.42},
     rankGold={0.46,0.28,0.04}, rankSilver={0.29,0.31,0.34}, rankBronze={0.43,0.22,0.10},
 }
@@ -30,6 +31,7 @@ function TC.PageText(text,role,size)
     text:SetShadowColor(0,0,0,light and 0.8 or 0)
 end
 function TC.StylePageButton(button,selected,red)
+    red=red or P.buttonStyle=="red"
     local fill=button.communeStone
     if not fill then return end
     button.communeTheme=red and "red" or "leather"
@@ -73,6 +75,10 @@ function TC.StylePageRow(row,index,selected)
             row.communeStone:Hide(); row.communeBevel:Hide()
             row:SetBackdropColor(0,0,0,0); row:SetBackdropBorderColor(0,0,0,0)
             if row.communeTabMark then row.communeTabMark:Hide() end
+        end
+        if row.communeRedNormal then
+            row.communeRedNormal:SetColorTexture(0,0,0,0)
+            row.communeRedPushed:SetColorTexture(0,0,0,0)
         end
         if row.SetBackdropBorderColor then row:SetBackdropBorderColor(0,0,0,0) end
         row.communeTheme="row"
