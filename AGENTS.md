@@ -38,6 +38,10 @@ It is a guild toolkit: item request board, guild crafts catalog, projects, PvP h
 - Respect secret values: check `issecretvalue` before reading unit/combat data that may be restricted.
 - Never call protected actions (targeting, secure frames, frame changes on secure templates) in combat. Check `InCombatLockdown()` first.
 
+## Shared UI template
+
+All list and daily-result panels use `TC.LayoutPageListBorder` from `PageTemplate.lua` for matching native window trim. Keep this border-only: preserve the existing panel/row backgrounds and game-result colours unless the user requests changing them. Add the border in the panel layout so it follows resizing, and keep it non-interactive.
+
 ## Data and sync rules (most important — breaking these corrupts guild data)
 
 1. **SavedVariables (`TheCommuneDB`) are user data.** Every schema change must be backward compatible with existing saves. Add fields with defaults (`x = x or {}`); never assume a field exists. Migrations must be idempotent: running them twice must not double-count anything, especially credits. Keep a recovery copy before destructive migration (see `TC.db.guildRecovery`).
