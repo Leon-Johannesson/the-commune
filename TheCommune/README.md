@@ -1,4 +1,8 @@
-# The Commune — 0.4.98
+# The Commune — 0.4.99
+
+## Taller framed red quiz answers (0.4.99)
+
+Framed red is now the permanent quiz answer style. Each centred answer is 40 units tall instead of 28, with 13-unit text, two-line support and more vertical padding. The temporary Answers style selector and alternative style code are removed. The question, explanation and navigation are spaced around the taller answers, while choice labels and correct/wrong feedback remain intact. Existing preview preferences no longer affect the appearance.
 
 ## Compact quiz answer style previews (0.4.98)
 

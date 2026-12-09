@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.98",
-    text = "Quiz answers have three switchable compact styles: red, window-framed red and window-framed parchment."
+    version = "0.4.99",
+    text = "Quiz answers now use taller framed red buttons with more room for text; the preview selector is removed."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

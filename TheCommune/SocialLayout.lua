@@ -25,9 +25,8 @@ function TC.LayoutSocialPages(window,main,pages)
     Place(q.header,left,top,quizWidth,18); q.header:SetJustifyH("CENTER")
     Place(q.question,left,top+26,quizWidth,52); q.question:SetJustifyH("CENTER")
     local answerWidth=math.min(360,quizWidth-24)
-    Place(q.appearance,center-math.min(260,answerWidth)/2,top+82,math.min(260,answerWidth),22)
-    for i,b in ipairs(q.buttons) do Place(b,center-answerWidth/2,top+116+(i-1)*36,answerWidth,28) end
-    Place(q.message,left,top+270,quizWidth,64); q.message:SetJustifyH("CENTER")
+    for i,b in ipairs(q.buttons) do Place(b,center-answerWidth/2,top+94+(i-1)*48,answerWidth,40) end
+    Place(q.message,left,top+286,quizWidth,52); q.message:SetJustifyH("CENTER")
     Place(q.previous,center-128,top+346,120,28); Place(q.next,center+8,top+346,120,28)
     q.boardVisible=math.max(1,math.floor((height-68-90)/44))
     q.EnsureRows(q.boardVisible)

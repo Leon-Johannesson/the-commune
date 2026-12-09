@@ -207,52 +207,31 @@ function TC.StylePageScrollBar(bar)
     if Pieces(bar.thumb,"minimal-scrollbar-small-thumb-","ARTWORK") then bar.thumb.texture:Hide() end
 end
 
-local quizStyles={"Compact red","Framed red","Framed parchment"}
-function TC.QuizAnswerStyle()
-    local index=TC.Integer(TC.db and TC.db.quizAnswerStyle,1,#quizStyles) or 1
-    return index,quizStyles[index].." ("..index.."/"..#quizStyles..")"
-end
 function TC.StyleQuizAnswer(button,answered,chosen,correct)
-    local style=TC.QuizAnswerStyle()
-    button.communeQuizAnswer=true; button.communeTheme="quizAnswer"
-    button.communeStone:Hide(); button.communeBevel:Hide(); button.communeTabMark:Hide()
-    if button.communeQuizStyle~=style then
-        button.communeQuizStyle=style
-        local normal,pushed,disabled=button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled
-        if style==1 then
-            for _,entry in ipairs({{normal,"Up"},{pushed,"Down"},{disabled,"Up"}}) do
-                entry[1]:SetTexture("Interface\\Buttons\\UI-Panel-Button-"..entry[2])
-                entry[1]:SetTexCoord(0,0.625,0,0.6875)
-            end
-            button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"})
-            button:SetBackdropColor(0,0,0,0)
-        else
-            for _,texture in ipairs({normal,pushed,disabled}) do texture:SetColorTexture(0,0,0,0) end
-            button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
-                edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
-                insets={left=5,right=5,top=5,bottom=5}})
+    if not button.communeQuizAnswer then
+        button.communeQuizAnswer=true; button.communeTheme="quizAnswer"
+        button.communeStone:Hide(); button.communeBevel:Hide(); button.communeTabMark:Hide()
+        for _,texture in ipairs({button.communeRedNormal,button.communeRedPushed,button.communeRedDisabled}) do
+            texture:SetColorTexture(0,0,0,0)
         end
+        button:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
+            edgeFile="Interface\\DialogFrame\\UI-DialogBox-Border",tileEdge=true,edgeSize=24,
+            insets={left=5,right=5,top=5,bottom=5}})
         button.communeRedHighlight:SetColorTexture(1,0.86,0.55,0.15)
         button.communeRedHighlight:SetTexCoord(0,1,0,1)
         button.communeText:ClearAllPoints()
-        button.communeText:SetPoint("LEFT",12,0); button.communeText:SetPoint("RIGHT",-12,0)
-        button.communeText:SetHeight(26); button.communeText:SetJustifyH("CENTER")
+        button.communeText:SetPoint("LEFT",14,0); button.communeText:SetPoint("RIGHT",-14,0)
+        button.communeText:SetHeight(30); button.communeText:SetJustifyH("CENTER")
         button.communeText:SetWordWrap(true); button.communeText:SetMaxLines(2)
-        button.communeText.communeTextSize=12
+        button.communeText.communeTextSize=13
         button:SetPushedTextOffset(0,-1)
     end
-    local light=style~=3
-    local role=answered and correct and (light and "quizCorrectLight" or "active")
-        or answered and chosen and (light and "quizWrongLight" or "error") or (light and "gold" or "ink")
+    local role=answered and correct and "quizCorrectLight" or answered and chosen and "quizWrongLight" or "gold"
     button.communeText.communeTextRole=role
-    TC.PageText(button.communeText,role,12)
-    -- Locked answers keep the same red up art, rather than the grey disabled bar.
     button:SetDisabledFontObject("GameFontHighlight")
-    if style==2 then button:SetBackdropColor(chosen and 0.42 or 0.30,0.035,0.025,1)
-    elseif style==3 then button:SetBackdropColor(0.65,0.43,0.19,chosen and 0.32 or 0.12) end
-    if style~=1 then
-        if answered and correct then button:SetBackdropBorderColor(0.45,0.85,0.47,1)
-        elseif answered and chosen then button:SetBackdropBorderColor(0.90,0.40,0.28,1)
-        else button:SetBackdropBorderColor(1,1,1,1) end
-    end
+    TC.PageText(button.communeText,role,13)
+    button:SetBackdropColor(chosen and 0.42 or 0.30,0.035,0.025,1)
+    if answered and correct then button:SetBackdropBorderColor(0.45,0.85,0.47,1)
+    elseif answered and chosen then button:SetBackdropBorderColor(0.90,0.40,0.28,1)
+    else button:SetBackdropBorderColor(1,1,1,1) end
 end
