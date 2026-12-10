@@ -235,9 +235,20 @@ function TC.BuildGuildPages(window,H)
         local searchW=math.floor(content*0.64)
         PlaceEdit(crafts.search,24,-106,searchW)
         PlaceEdit(crafts.crafterButton,24+searchW+12,-106,content-searchW-12)
-        local columns=math.max(1,math.floor(content/140))
-        local cellWidth=content/columns
         local optionCount=professionOptions and #professionOptions or 0
+        local minimumCell=140
+        if not TC.IsModernUI() then
+            -- Measure before constraining the label to a column, including its
+            -- icon. Long/localized profession names get another row, not ellipses.
+            minimumCell=160
+            for i=1,optionCount do
+                local label=crafts.professionChecks[i].label
+                label:SetWidth(content)
+                minimumCell=math.max(minimumCell,(label:GetStringWidth() or 150)+32)
+            end
+        end
+        local columns=math.max(1,math.floor(content/minimumCell))
+        local cellWidth=content/columns
         for i=1,optionCount do
             local check=crafts.professionChecks[i]
             local column=(i-1)%columns

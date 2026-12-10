@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.107",
-    text = "From the December 11 quiz reset, calendar-date questions ask for the year or a broader fact; today stays unchanged."
+    version = "0.4.108",
+    text = "Parchment profession filters now size their columns to fit full names, including Leatherworking."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

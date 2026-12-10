@@ -1,4 +1,8 @@
-# The Commune — 0.4.107
+# The Commune — 0.4.108
+
+## Full parchment profession filter names (0.4.108)
+
+Parchment Crafts filters measure their full labels, including icons, before choosing the column count. Long profession names such as Leatherworking receive enough width; narrower windows use more filter rows and move the recipe list down accordingly. Modern filter spacing is unchanged.
 
 ## Year-level quiz dates from December 11 (0.4.107)
 
