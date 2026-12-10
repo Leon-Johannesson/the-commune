@@ -50,8 +50,9 @@ local function CrafterMenu(page, H, onChoose)
         end)
         row:SetHeight(rowHeight)
         row.label=H.Label(row,"",0,0)
-        row.label:SetPoint("TOPLEFT",row,"TOPLEFT",8,-6)
-        row.label:SetPoint("TOPRIGHT",row,"TOPRIGHT",-6,-6)
+        row.label:ClearAllPoints()
+        row.label:SetPoint("LEFT",row,"LEFT",12,0); row.label:SetPoint("RIGHT",row,"RIGHT",-12,0)
+        row.label:SetHeight(18); row.label:SetJustifyV("MIDDLE"); row.label.communeTextSize=12
         row:EnableMouseWheel(true)
         row:SetScript("OnMouseWheel",Scroll)
         rows[i]=row
@@ -151,8 +152,11 @@ function TC.BuildGuildPages(window,H)
     end)
     crafter.label=Label(crafts,"Crafter",0,0)
     crafter.caption=Label(crafter,"",0,0)
-    crafter.caption:SetPoint("TOPLEFT",crafter,"TOPLEFT",8,-6)
-    crafter.caption:SetPoint("TOPRIGHT",crafter,"TOPRIGHT",-24,-6)
+    crafter.caption:ClearAllPoints()
+    crafter.caption:SetPoint("LEFT",crafter,"LEFT",12,0)
+    crafter.caption:SetPoint("RIGHT",crafter,"RIGHT",-26,0)
+    crafter.caption:SetHeight(18); crafter.caption:SetJustifyV("MIDDLE")
+    crafter.caption.communeTextSize=12
     local arrow=crafter:CreateTexture(nil,"ARTWORK")
     arrow:SetTexture("Interface\\Buttons\\UI-ScrollBar-ScrollDownButton-Up")
     arrow:SetSize(18,18)
@@ -235,20 +239,9 @@ function TC.BuildGuildPages(window,H)
         local searchW=math.floor(content*0.64)
         PlaceEdit(crafts.search,24,-106,searchW)
         PlaceEdit(crafts.crafterButton,24+searchW+12,-106,content-searchW-12)
-        local optionCount=professionOptions and #professionOptions or 0
-        local minimumCell=140
-        if not TC.IsModernUI() then
-            -- Measure before constraining the label to a column, including its
-            -- icon. Long/localized profession names get another row, not ellipses.
-            minimumCell=160
-            for i=1,optionCount do
-                local label=crafts.professionChecks[i].label
-                label:SetWidth(content)
-                minimumCell=math.max(minimumCell,(label:GetStringWidth() or 150)+32)
-            end
-        end
-        local columns=math.max(1,math.floor(content/minimumCell))
+        local columns=math.max(1,math.floor(content/140))
         local cellWidth=content/columns
+        local optionCount=professionOptions and #professionOptions or 0
         for i=1,optionCount do
             local check=crafts.professionChecks[i]
             local column=(i-1)%columns

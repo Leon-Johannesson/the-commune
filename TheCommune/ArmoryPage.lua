@@ -70,6 +70,9 @@ function TC.BuildArmoryPage(window,H)
         local rows=TC.GearRows()
         local store=TC.GearStore() or {}
         local visible=a.visible or 9
+        local shown=math.min(visible,#rows)
+        if a.communeListBorders and a.communeListBorders.members then a.communeListBorders.members:SetHeight(math.max(24,shown*30+6)) end
+        a.message:ClearAllPoints(); a.message:SetPoint("TOPLEFT",24,-106-shown*30-6)
         a.offset=math.min(a.offset,math.max(0,#rows-visible))
         local roster, own=TC.GearRoster()
         if a.selected and not store[a.selected] then a.selected=nil end
@@ -130,8 +133,9 @@ function TC.BuildArmoryPage(window,H)
             Place(b,left,106+(i-1)*30,listWidth,26)
             b:SetShown(i<=a.visible)
         end
-        TC.LayoutPageListBorder(a,"members",left-6,100,listWidth+12,a.visible*30+6)
-        Place(a.message,left,106+a.visible*30+6,listWidth,18)
+        local shown=math.min(a.visible,#TC.GearRows())
+        TC.LayoutPageListBorder(a,"members",left-6,100,listWidth+12,math.max(24,shown*30+6))
+        Place(a.message,left,106+shown*30+6,listWidth,18)
         Place(a.title,paperX,100,paperWidth,24)
         Place(a.subtitle,paperX,128,paperWidth,18)
         for index,entry in ipairs(a.slots) do

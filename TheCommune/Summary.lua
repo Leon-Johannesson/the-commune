@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.109",
-    text = "The Social Credits border now fits the displayed player rows instead of leaving empty space below them."
+    version = "0.4.110",
+    text = "Crafter dropdown text stays inside its button, compact profession filters return, and Armory borders fit displayed characters."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -1,4 +1,8 @@
-# The Commune — 0.4.109
+# The Commune — 0.4.110
+
+## Crafter text bounds and fitted Armory list (0.4.110)
+
+The 0.4.108 profession filter column change is reverted, restoring the compact filter layout. The Crafter dropdown retains its appearance, with its caption and menu labels centred vertically and inset inside their buttons so text cannot overlap the red frame or arrow. Armory member frames now fit the displayed character count, and longer lists retain their scrolling capacity.
 
 ## Social Credits frame fits its players (0.4.109)
 
