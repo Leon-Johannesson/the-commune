@@ -98,3 +98,17 @@ TC.QuizGeneral = {
     {id=79,question="In which two fields did Marie Curie receive Nobel Prizes?",answer="Physics and Chemistry",choices={"Physics and Chemistry","Physics and Medicine","Chemistry and Medicine","Physics and Literature"},explanation="Curie shared the 1903 Physics prize and received the 1911 Chemistry prize.",source="https://www.nobelprize.org/prizes/list/nobel-prize-facts/",difficulty="Normal"},
     {id=80,question="Which playground contest was contested at the Summer Olympics from 1900 to 1920?",answer="Tug of war",choices={"Tug of war","Dodgeball","Arm wrestling","Capture the flag"},explanation="Tug of war appeared on the Olympic programme between Paris 1900 and Antwerp 1920.",source="https://www.olympics.com/ioc/news/new-sports-take-a-bow",difficulty="Normal"},
 }
+
+-- December 11, 2026 UTC: retain the original bank for today's saved quiz and
+-- historical days. IDs/deck order stay stable; only future wording changes.
+TC.QuizYearOnlyStartDay = 20798
+TC.QuizYearOnlyOverrides = {
+    [9]={question="In which year did the original Mists of Pandaria launch?",answer="2012",choices={"2012","2010","2011","2013"},explanation="The original Mists of Pandaria expansion launched in 2012."},
+    [14]={question="In which year did the original Cataclysm expansion launch in North America?",answer="2010",choices={"2010","2008","2009","2011"},explanation="The original Cataclysm expansion launched in 2010."},
+    [19]={question="In which year did the original Wrath of the Lich King launch in North America?",answer="2008",choices={"2008","2006","2007","2009"},explanation="The original Wrath of the Lich King expansion launched in 2008."},
+    [21]={question="In which year did Ulduar open in Wrath of the Lich King Classic?",answer="2023",choices={"2023","2020","2021","2022"},explanation="Ulduar opened in Wrath Classic in 2023."},
+    [27]={question="In which year did Firelands open in Cataclysm Classic?",answer="2024",choices={"2024","2023","2025","2011"},explanation="Firelands opened in Cataclysm Classic in 2024; its original release was in 2011."},
+    [31]={question="In which year did Normal and Heroic Nighthold first open on North American realms?",answer="2017",choices={"2017","2016","2018","2019"},explanation="Normal and Heroic Nighthold opened in 2017, during Legion."},
+    [38]={question="In which year did Vault of the Incarnates first open on North American realms?",answer="2022",choices={"2022","2020","2021","2023"},explanation="Vault of the Incarnates opened in 2022 with Dragonflight Season 1."},
+    [50]={question="Which standard difficulty of Nerub-ar Palace opened one week after Normal and Heroic?",answer="Mythic",choices={"Mythic","Normal","Heroic","Raid Finder"},explanation="Mythic difficulty opened one week after Normal and Heroic."},
+}

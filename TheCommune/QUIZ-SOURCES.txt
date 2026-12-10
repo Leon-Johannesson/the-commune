@@ -65,3 +65,7 @@ https://www.un.org/our-work/official-languages
 https://www.usgs.gov/faqs/how-big-are-hawaiian-volcanoes
 https://www.utas.edu.au/about/news-and-stories/articles/2021/scientists-get-to-the-bottom-of-wombat-cubed-poo-mystery2
 https://www.vivendi.com/wp-content/uploads/2008/09/pr-20080915-wow.pdf
+
+December 11, 2026 UTC revisions: IDs 9, 14, 19, 21, 27, 31 and 38 ask for years; ID 50 asks about the relative difficulty opening order. Existing per-question historical sources still apply. The original bank remains intact for earlier quizzes.
+Launch-year cross-check for IDs 9, 14 and 19:
+https://investor.activisionblizzard.com/static-files/7a9fef7b-bb0f-49ec-8ca7-79c9d7a4ec90

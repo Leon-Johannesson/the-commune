@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.106",
-    text = "Modern UI lists now have transparent row backgrounds; hover and selection feedback remain."
+    version = "0.4.107",
+    text = "From the December 11 quiz reset, calendar-date questions ask for the year or a broader fact; today stays unchanged."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -1,4 +1,10 @@
-# The Commune — 0.4.106
+# The Commune — 0.4.107
+
+## Year-level quiz dates from December 11 (0.4.107)
+
+From the December 11, 2026 UTC quiz reset, seven exact-calendar-date questions ask for the year instead. The Nerub-ar Palace difficulty question uses relative opening order rather than a calendar date. Today and earlier days keep their original wording, shuffled options, answers and score state. Question IDs, pool sizes and the shared deterministic rotation remain unchanged. Guildmates should update for matching future wording.
+
+An audit found no duplicate IDs or question prompts in the current 80-question bank. The Baldur's Gate Warlock question occurs once; its repeat comes from the 14-day other-games pool cycle, which is not changed by this wording update.
 
 ## Transparent Modern UI list rows (0.4.106)
 

@@ -98,6 +98,11 @@ function TC.DailyQuiz()
     for slot=1,count do
         local index=(day*4+slot-1)%#TC.QuizBank+1
         local q=questions and questions[slot] or (rollout and rollout[index]) or TC.QuizBank[index]
+        local revised=day>=TC.QuizYearOnlyStartDay and TC.QuizYearOnlyOverrides[q.id]
+        if revised then
+            q={id=q.id,question=revised.question,answer=revised.answer,choices=revised.choices,
+                explanation=revised.explanation,source=q.source,difficulty=q.difficulty}
+        end
         local options=ShuffledCopy(q.choices, day*7919+q.id*104729)
         result[slot]={id=q.id,question=q.question,options=options,answer=q.answer,explanation=q.explanation,source=q.source,difficulty=q.difficulty}
     end
