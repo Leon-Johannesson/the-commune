@@ -42,6 +42,8 @@ It is a guild toolkit: item request board, guild crafts catalog, projects, PvP h
 
 All list and daily-result panels use `TC.LayoutPageListBorder` from `PageTemplate.lua` for matching native window trim. Keep this border-only: preserve the existing panel/row backgrounds and game-result colours unless the user requests changing them. Add the border in the panel layout so it follows resizing, and keep it non-interactive.
 
+Parchment table columns use `TC.LayoutPageColumnHeader` to attach their headings to the list frame. Preserve existing sort callbacks, align header widths with data columns, and keep the decorations hidden in Modern UI.
+
 ## Data and sync rules (most important — breaking these corrupts guild data)
 
 1. **SavedVariables (`TheCommuneDB`) are user data.** Every schema change must be backward compatible with existing saves. Add fields with defaults (`x = x or {}`); never assume a field exists. Migrations must be idempotent: running them twice must not double-count anything, especially credits. Keep a recovery copy before destructive migration (see `TC.db.guildRecovery`).
