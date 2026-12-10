@@ -1,4 +1,8 @@
-# The Commune — 0.4.108
+# The Commune — 0.4.109
+
+## Social Credits frame fits its players (0.4.109)
+
+The Social Credits/Guild Scores frame ends below the last displayed player rather than reserving the full list capacity. It updates as members arrive or the window resizes. Longer lists still use the available row capacity and scrolling; widths, sorting and the Modern UI border visibility rule are unchanged.
 
 ## Full parchment profession filter names (0.4.108)
 

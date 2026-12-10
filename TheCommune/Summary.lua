@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.108",
-    text = "Parchment profession filters now size their columns to fit full names, including Leatherworking."
+    version = "0.4.109",
+    text = "The Social Credits border now fits the displayed player rows instead of leaving empty space below them."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

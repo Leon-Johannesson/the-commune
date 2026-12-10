@@ -67,8 +67,9 @@ function TC.LayoutSocialPages(window,main,pages)
             Place(b.columns[key],x,4,column==1 and creditNameWidth-12 or creditNumberWidth-12,20)
         end
     end
-    Place(c.scrollBar,left+content+(parchment and 8 or -12),110,12,c.visible*32-4)
-    TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),76,content+(parchment and 8 or 12),c.visible*32+40)
+    local shown=math.min(c.visible,#TC.ScoreRows(c.mode,c.ascending))
+    Place(c.scrollBar,left+content+(parchment and 8 or -12),110,12,math.max(24,shown*32-4))
+    TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),76,content+(parchment and 8 or 12),shown*32+40)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
