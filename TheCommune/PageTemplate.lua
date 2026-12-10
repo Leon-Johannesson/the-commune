@@ -188,6 +188,7 @@ function TC.AttachPageTemplate(main)
 end
 function TC.StylePageTree(frame)
     if not frame or not frame:IsShown() then return end
+    if frame.communeColumnHeader then TC.StylePageColumnText(frame) end
     if frame.communeListBorder then TC.StylePageListBorder(frame); return end
     if frame.communePageScroll then TC.StylePageScrollBar(frame) end
     if frame.communeAimArena then TC.StyleAimArena(frame) end
@@ -198,6 +199,7 @@ function TC.StylePageTree(frame)
     end
     local light=frame.communeTheme=="leather" or frame.communeTheme=="red" or frame.communeTheme=="stone"
     for _,region in ipairs({frame:GetRegions()}) do
+        if region.communeColumnHeader then TC.StylePageColumnText(region) end
         if region:GetObjectType()=="FontString" and not region.communeKeepTheme then
             local role=region.communeTextRole or (frame.communeTheme=="red" and "gold" or light and "text" or "ink")
             if light and not frame:IsEnabled() and not frame.communeSelected then role="disabledText" end
@@ -349,4 +351,55 @@ function TC.ApplyPageAppearance(main)
         tileEdge=true,edgeSize=modern and 16 or 24,insets={left=4,right=4,top=4,bottom=4}})
     main:SetBackdropColor(0.12,0.11,0.09,1)
     if modern then main:SetBackdropBorderColor(0.45,0.40,0.31,1) else main:SetBackdropBorderColor(1,1,1,1) end
+end
+
+-- Auction-style column caps share the list's top edge. Decorations live on the
+-- owning page behind its labels, so they cannot intercept existing sort clicks.
+function TC.StylePageColumnText(widget)
+    local cap=widget.communeColumnHeader
+    if not cap then return end
+    local text=widget.label or widget
+    local parchment=not TC.IsModernUI()
+    text.communeTextRole=parchment and (widget.mode and cap.parent.mode==widget.mode and "gold" or "text") or cap.originalRole
+    TC.PageText(text,text.communeTextRole or "ink",12)
+end
+function TC.LayoutPageColumnHeader(parent,widget,x,y,width,height,align)
+    local text=widget.label or widget
+    local cap=widget.communeColumnHeader
+    if not cap then
+        local fill=parent:CreateTexture(nil,"BORDER",nil,-5)
+        fill:SetColorTexture(0.14,0.12,0.09,0.97)
+        local edges={}
+        for i=1,4 do
+            local edge=parent:CreateTexture(nil,"BORDER",nil,-4)
+            if i==1 or i==3 then edge:SetColorTexture(0.62,0.53,0.37,1)
+            else edge:SetColorTexture(0.24,0.20,0.14,1) end
+            edges[i]=edge
+        end
+        edges[1]:SetPoint("TOPLEFT",fill,"TOPLEFT"); edges[1]:SetPoint("TOPRIGHT",fill,"TOPRIGHT"); edges[1]:SetHeight(1)
+        edges[2]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT"); edges[2]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT"); edges[2]:SetHeight(1)
+        edges[3]:SetPoint("TOPLEFT",fill,"TOPLEFT"); edges[3]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT"); edges[3]:SetWidth(1)
+        edges[4]:SetPoint("TOPRIGHT",fill,"TOPRIGHT"); edges[4]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT"); edges[4]:SetWidth(1)
+        cap={parent=parent,fill=fill,edges=edges,originalRole=text.communeTextRole,originalHeight=widget:GetHeight()}
+        widget.communeColumnHeader=cap
+    end
+    local parchment=not TC.IsModernUI()
+    cap.fill:SetShown(parchment); for _,edge in ipairs(cap.edges) do edge:SetShown(parchment) end
+    if parchment then
+        cap.fill:ClearAllPoints(); cap.fill:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y); cap.fill:SetSize(width,height)
+        widget:ClearAllPoints(); widget:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y); widget:SetSize(width,height)
+        if widget.label then
+            text:ClearAllPoints(); text:SetPoint("TOPLEFT",widget,"TOPLEFT",6,-2); text:SetPoint("BOTTOMRIGHT",widget,"BOTTOMRIGHT",-6,2)
+        else
+            widget:ClearAllPoints(); widget:SetPoint("TOPLEFT",parent,"TOPLEFT",x+6,-y-2); widget:SetSize(width-12,height-4)
+        end
+        text:SetJustifyV("MIDDLE"); text:SetWordWrap(true); text:SetMaxLines(2)
+    elseif widget.label then
+        text:ClearAllPoints(); text:SetAllPoints(widget); text:SetWordWrap(false)
+    else
+        text:SetWordWrap(false)
+        if cap.originalHeight and cap.originalHeight>0 then widget:SetHeight(cap.originalHeight) end
+    end
+    text:SetJustifyH(align or "LEFT")
+    TC.StylePageColumnText(widget)
 end

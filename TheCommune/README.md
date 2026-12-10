@@ -1,4 +1,8 @@
-# The Commune — 0.4.110
+# The Commune — 0.4.111
+
+## Attached parchment column headers (0.4.111)
+
+Requests, Crafts, Social Credits and PvP Stats now use shared auction-style column caps in Parchment UI. Dark inset header boxes line up with their data columns and meet the top edge of the list frame, making each heading part of the list below. Social Credits headings sit above the entry frame; its frame still fits the displayed player count. Sortable headings retain their existing click actions and arrows. Long PvP headings can use two lines rather than spilling across neighboring columns. Modern UI retains its plain headings, and row backgrounds/data are unchanged.
 
 ## Crafter text bounds and fitted Armory list (0.4.110)
 

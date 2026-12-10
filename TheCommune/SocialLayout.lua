@@ -57,6 +57,8 @@ function TC.LayoutSocialPages(window,main,pages)
     for i,header in ipairs(c.headers) do
         local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
         Place(header,creditLeft+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
+        local capX=i==1 and 0 or creditNameWidth+(i-2)*creditNumberWidth
+        TC.LayoutPageColumnHeader(c,header,creditLeft+capX,76,(i==1 and creditNameWidth or creditNumberWidth)-2,26,i==1 and "LEFT" or "RIGHT")
     end
     c.visible=math.max(1,math.floor((height-132)/32))
     c.EnsureRows(c.visible)
@@ -69,7 +71,7 @@ function TC.LayoutSocialPages(window,main,pages)
     end
     local shown=math.min(c.visible,#TC.ScoreRows(c.mode,c.ascending))
     Place(c.scrollBar,left+content+(parchment and 8 or -12),110,12,math.max(24,shown*32-4))
-    TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),76,content+(parchment and 8 or 12),shown*32+40)
+    TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),parchment and 98 or 76,content+(parchment and 8 or 12),shown*32+(parchment and 18 or 40))
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
@@ -83,6 +85,8 @@ function TC.LayoutSocialPages(window,main,pages)
             x=x-(expanded-headerWidth); headerWidth=expanded
         end
         Place(header,left+x,82,headerWidth,22)
+        local capX=i==1 and 0 or nameWidth+(i-2)*numberWidth
+        TC.LayoutPageColumnHeader(v,header,left+capX,82,(i==1 and nameWidth or numberWidth)-2,30,i==1 and "LEFT" or "RIGHT")
     end
     local pvpRowTop=parchment and 120 or 110
     v.visible=math.max(1,math.floor((height-(parchment and 246 or 236))/32))

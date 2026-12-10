@@ -400,7 +400,7 @@ function TC.RefreshSocialWindow()
     elseif current=="credits" then
         local p=pages.credits; local rows=TC.ScoreRows(p.mode,p.ascending)
         local shown=math.min(p.visible or 8,#rows)
-        if p.communeListBorders and p.communeListBorders.scores then p.communeListBorders.scores:SetHeight(shown*32+40) end
+        if p.communeListBorders and p.communeListBorders.scores then p.communeListBorders.scores:SetHeight(shown*32+(TC.IsModernUI() and 40 or 18)) end
         p.scrollBar:SetHeight(math.max(24,shown*32-4))
         p.offset=math.min(p.offset,math.max(0,#rows-(p.visible or 8)))
         p.scrollBar.Refresh(#rows,p.visible or 8,p.offset)

@@ -258,6 +258,9 @@ function TC.BuildGuildPages(window,H)
         local rowW=content-18
         Place(crafts.headers[1],54,-172-gridHeight,recipeW-36); Place(crafts.headers[2],24+recipeW,-172-gridHeight,professionW-10)
         Place(crafts.headers[3],24+recipeW+professionW,-172-gridHeight,rowW-recipeW-professionW)
+        local headerX={24,24+recipeW,24+recipeW+professionW}
+        local headerWidth={recipeW,professionW,rowW-recipeW-professionW}
+        for i,header in ipairs(crafts.headers) do TC.LayoutPageColumnHeader(crafts,header,headerX[i],rowTop-30,headerWidth[i]-2,26,"LEFT") end
         -- Keep only a compact footer; recipe details live in the row tooltip.
         crafts.visible=math.max(1,math.floor((h-56-rowTop)/30))
         for i=1,crafts.visible do

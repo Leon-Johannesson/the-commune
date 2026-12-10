@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.110",
-    text = "Crafter dropdown text stays inside its button, compact profession filters return, and Armory borders fit displayed characters."
+    version = "0.4.111",
+    text = "Parchment lists now have attached auction-style column headers; sortable headings still work as before."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
