@@ -45,6 +45,14 @@ function TC.StylePageButton(button,selected,red)
     red=red or P.buttonStyle=="red"
     local fill=button.communeStone
     if not fill then return end
+    local modern=not not TC.IsModernUI()
+    local enabled=button:IsEnabled()
+    selected=not not selected
+    -- Styling is immutable until appearance, selection or enabled state changes.
+    if button.communeButtonStyled and button.communeStyledModern==modern and button.communeStyledRed==red and
+        button.communeSelected==selected and button.communeStyledEnabled==enabled then return end
+    button.communeButtonStyled=true; button.communeStyledModern=modern
+    button.communeStyledRed=red; button.communeStyledEnabled=enabled
     button.communeTheme=red and "red" or "leather"
     button.communeSelected=not not selected
     button:SetDisabledFontObject(selected and "GameFontHighlight" or "GameFontDisable")

@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.104",
-    text = "Parchment list borders fit more closely; PvP headings sit outside the frame, and Modern UI hides added list borders."
+    version = "0.4.105",
+    text = "Offline cache now shares aim highscores without duplicate account history; UI refreshes and aim rounds do less repeated work."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

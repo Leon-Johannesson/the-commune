@@ -1,4 +1,12 @@
-# The Commune — 0.4.104
+# The Commune — 0.4.105
+
+## Cache completeness and less repeated work (0.4.105)
+
+Offline discovery sends shared account history and Wordle snapshots once per account while preserving every alt/account identity and the existing per-character counter permission checks. Current character records are collected before historical daily scores, which are added newest first across accounts in small batches within the existing 4,096-record safety budget. Saved history is never deleted. This prevents duplicate history from consuming the budget before another character's equipment is considered.
+
+A new cache record carries account aim highscores, including bound legacy character bests. Receivers validate the original guild character's account binding, defer scores until identity arrives, retain higher/newer bests and prefer direct-owner data on an equal revision. Legacy AT remains direct-only, and older peers safely ignore the new cache kind. Both peers need this version to forward offline aim highscores.
+
+The aim timer and hit/miss counters update without rebuilding rankings; completion, received scores, scrolling and opening the page still refresh the board. Unchanged buttons skip reapplying their artwork/backdrop, while theme, selection and enabled-state changes still restyle immediately. The hidden Projects editor is built only by an explicit internal request, and two unused UI helpers are removed. Projects code/data, recorded game history and the current appearance are preserved.
 
 ## Parchment border fit and cleaner Modern UI (0.4.104)
 

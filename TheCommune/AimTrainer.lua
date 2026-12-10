@@ -112,13 +112,26 @@ function TC.BroadcastAim()
     if r then TC.QueueGuildPacket("aim-best",table.concat({"AT",r.revision,r.score,r.misses,r.finishedAt},"\t")) end
     if best then TC.QueueGuildPacket("aim-account-best",table.concat({"AT2",TC.db.fun.account,best.revision,best.score,best.misses,best.finishedAt},"\t")) end
 end
+function TC.AimCachePacket(account)
+    local all=Accounts(); local best=all and all[account]
+    local candidate=Result(best); local revision=best and best.revision
+    local characters=TC.store and TC.store.social and TC.store.social.characters or {}
+    for owner,r in pairs(Board() or {}) do
+        if characters[owner]==account then
+            local result=Result(r)
+            if Better(result,candidate) then candidate=result; revision=r.revision end
+        end
+    end
+    revision=TC.Integer(revision,1,time()+86400)
+    if candidate and revision then return table.concat({"AT2",account,revision,candidate.score,candidate.misses,candidate.finishedAt},"\t") end
+end
 function TC.RetryAimAccount(sender)
     local waiting=pendingAccounts[sender]; pendingAccounts[sender]=nil
-    if waiting and waiting.store==TC.store and GetTime()-waiting.when<=120 then TC.ReceiveAim(waiting.message,sender,false) end
+    if waiting and waiting.store==TC.store and GetTime()-waiting.when<=120 then TC.ReceiveAim(waiting.message,sender,waiting.relayed) end
 end
 function TC.ReceiveAim(message,sender,relayed)
     if message:sub(1,4)=="AT2\t" then
-        if relayed or #message>254 then return true end
+        if #message>254 then return true end
         local account,rev,score,misses,finished=message:match("^AT2\t([^\t]+)\t(%d+)\t(%d+)\t(%d+)\t(%d+)$")
         rev=TC.Integer(rev,1,time()+86400)
         local record=Result({score=score,misses=misses,finishedAt=finished})
@@ -130,13 +143,16 @@ function TC.ReceiveAim(message,sender,relayed)
             for key,waiting in pairs(pendingAccounts) do
                 if waiting.store~=TC.store or GetTime()-waiting.when>120 then pendingAccounts[key]=nil else count=count+1 end
             end
-            if pendingAccounts[sender] or count<128 then pendingAccounts[sender]={message=message,store=TC.store,when=GetTime()} end
+            if pendingAccounts[sender] or count<128 then pendingAccounts[sender]={message=message,store=TC.store,when=GetTime(),relayed=relayed} end
             return true
         end
         if bound~=account or account==TC.db.fun.account then return true end
         record.revision=rev
         local all=Accounts(); local old=all[account]
-        if not old or (rev>old.revision and record.score>=old.score) then all[account]=record end
+        if not old or (rev>old.revision and record.score>=old.score) or
+            (rev==old.revision and old.syncSource=="cache" and not relayed and record.score>=old.score) then
+            all[account]=TC.StampSnapshot(record,relayed)
+        end
         if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
         return true
     end
@@ -186,13 +202,14 @@ function TC.StartAimRound(page)
     page.reset:SetText("Restart")
     TC.RefreshAim(page)
 end
-function TC.RefreshAim(page)
+function TC.RefreshAim(page,timerOnly)
     local round=page.round; local last=Stats().lastRound
     local hits=round and round.hits or last and last.score or 0
     local misses=round and round.misses or last and last.misses or 0
     local remaining=round and round.active and math.max(0,round.deadline-GetTime()) or 0
     page.stats:SetText(string.format("%s  |  Score: %d  |  Accuracy: %d%%",round and round.active and string.format("%.1fs",remaining) or "15s round",hits,Accuracy(hits,misses)))
     page.hint:SetText(round and round.active and "1 point per ball. Space restarts; unfinished rounds are discarded." or "Space or New round to start. Only completed 15-second rounds count.")
+    if timerOnly then return end
     local rows=TC.AimRows(); page.boardOffset=math.min(page.boardOffset or 0,math.max(0,#rows-(page.boardVisible or 1)))
     local ranks={}; local rank=1
     for i,entry in ipairs(rows) do
@@ -262,7 +279,7 @@ function TC.BuildAim(page,H)
         if self.roundGuild~=TC.guildKey then self.round.active=false; for _,dot in ipairs(self.dots) do dot:Hide() end; TC.RefreshAim(self); return end
         if not Playing(self) then return end
         self.tick=(self.tick or 0)+elapsed
-        if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self) end
+        if self.tick>=0.05 then self.tick=0; TC.RefreshAim(self,true) end
     end)
     page.arena=CreateFrame("Frame",nil,page,"BackdropTemplate"); page.arena.communeKeepTheme=true; page.arena.communeAimArena=true; page.arena:EnableMouse(true)
     page.arena:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",
@@ -272,7 +289,7 @@ function TC.BuildAim(page,H)
     local function Miss()
         if not Playing(page) then return end
         page.round.misses=page.round.misses+1
-        local saved=Stats(); saved.misses=saved.misses+1; saved.lifetimeMisses=saved.lifetimeMisses+1; TC.RefreshAim(page)
+        local saved=Stats(); saved.misses=saved.misses+1; saved.lifetimeMisses=saved.lifetimeMisses+1; TC.RefreshAim(page,true)
     end
     page.arena:SetScript("OnMouseDown",function(_,button) if button=="LeftButton" then Miss() end end)
     page.dots={}
@@ -295,7 +312,7 @@ function TC.BuildAim(page,H)
             end
             page.round.hits=page.round.hits+1
             local saved=Stats(); saved.hits=saved.hits+1; saved.lifetimeHits=saved.lifetimeHits+1
-            NewDot(page,i); TC.RefreshAim(page)
+            NewDot(page,i); TC.RefreshAim(page,true)
         end)
         page.dots[i]=dot
     end

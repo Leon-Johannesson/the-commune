@@ -13,12 +13,6 @@ local function Button(parent,text,x,y,width,callback)
     TC.StyleButton(b)
     b:SetSize(width,26); b:SetPoint("TOPLEFT",x,y); b:SetText(text); b:SetScript("OnClick",callback); return b
 end
-local function Edit(parent,label,x,y,width,max)
-    local title=Label(parent,label,x,y)
-    local b=CreateFrame("EditBox",nil,parent,"BackdropTemplate"); b.label=title; TC.StyleEdit(b)
-    b:SetSize(width-5,26); b:SetPoint("TOPLEFT",x+5,y-22); b:SetAutoFocus(false); b:SetMaxLetters(max)
-    b:SetScript("OnEscapePressed",function(self) self:ClearFocus() end); return b
-end
 local function Backdrop(frame)
     frame:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Tooltips\\UI-Tooltip-Border",edgeSize=12,insets={left=3,right=3,top=3,bottom=3}})
     TC.StyleWindow(frame)

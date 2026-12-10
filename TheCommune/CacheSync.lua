@@ -6,7 +6,7 @@ local serial=0
 local changedQuery
 local sharedSnapshot
 local MAX_RECORDS,MAX_PARTS,FRAGMENT=4096,512,160
-local kinds={q=true,l=true,c=true,g=true,p=true,h=true,d=true,z=true,a=true,b=true,w=true,s=true,v=true,m=true,n=true,r=true}
+local kinds={q=true,l=true,c=true,g=true,p=true,h=true,d=true,z=true,a=true,b=true,w=true,s=true,v=true,m=true,n=true,r=true,t=true}
 local function Owner(owner)
     return type(owner)=="string" and #owner<=100 and not owner:find("[%c]") and TC.NormalizeName(owner)==owner
 end
@@ -65,7 +65,7 @@ local function Packet(...) return table.concat({...},"\t") end
 
 -- Serialize persisted snapshots, including those learned before this feature
 -- was installed. Independent revisions stay independent (honor/deaths/zones).
-local function RecordsFor(owner,emit)
+local function RecordsFor(owner,emit,accounts,historyJobs)
     local store=TC.store
     for _,slot in ipairs(SortedKeys(store.owners[owner])) do
         local r=store.owners[owner][slot]
@@ -135,17 +135,18 @@ local function RecordsFor(owner,emit)
                 emit(Record(owner,"b",Hash(Packet(kind,account,to)),rev,{Packet(kind,account,to,rev,a[field][to])}))
             end
         end
+        -- Profiles/counters retain every alt for identity and officer checks.
+        -- Daily history and account highscores need only one representative.
+        if accounts[account] then return end
+        accounts[account]=true
+        local aim=TC.AimCachePacket and TC.AimCachePacket(account)
+        if aim then emit(Record(owner,"t",account,tonumber(aim:match("^AT2\t[^\t]+\t(%d+)")),{aim})) end
         local word=a.wordBoard
         if word and word.day==TC.DayID() then
             emit(Record(owner,"w",account,a.revision,{Packet("FW",account,word.day,word.result,word.colors)}))
         end
         local history=social.dailyScores and social.dailyScores[account]
-        for _,day in ipairs(SortedKeys(history)) do
-            local score=history[day]
-            if TC.DailyScorePacket then
-                emit(Record(owner,"s",account..":"..day,score.revision,{TC.DailyScorePacket(account,day,score)}))
-            end
-        end
+        if history then historyJobs[#historyJobs+1]={owner=owner,account=account,history=history,days=SortedKeys(history)} end
     end
 end
 local function Build(done)
@@ -155,19 +156,38 @@ local function Build(done)
     for owner in pairs(store.crafts or {}) do owners[owner]=true end
     for owner in pairs(store.requestMarks or {}) do owners[owner]=true end
     for _,field in ipairs({"gear","pvp","characters"}) do for owner in pairs(store.social and store.social[field] or {}) do owners[owner]=true end end
-    local list,index={},{}
+    local list,index,accounts,historyJobs={},{},{},{}
+    local function Emit(r)
+        if r and #list<MAX_RECORDS then list[#list+1]=r; index[Key(r.owner,r.kind,r.id)]=r end
+    end
+    local historyPosition=1
+    local function HistoryStep()
+        if TC.store~=store or TC.guildKey~=guild then return end
+        for _=1,32 do
+            local job=historyJobs[historyPosition]
+            if not job or #list>=MAX_RECORDS then done(list,index); return end
+            job.position=job.position or #job.days
+            local day=job.days[job.position]
+            if not day then
+                table.remove(historyJobs,historyPosition)
+                if historyPosition>#historyJobs then historyPosition=1 end
+            else
+                local score=job.history[day]
+                if TC.DailyScorePacket then Emit(Record(job.owner,"s",job.account..":"..day,score.revision,{TC.DailyScorePacket(job.account,day,score)})) end
+                job.position=job.position-1
+                historyPosition=historyPosition % #historyJobs+1
+            end
+        end
+        C_Timer.After(0.02,HistoryStep)
+    end
     local names=SortedKeys(owners); local position=0
     local function Step()
         if TC.store~=store or TC.guildKey~=guild then return end
         position=position+1; local owner=names[position]
-        if not owner then done(list,index); return end
+        if not owner then HistoryStep(); return end
         -- The guild-scoped cache can include offline characters absent from the visible roster.
         if Owner(owner) then
-            RecordsFor(owner,function(r)
-                if r and #list<MAX_RECORDS then
-                    list[#list+1]=r; index[Key(owner,r.kind,r.id)]=r
-                end
-            end)
+            RecordsFor(owner,Emit,accounts,historyJobs)
         end
         -- Work on one character per tick instead of blocking a frame for the guild.
         C_Timer.After(0.02,Step)
@@ -269,13 +289,13 @@ local function Apply(r,packets)
             (r.kind=="g" and kind=="GG") or (r.kind=="p" and (kind=="PK" or kind=="PL")) or
             (r.kind=="r" and kind=="PR") or (r.kind=="n" and kind=="PN") or (r.kind=="h" and kind=="PH") or (r.kind=="d" and kind=="PT") or (r.kind=="z" and kind=="PZ" and Hash(id or "")==r.id) or
             (r.kind=="v" and kind=="PY" and Hash(id or "")==r.id) or
-            (r.kind=="a" and kind=="FA" and id==r.id) or (r.kind=="w" and kind=="FW" and id==r.id) or
+            (r.kind=="t" and kind=="AT2" and id==r.id) or (r.kind=="a" and kind=="FA" and id==r.id) or (r.kind=="w" and kind=="FW" and id==r.id) or
             (r.kind=="s" and kind=="FQ" and r.id==(id or "")..":"..(packet:match("^FQ\t[^\t]+\t(%d+)\t") or "")) or
             (r.kind=="b" and (kind=="FB" or kind=="FG" or kind=="FD") and
                 Hash(packet:match("^([^\t]+\t[^\t]+\t[^\t]+)" ) or "")==r.id)
         if not allowed then return false end
         local fields={}; for value in (packet.."\t"):gmatch("(.-)\t") do fields[#fields+1]=value end
-        local index=({q=3,m=3,l=2,c=3,g=2,p=2,h=2,d=2,z=3,v=3,a=3,b=4,s=4,n=2,r=2})[r.kind]
+        local index=({q=3,m=3,l=2,c=3,g=2,p=2,h=2,d=2,z=3,v=3,a=3,b=4,s=4,n=2,r=2,t=3})[r.kind]
         if index and TC.Integer(fields[index],0,time()+86400)~=r.revision then return false end
         if r.kind~="c" and r.kind~="g" and r.kind~="p" and #packets~=1 then return false end
         if r.kind=="c" then

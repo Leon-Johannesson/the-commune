@@ -3,9 +3,6 @@ local function Place(widget,x,y,width,height)
     widget:ClearAllPoints(); widget:SetPoint("TOPLEFT",x,-y)
     if width then widget:SetWidth(width) end; if height then widget:SetHeight(height) end
 end
-local function Field(box,x,y,width)
-    Place(box.label,x,y,width,18); Place(box,x,y+22,width,28)
-end
 function TC.PositionWordInput(p)
     local active=math.min(#TC.DailyState().guesses,5)
     Place(p.entry,p.gridX,p.gridY+active*44,216,40)

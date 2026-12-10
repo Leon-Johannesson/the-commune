@@ -277,6 +277,9 @@ function TC.BuildGuildPages(window,H)
         crafts.details:SetFontObject("GameFontHighlightSmall")
     end
 
+    -- Retain the implementation without allocating a hidden editor at startup.
+    TC.BuildDormantProjects=function()
+        if pages.projects then return pages.projects end
     local projects=Page(); pages.projects=projects
     projects.search.label:SetText("Search projects or descriptions")
     projects.new=Button(projects,"New project",function() projects.Select(nil) end)
@@ -384,5 +387,7 @@ function TC.BuildGuildPages(window,H)
         Place(projects.save,content-296,-210,140,26); Place(projects.close,content-140,-210,140,26)
     end
     projects.Select(nil)
+    return projects
+    end
 
 end
