@@ -137,7 +137,7 @@ function TC.StylePageRow(row,index,selected)
         row.communeTheme="row"
     end
     row.communePageRow.fill:SetColorTexture(0.30,0.15,0.05,index%2==0 and 0.21 or 0.04)
-    if TC.IsModernUI() then row.communePageRow.fill:SetColorTexture(0.27,0.26,0.23,index%2==0 and 1 or 0.75) end
+    if TC.IsModernUI() then row.communePageRow.fill:SetColorTexture(0,0,0,0) end
     row.communePageRow.mark:SetShown(not not selected)
 end
 function TC.AttachPageTemplate(main)

@@ -1,4 +1,8 @@
-# The Commune — 0.4.105
+# The Commune — 0.4.106
+
+## Transparent Modern UI list rows (0.4.106)
+
+The added alternating row backgrounds are removed from Modern UI lists. Rows now show the window background through them, retaining hover and selection feedback. Parchment row bands and meaningful quiz/Wordle result colours are unchanged.
 
 ## Cache completeness and less repeated work (0.4.105)
 

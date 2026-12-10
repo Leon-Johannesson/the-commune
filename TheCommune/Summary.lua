@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.105",
-    text = "Offline cache now shares aim highscores without duplicate account history; UI refreshes and aim rounds do less repeated work."
+    version = "0.4.106",
+    text = "Modern UI lists now have transparent row backgrounds; hover and selection feedback remain."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
