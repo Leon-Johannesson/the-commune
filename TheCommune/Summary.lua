@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.111",
-    text = "Parchment lists now have attached auction-style column headers; sortable headings still work as before."
+    version = "0.4.112",
+    text = "Parchment column headings now use compact parchment tabs with matching textured window trim."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -360,7 +360,7 @@ function TC.StylePageColumnText(widget)
     if not cap then return end
     local text=widget.label or widget
     local parchment=not TC.IsModernUI()
-    text.communeTextRole=parchment and (widget.mode and cap.parent.mode==widget.mode and "gold" or "text") or cap.originalRole
+    text.communeTextRole=parchment and (widget.mode and cap.parent.mode==widget.mode and "active" or "ink") or cap.originalRole
     TC.PageText(text,text.communeTextRole or "ink",12)
 end
 function TC.LayoutPageColumnHeader(parent,widget,x,y,width,height,align)
@@ -368,24 +368,41 @@ function TC.LayoutPageColumnHeader(parent,widget,x,y,width,height,align)
     local cap=widget.communeColumnHeader
     if not cap then
         local fill=parent:CreateTexture(nil,"BORDER",nil,-5)
-        fill:SetColorTexture(0.14,0.12,0.09,0.97)
+        fill:SetColorTexture(0.45,0.28,0.12,0.16)
         local edges={}
-        for i=1,4 do
+        local coords={
+            {0.5078125,0.6171875,0.0625,0.9375},{0.6328125,0.7421875,0.0625,0.9375},
+            {0.7578125,0.8671875,0.0625,0.9375},{0.8828125,0.9921875,0.0625,0.9375},
+        }
+        for i=1,8 do
             local edge=parent:CreateTexture(nil,"BORDER",nil,-4)
-            if i==1 or i==3 then edge:SetColorTexture(0.62,0.53,0.37,1)
-            else edge:SetColorTexture(0.24,0.20,0.14,1) end
+            edge:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Border",true,true)
+            if i<=4 then edge:SetSize(12,12); edge:SetTexCoord(unpack(coords[i])) end
             edges[i]=edge
         end
-        edges[1]:SetPoint("TOPLEFT",fill,"TOPLEFT"); edges[1]:SetPoint("TOPRIGHT",fill,"TOPRIGHT"); edges[1]:SetHeight(1)
-        edges[2]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT"); edges[2]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT"); edges[2]:SetHeight(1)
-        edges[3]:SetPoint("TOPLEFT",fill,"TOPLEFT"); edges[3]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT"); edges[3]:SetWidth(1)
-        edges[4]:SetPoint("TOPRIGHT",fill,"TOPRIGHT"); edges[4]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT"); edges[4]:SetWidth(1)
+        for i,point in ipairs({"TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT"}) do edges[i]:SetPoint(point,fill,point) end
+        edges[5]:SetPoint("TOPLEFT",fill,"TOPLEFT",12,0); edges[5]:SetPoint("TOPRIGHT",fill,"TOPRIGHT",-12,0); edges[5]:SetHeight(12)
+        edges[6]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT",12,0); edges[6]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT",-12,0); edges[6]:SetHeight(12)
+        edges[7]:SetPoint("TOPLEFT",fill,"TOPLEFT",0,-12); edges[7]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT",0,12); edges[7]:SetWidth(12)
+        edges[8]:SetPoint("TOPRIGHT",fill,"TOPRIGHT",0,-12); edges[8]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT",0,12); edges[8]:SetWidth(12)
         cap={parent=parent,fill=fill,edges=edges,originalRole=text.communeTextRole,originalHeight=widget:GetHeight()}
         widget.communeColumnHeader=cap
     end
     local parchment=not TC.IsModernUI()
     cap.fill:SetShown(parchment); for _,edge in ipairs(cap.edges) do edge:SetShown(parchment) end
     if parchment then
+        -- Keep the heading a compact label, within its data column.
+        text:SetWidth(math.max(24,width-16)); TC.PageText(text,"ink",12)
+        local measured=text:GetStringWidth()
+        local tabWidth=math.min(width,math.max(60,(measured or width-28)+28))
+        if align=="RIGHT" then x=x+width-tabWidth end
+        width=tabWidth
+        local horizontal=math.max(0.0625,width/12-2-0.0625)
+        local vertical=math.max(0.0625,height/12-2-0.0625)
+        cap.edges[5]:SetTexCoord(0.2578125,horizontal,0.3671875,horizontal,0.2578125,0.0625,0.3671875,0.0625)
+        cap.edges[6]:SetTexCoord(0.3828125,horizontal,0.4921875,horizontal,0.3828125,0.0625,0.4921875,0.0625)
+        cap.edges[7]:SetTexCoord(0.0078125,0.1171875,0.0625,vertical)
+        cap.edges[8]:SetTexCoord(0.1328125,0.2421875,0.0625,vertical)
         cap.fill:ClearAllPoints(); cap.fill:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y); cap.fill:SetSize(width,height)
         widget:ClearAllPoints(); widget:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y); widget:SetSize(width,height)
         if widget.label then

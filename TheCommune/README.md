@@ -1,4 +1,8 @@
-# The Commune — 0.4.111
+# The Commune — 0.4.112
+
+## Matching parchment header tabs (0.4.112)
+
+The flat black column blocks are replaced by compact parchment tabs with dark ink and the same textured dialog trim as the window/list frames. Tabs fit their labels within the available column width, retain room for sorting arrows, and stay attached to the list edge. Row backgrounds, sorting and Modern UI are unchanged.
 
 ## Attached parchment column headers (0.4.111)
 
