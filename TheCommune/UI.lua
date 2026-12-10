@@ -281,7 +281,7 @@ Layout = function()
         Place(row.need, needX, -9, 74)
         Place(row.purpose, purposeX, -9, content - purposeX - 8)
     end
-    TC.LayoutPageListBorder(window.requestPage,"requests",10,182,content+28,visibleRows*30+24)
+    TC.LayoutPageListBorder(window.requestPage,"requests",TC.IsModernUI() and 10 or 18,182,content+(TC.IsModernUI() and 28 or 12),visibleRows*30+24)
     Place(window.count, 28, editorY + 25, content)
     Place(window.editor, 24, editorY, content, 232)
     Place(window.editorTitle, 0, -8, content)
@@ -552,8 +552,8 @@ SlashCmdList.THECOMMUNE = function(command)
     if command=="ui" then
         TC.db.uiStyle=TC.IsModernUI() and "wow" or "modern"
         local main=TC.GetMainWindow()
-        TC.ApplyPageAppearance(main); main:Show(); TC.Refresh()
-        TC.Print("UI style: "..(TC.IsModernUI() and "Modern (dark)" or "WoW (parchment)")..". /commune ui switches styles.")
+        TC.ApplyPageAppearance(main); main:Show(); Layout()
+        TC.Print("UI style: "..(TC.IsModernUI() and "Modern UI" or "Parchment UI")..". /commune ui switches styles.")
         return
     end
     if command=="levelup" then TC.ToggleLevelPopup(); return end

@@ -312,6 +312,7 @@ end
 
 function TC.StylePageListBorder(border)
     local modern=not not TC.IsModernUI()
+    border:SetAlpha(modern and 0 or 1)
     if border.communeModernBorder==modern then return end
     border.communeModernBorder=modern
     border:SetBackdrop({edgeFile=modern and "Interface\\Buttons\\WHITE8X8" or "Interface\\DialogFrame\\UI-DialogBox-Border",

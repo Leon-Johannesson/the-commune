@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.103",
-    text = "Use /commune ui to switch instantly between modern dark and WoW parchment styles; your choice is saved."
+    version = "0.4.104",
+    text = "Parchment list borders fit more closely; PvP headings sit outside the frame, and Modern UI hides added list borders."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

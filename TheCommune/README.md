@@ -1,4 +1,8 @@
-# The Commune — 0.4.103
+# The Commune — 0.4.104
+
+## Parchment border fit and cleaner Modern UI (0.4.104)
+
+Parchment UI narrows the Requests frame to meet its row bands more closely and reduces the Crafts frame by four units. Social Credits has a slightly narrower frame and a wider, centred list with equal left/right inset; its scrollbar sits outside the frame instead of leaving an empty gutter beside every row. The PvP list frame starts below the column headings, with rows moved down to leave clearance. Modern UI retains its list layout and hides all added list/results frames. Switching with /commune ui reapplies the matching layout immediately, and the style names now read Parchment UI and Modern UI.
 
 ## Saved modern and WoW UI styles (0.4.103)
 

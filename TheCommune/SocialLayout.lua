@@ -51,25 +51,27 @@ function TC.LayoutSocialPages(window,main,pages)
     end
     TC.PositionWordInput(w)
     local c=pages.credits
-    local creditRowWidth=content-20
+    local parchment=not TC.IsModernUI()
+    local creditLeft=left+(parchment and 2 or 0)
+    local creditRowWidth=content-(parchment and 4 or 20)
     local creditNameWidth=math.floor(creditRowWidth*0.40)
     local creditNumberWidth=(creditRowWidth-creditNameWidth-16)/3
     local creditKeys={"player","quiz","wordle","credits"}
     for i,header in ipairs(c.headers) do
         local x=i==1 and 8 or creditNameWidth+8+(i-2)*creditNumberWidth
-        Place(header,left+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
+        Place(header,creditLeft+x,82,i==1 and creditNameWidth-12 or creditNumberWidth-12,22)
     end
     c.visible=math.max(1,math.floor((height-132)/32))
     c.EnsureRows(c.visible)
     for i,b in ipairs(c.rows) do
-        Place(b,left,110+(i-1)*32,creditRowWidth,28)
+        Place(b,creditLeft,110+(i-1)*32,creditRowWidth,28)
         for column,key in ipairs(creditKeys) do
             local x=column==1 and 8 or creditNameWidth+8+(column-2)*creditNumberWidth
             Place(b.columns[key],x,4,column==1 and creditNameWidth-12 or creditNumberWidth-12,20)
         end
     end
-    Place(c.scrollBar,left+content-12,110,12,c.visible*32-4)
-    TC.LayoutPageListBorder(c,"scores",left-6,76,content+12,c.visible*32+40)
+    Place(c.scrollBar,left+content+(parchment and 8 or -12),110,12,c.visible*32-4)
+    TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),76,content+(parchment and 8 or 12),c.visible*32+40)
     local v=pages.pvp
     local rowWidth=content-20
     local nameWidth=math.floor(rowWidth*0.30)
@@ -84,17 +86,18 @@ function TC.LayoutSocialPages(window,main,pages)
         end
         Place(header,left+x,82,headerWidth,22)
     end
-    v.visible=math.max(1,math.floor((height-236)/32))
+    local pvpRowTop=parchment and 120 or 110
+    v.visible=math.max(1,math.floor((height-(parchment and 246 or 236))/32))
     v.EnsureRows(v.visible)
     for i,b in ipairs(v.rows) do
-        Place(b,left,110+(i-1)*32,rowWidth,28)
+        Place(b,left,pvpRowTop+(i-1)*32,rowWidth,28)
         for column,key in ipairs(keys) do
             local x=column==1 and 8 or nameWidth+8+(column-2)*numberWidth
             Place(b.columns[key],x,4,column==1 and nameWidth-12 or numberWidth-12,20)
         end
     end
-    Place(v.scrollBar,left+content-12,110,12,v.visible*32-4)
-    TC.LayoutPageListBorder(v,"pvp",left-6,76,content+12,v.visible*32+40)
+    Place(v.scrollBar,left+content-12,pvpRowTop,12,v.visible*32-4)
+    TC.LayoutPageListBorder(v,"pvp",left-6,parchment and 108 or 76,content+12,v.visible*32+(parchment and 20 or 40))
     Place(v.detail,left,height-112,content,68); Place(v.tracking,left,height-40,content,32)
 end
 

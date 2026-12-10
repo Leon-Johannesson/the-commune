@@ -271,7 +271,7 @@ function TC.BuildGuildPages(window,H)
             end)
         end
         Place(crafts.scrollBar,24+rowW+6,-rowTop,12,crafts.visible*30-4)
-        TC.LayoutPageListBorder(crafts,"recipes",10,rowTop-8,content+28,crafts.visible*30+20)
+        TC.LayoutPageListBorder(crafts,"recipes",TC.IsModernUI() and 10 or 12,rowTop-8,content+(TC.IsModernUI() and 28 or 24),crafts.visible*30+20)
         Place(crafts.count,24,-h+28,120)
         Place(crafts.details,156,-h+28,content-132,20)
         crafts.details:SetFontObject("GameFontHighlightSmall")
