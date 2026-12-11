@@ -383,13 +383,13 @@ function TC.LayoutPageColumnHeader(parent,widget,x,y,width,height,align)
         for i,point in ipairs({"TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT"}) do edges[i]:SetPoint(point,fill,point) end
         edges[5]:SetPoint("TOPLEFT",fill,"TOPLEFT",12,0); edges[5]:SetPoint("TOPRIGHT",fill,"TOPRIGHT",-12,0); edges[5]:SetHeight(12)
         edges[6]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT",12,0); edges[6]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT",-12,0); edges[6]:SetHeight(12)
-        edges[7]:SetPoint("TOPLEFT",fill,"TOPLEFT",0,-12); edges[7]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT",0,12); edges[7]:SetWidth(12)
-        edges[8]:SetPoint("TOPRIGHT",fill,"TOPRIGHT",0,-12); edges[8]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT",0,12); edges[8]:SetWidth(12)
+        edges[7]:SetPoint("TOPLEFT",fill,"TOPLEFT",0,-12); edges[7]:SetPoint("BOTTOMLEFT",fill,"BOTTOMLEFT",0,0); edges[7]:SetWidth(12)
+        edges[8]:SetPoint("TOPRIGHT",fill,"TOPRIGHT",0,-12); edges[8]:SetPoint("BOTTOMRIGHT",fill,"BOTTOMRIGHT",0,0); edges[8]:SetWidth(12)
         cap={parent=parent,fill=fill,edges=edges,originalRole=text.communeTextRole,originalHeight=widget:GetHeight()}
         widget.communeColumnHeader=cap
     end
     local parchment=not TC.IsModernUI()
-    cap.fill:SetShown(parchment); for _,edge in ipairs(cap.edges) do edge:SetShown(parchment) end
+    cap.fill:SetShown(parchment); for i,edge in ipairs(cap.edges) do edge:SetShown(parchment and i~=3 and i~=4 and i~=6) end
     if parchment then
         -- Keep the heading a compact label, within its data column.
         text:SetWidth(math.max(24,width-16)); TC.PageText(text,"ink",12)
@@ -398,7 +398,7 @@ function TC.LayoutPageColumnHeader(parent,widget,x,y,width,height,align)
         if align=="RIGHT" then x=x+width-tabWidth end
         width=tabWidth
         local horizontal=math.max(0.0625,width/12-2-0.0625)
-        local vertical=math.max(0.0625,height/12-2-0.0625)
+        local vertical=math.max(0.0625,height/12-1-0.0625)
         cap.edges[5]:SetTexCoord(0.2578125,horizontal,0.3671875,horizontal,0.2578125,0.0625,0.3671875,0.0625)
         cap.edges[6]:SetTexCoord(0.3828125,horizontal,0.4921875,horizontal,0.3828125,0.0625,0.4921875,0.0625)
         cap.edges[7]:SetTexCoord(0.0078125,0.1171875,0.0625,vertical)

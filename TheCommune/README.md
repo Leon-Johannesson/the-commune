@@ -1,4 +1,8 @@
-# The Commune — 0.4.112
+# The Commune — 0.4.113
+
+## Open parchment category tabs (0.4.113)
+
+Parchment category tabs now have open bottoms so their side trim joins the list frame without a doubled lower border. The Requests Guild Member tab shifts left to align with the list frame. Modern UI is unchanged.
 
 ## Matching parchment header tabs (0.4.112)
 

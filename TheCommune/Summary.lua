@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.112",
-    text = "Parchment column headings now use compact parchment tabs with matching textured window trim."
+    version = "0.4.113",
+    text = "Parchment category tabs now join the list frame with open bottoms and an aligned Guild Member tab."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
