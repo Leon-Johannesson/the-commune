@@ -269,7 +269,7 @@ Layout = function()
     Place(window.headers[2], 24 + itemX, -160, itemWidth - 12)
     Place(window.headers[3], 24 + needX, -160, 74)
     Place(window.headers[4], 24 + purposeX, -160, content - purposeX - 8)
-    local headerX={TC.IsModernUI() and 24 or 18,24+itemX,24+needX,24+purposeX}
+    local headerX={TC.IsModernUI() and 24 or 20,24+itemX,24+needX,24+purposeX}
     local headerWidth={ownerWidth,itemWidth,82,content-purposeX}
     for i,header in ipairs(window.headers) do TC.LayoutPageColumnHeader(window.requestPage,header,headerX[i],160,headerWidth[i]-2,26,"LEFT") end
     visibleRows = math.max(1, math.floor((height - 252 - 44 - 194) / 30))

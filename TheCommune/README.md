@@ -1,4 +1,8 @@
-# The Commune — 0.4.113
+# The Commune — 0.4.114
+
+## Requests tab trim alignment (0.4.114)
+
+The Guild Member category moves two pixels right to account for the different visible insets of the tab trim and list frame. Its visible left edge now lines up more closely with the Requests list.
 
 ## Open parchment category tabs (0.4.113)
 
