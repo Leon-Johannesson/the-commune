@@ -49,6 +49,10 @@ function TC.DailyState()
     return f.days[day],day
 end
 local function QuizCount(day, state)
+    if day>=TC.FreshQuizStartDay then
+        state=state or select(1,TC.DailyState())
+        return #TC.FreshDailyQuiz(day,state)
+    end
     -- Someone upgrading after answering on an older version can finish that
     -- day's original quiz with their saved answers and completion intact.
     if day<TC.MixedQuizStartDay or (state and not state.mixedQuiz and next(state.answers)) then return 4 end
@@ -92,7 +96,8 @@ end
 function TC.DailyQuiz()
     local state,day=TC.DailyState()
     local count=QuizCount(day,state)
-    local questions=count==5 and MixedQuiz(day)
+    local fresh=TC.FreshDailyQuiz(day,state)
+    local questions=fresh and ShuffledCopy(fresh,day*104729) or (count==5 and MixedQuiz(day))
     local rollout=day==TC.QuizRolloutDay and TC.QuizRolloutQuestions
     local result={}
     for slot=1,count do

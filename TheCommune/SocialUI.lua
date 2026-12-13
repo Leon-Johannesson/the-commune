@@ -323,16 +323,25 @@ function TC.RefreshSocialWindow()
     window.balance:SetText(TC.db.fun.display.."  |  "..TC.CreditBalance().." Social Credits")
     if current=="quiz" then
         local p=pages.quiz; local questions=TC.DailyQuiz()
-        p.slot=math.min(p.slot,#questions)
+        p.slot=math.max(1,math.min(p.slot,#questions))
         local question,a=questions[p.slot],d.answers[p.slot]
-        p.header:SetText("Question "..p.slot.."/"..#questions)
-        p.question:SetText(question.question)
-        for i,b in ipairs(p.buttons) do
-            local chosen=a and a.choice==i
-            b:SetText(i..". "..question.options[i]..(chosen and " (your answer)" or "")); b:SetEnabled(a==nil)
-            TC.StyleQuizAnswer(b,a~=nil,chosen,question.options[i]==question.answer)
+        if not question then
+            p.header:SetText("No fresh questions available")
+            p.question:SetText("All available quiz questions have been used. New questions will arrive in a future addon update.")
+            for _,b in ipairs(p.buttons) do b:Hide() end
+            p.previous:Hide(); p.next:Hide(); p.message:SetText("")
+        else
+            p.previous:Show(); p.next:Show()
+            for _,b in ipairs(p.buttons) do b:Show() end
+            p.header:SetText("Question "..p.slot.."/"..#questions)
+            p.question:SetText(question.question)
+            for i,b in ipairs(p.buttons) do
+                local chosen=a and a.choice==i
+                b:SetText(i..". "..question.options[i]..(chosen and " (your answer)" or "")); b:SetEnabled(a==nil)
+                TC.StyleQuizAnswer(b,a~=nil,chosen,question.options[i]==question.answer)
+            end
+            p.message:SetText(a and ((a.correct and "Correct! +1 Social Credit.\n" or "Not quite.\n").."Answer: "..question.answer.."\n"..question.explanation) or "")
         end
-        p.message:SetText(a and ((a.correct and "Correct! +1 Social Credit.\n" or "Not quite.\n").."Answer: "..question.answer.."\n"..question.explanation) or "")
         local boards=TC.QuizBoards()
         TC.LayoutQuizResults(p,#boards)
         if p.boardDay~=TC.DayID() then p.boardDay=TC.DayID(); p.boardOffset=0 end

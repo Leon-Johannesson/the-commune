@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.114",
-    text = "The Guild Member category trim now aligns more closely with the Requests list border."
+    version = "0.4.115",
+    text = "From December 14 UTC, the quiz uses fresh questions once only and saves account-wide question history."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

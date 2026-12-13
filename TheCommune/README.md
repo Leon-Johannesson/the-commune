@@ -1,4 +1,10 @@
-# The Commune — 0.4.114
+# The Commune — 0.4.115
+
+## Quiz questions no longer recycle (0.4.115)
+
+Starting December 14, 2026 UTC, all 80 legacy questions are retired from future quizzes. Forty newly written general-knowledge questions provide eight daily rounds. Daily question IDs and used IDs/prompt text are saved account-wide, so relogs and alts retain the same round. Calendar slots keep guildmates on the same questions even after missed days. No modulo or fallback returns to old questions: once the fresh pool is exhausted, the quiz displays a clear message until a future update adds more questions. Append new questions with unique permanent IDs without reordering the released pool.
+
+Existing daily answers, credits, Wordle and historical quiz data are preserved. Today's quiz is unchanged to avoid replacing questions underneath saved answers. Old question definitions remain only to render historical quizzes. Updating guildmates together keeps their daily questions in agreement.
 
 ## Requests tab trim alignment (0.4.114)
 
