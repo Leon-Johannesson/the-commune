@@ -331,10 +331,26 @@ function TC.ReceiveSocial(message,sender,relayed)
         if TC.RecordDailyScore(account,score,relayed) and score.day==TC.DayID() and TC.RefreshSocialWindow then TC.RefreshSocialWindow() end
         return true
     end
-    if kind~="FA" and kind~="FB" and kind~="FG" and kind~="FD" and kind~="FW" then return false end
-    if kind=="FW" then
-        local day,result=TC.Integer(f[3],0,TC.DayID()),TC.Integer(f[4],1,6)
-        if #f~=5 or not Account(f[2]) or not day or day~=TC.DayID() or not result or #f[5]~=result*5 or f[5]:find("[^012]") or f[5]:sub(-5)~="22222" then return true end
+    if kind~="FA" and kind~="FB" and kind~="FG" and kind~="FD" and kind~="FW" and kind~="FW2" then return false end
+    if kind=="FW" or kind=="FW2" then
+        local detailed=kind=="FW2"
+        local day,result=TC.Integer(f[3],0,TC.DayID()),TC.Integer(f[4],1,detailed and 7 or 6)
+        local count=result and math.min(result,6)
+        if #f~=(detailed and 6 or 5) or not Account(f[2]) or not day or day~=TC.DayID() or not result or
+            #f[5]~=count*5 or f[5]:find("[^012]") or (result<=6 and f[5]:sub(-5)~="22222") then return true end
+        if detailed then
+            if #f[6]~=count*6-1 or not f[6]:match("^[a-z,]+$") then return true end
+            local words={}
+            for word in f[6]:gmatch("[^,]+") do
+                if #word~=5 then return true end
+                words[#words+1]=word
+                local feedback={}
+                for _,v in ipairs(TC.WordFeedback(word,TC.WordAnswer(day))) do feedback[#feedback+1]=tostring(v) end
+                local colors=table.concat(feedback)
+                if colors~=f[5]:sub((#words-1)*5+1,#words*5) or (colors=="22222" and (#words~=count or result==7)) then return true end
+            end
+            if #words~=count then return true end
+        end
         if f[2]==TC.db.fun.account then return true end
         if TC.store.social.characters[sender]~=f[2] then
             DeferSocial(message,sender,relayed)
@@ -342,9 +358,10 @@ function TC.ReceiveSocial(message,sender,relayed)
         end
         local profile=TC.store.social.accounts[f[2]]
         local old=profile.wordBoard
-        local board={revision=day,day=day,result=result,colors=f[5]}
+        local board={revision=day,day=day,result=result,colors=f[5],guesses=detailed and f[6] or nil}
+        if old and old.day==day and old.result==result and old.colors==f[5] and not detailed then board.guesses=old.guesses end
         if old and not old.revision then old.revision=old.day end
-        if TC.SnapshotNewer(old,board,relayed,old and (old.result..":"..old.colors),result..":"..f[5]) then
+        if TC.SnapshotNewer(old,board,relayed,old and (old.result..":"..old.colors..":"..(old.guesses or "")),result..":"..f[5]..":"..(board.guesses or "")) then
             profile.wordBoard=TC.StampSnapshot(board,relayed)
         end
         if TC.RefreshSocialWindow then TC.RefreshSocialWindow() end; return true

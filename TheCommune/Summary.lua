@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.115",
-    text = "From December 14 UTC, the quiz uses fresh questions once only and saves account-wide question history."
+    version = "0.4.116",
+    text = "Finish your daily Wordle, then hover guild boards to see their actual guesses."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

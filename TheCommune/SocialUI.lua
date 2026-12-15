@@ -175,6 +175,10 @@ local function Build()
         for i=#w.miniBoards+1,count do
             local mini=CreateFrame("Frame",nil,w.miniArea); mini:SetSize(82,74)
             mini:SetPoint("TOPLEFT",((i-1)%2)*86,-36-math.floor((i-1)/2)*80)
+            mini:EnableMouse(true)
+            mini:SetScript("OnEnter",function(self) TC.ShowWordGuessTooltip(self,self.entry) end)
+            mini:SetScript("OnLeave",function() if GameTooltip then GameTooltip:Hide() end end)
+            mini:SetScript("OnHide",function(self) if GameTooltip and GameTooltip:IsOwned(self) then GameTooltip:Hide() end end)
             mini.name=Label(mini,"",0,0,82,14); mini.name:SetFontObject("GameFontHighlightSmall")
             mini.cells={}
             for row=1,6 do for col=1,5 do
@@ -391,7 +395,7 @@ function TC.RefreshSocialWindow()
         local boards=TC.WordBoards(); TC.LayoutWordResults(p,#boards); p.boardOffset=math.min(p.boardOffset,math.max(0,#boards-(p.boardVisible or 6)))
         p.miniHeading:SetShown(#boards>0)
         for i,mini in ipairs(p.miniBoards) do
-            local entry=i<=(p.boardVisible or 6) and boards[p.boardOffset+i] or nil; mini:SetShown(entry~=nil)
+            local entry=i<=(p.boardVisible or 6) and boards[p.boardOffset+i] or nil; mini.entry=entry; mini:SetShown(entry~=nil)
             if entry then
                 local result=entry.board.result
                 local status=result==0 and "Playing" or result==7 and "X/6" or (result.."/6")
@@ -400,6 +404,11 @@ function TC.RefreshSocialWindow()
                     local value=tonumber(entry.board.colors:sub(index,index)); local color=value and colours[value] or {0.12,0.12,0.11}
                     tile:SetColorTexture(color[1],color[2],color[3],value and 1 or 0.35)
                 end
+            end
+        end
+        if GameTooltip then
+            for _,mini in ipairs(p.miniBoards) do
+                if GameTooltip:IsOwned(mini) then TC.ShowWordGuessTooltip(mini,mini.entry) end
             end
         end
         TC.PositionWordInput(p)

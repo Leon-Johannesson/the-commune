@@ -1,4 +1,8 @@
-# The Commune — 0.4.115
+# The Commune — 0.4.116
+
+## Hover to reveal Wordle guesses (0.4.116)
+
+After finishing your own daily Wordle, hover a guild mini-board to see the player's actual words in order, coloured with their Wordle feedback. Before finishing, the tooltip keeps words hidden. Completed failed rounds are now shared too. Guess details travel in a validated, bounded new packet while solved colour boards continue using the legacy packet for older versions. Offline cache sharing retains the details. Older boards without words show an update/sync hint. Existing scores, credits and saves are unchanged.
 
 ## Quiz questions no longer recycle (0.4.115)
 

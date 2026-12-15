@@ -143,7 +143,13 @@ local function RecordsFor(owner,emit,accounts,historyJobs)
         if aim then emit(Record(owner,"t",account,tonumber(aim:match("^AT2\t[^\t]+\t(%d+)")),{aim})) end
         local word=a.wordBoard
         if word and word.day==TC.DayID() then
-            emit(Record(owner,"w",account,a.revision,{Packet("FW",account,word.day,word.result,word.colors)}))
+            local packets={}
+            if word.guesses then
+                packets[1]=Packet("FW2",account,word.day,word.result,word.colors,word.guesses)
+            elseif word.result<=6 then
+                packets[1]=Packet("FW",account,word.day,word.result,word.colors)
+            end
+            if #packets>0 then emit(Record(owner,"w",account,a.revision,packets)) end
         end
         local history=social.dailyScores and social.dailyScores[account]
         if history then historyJobs[#historyJobs+1]={owner=owner,account=account,history=history,days=SortedKeys(history)} end
@@ -289,7 +295,7 @@ local function Apply(r,packets)
             (r.kind=="g" and kind=="GG") or (r.kind=="p" and (kind=="PK" or kind=="PL")) or
             (r.kind=="r" and kind=="PR") or (r.kind=="n" and kind=="PN") or (r.kind=="h" and kind=="PH") or (r.kind=="d" and kind=="PT") or (r.kind=="z" and kind=="PZ" and Hash(id or "")==r.id) or
             (r.kind=="v" and kind=="PY" and Hash(id or "")==r.id) or
-            (r.kind=="t" and kind=="AT2" and id==r.id) or (r.kind=="a" and kind=="FA" and id==r.id) or (r.kind=="w" and kind=="FW" and id==r.id) or
+            (r.kind=="t" and kind=="AT2" and id==r.id) or (r.kind=="a" and kind=="FA" and id==r.id) or (r.kind=="w" and (kind=="FW" or kind=="FW2") and id==r.id) or
             (r.kind=="s" and kind=="FQ" and r.id==(id or "")..":"..(packet:match("^FQ\t[^\t]+\t(%d+)\t") or "")) or
             (r.kind=="b" and (kind=="FB" or kind=="FG" or kind=="FD") and
                 Hash(packet:match("^([^\t]+\t[^\t]+\t[^\t]+)" ) or "")==r.id)
