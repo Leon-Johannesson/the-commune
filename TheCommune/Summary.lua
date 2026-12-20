@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.116",
-    text = "Finish your daily Wordle, then hover guild boards to see their actual guesses."
+    version = "0.4.117",
+    text = "Quest NPCs adds Questie enemy quest-giver locations, nearby pings and witnessed death records."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -237,8 +237,8 @@ Layout = function()
     local width, height = window:GetWidth(), window:GetHeight()
     local content = width - 48
     if window.pageTabs then
-        local tabWidth = math.min(112, math.floor((content - 3 * 8) / 4))
-        for i, key in ipairs({"requests", "crafts", "hitlist", "armory"}) do
+        local tabWidth = math.min(112, math.floor((content - 4 * 8) / 5))
+        for i, key in ipairs({"requests", "crafts", "hitlist", "armory", "npcs"}) do
             Place(window.pageTabs[key], 24 + (i - 1) * (tabWidth + 8), -70, tabWidth, 26)
         end
     end
@@ -414,6 +414,7 @@ local function Build()
     window.feedback:SetTextColor(0.9, 0.8, 0.5)
     TC.BuildGuildPages(window,{Place=Place,Label=Label,Button=Button,Edit=Edit,PlaceEdit=PlaceEdit})
     TC.BuildHitlistPage(window,{Place=Place,Label=Label,Button=Button,Edit=Edit,PlaceEdit=PlaceEdit})
+    TC.BuildQuestNPCPage(window,{Place=Place,Label=Label,Button=Button,Edit=Edit,PlaceEdit=PlaceEdit})
     TC.BuildArmoryPage(window,{Place=Place,Label=Label,Button=Button,Edit=Edit,PlaceEdit=PlaceEdit})
     window.pageTabs={}
     TC.ShowPage=function(name)
@@ -431,7 +432,7 @@ local function Build()
         if TC.guildKey and changed and name=="hitlist" then TC.Query(false, true); TC.BroadcastHitCache() end
         if TC.guildKey and changed and name=="armory" then TC.Query(false, true); TC.BroadcastGear(true) end
     end
-    for i,entry in ipairs({{"requests","Requests"},{"crafts","Crafts"},{"hitlist","Hitlist"},{"armory","Armory"}}) do
+    for i,entry in ipairs({{"requests","Requests"},{"crafts","Crafts"},{"hitlist","Hitlist"},{"armory","Armory"},{"npcs","Quest NPCs"}}) do
         local key=entry[1]
         local tab=Button(window,entry[2],function() TC.ShowPage(key) end)
         Place(tab,24+(i-1)*120,-70,112,26); window.pageTabs[key]=tab
@@ -552,6 +553,7 @@ SlashCmdList.THECOMMUNE = function(command)
     if not TC.store then TC.Print("Please wait until your character has finished logging in."); return end
     TC.RefreshGuildMembership()
     command = (command or ""):match("^%s*(.-)%s*$"):lower()
+    if command=="npcs" then local main=TC.GetMainWindow(); main:Show(); TC.ShowPage("npcs"); return end
     if command=="ui" then
         TC.db.uiStyle=TC.IsModernUI() and "wow" or "modern"
         local main=TC.GetMainWindow()

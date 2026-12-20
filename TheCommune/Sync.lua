@@ -138,6 +138,7 @@ function TC.BroadcastAll()
     if TC.BroadcastGuildData then TC.BroadcastGuildData() end
     if TC.BroadcastGear then TC.BroadcastGear(true) end
     if TC.BroadcastDeathZones then TC.BroadcastDeathZones() end
+    if TC.BroadcastQuestNPCs then TC.BroadcastQuestNPCs() end
 end
 
 function TC.Query(manual, lightweight)
@@ -185,6 +186,7 @@ function TC.Receive(prefix, message, channel, sender)
     peerSeen=true
     stats.received = stats.received + 1
     stats.peer = sender
+    if TC.ReceiveQuestNPC and TC.ReceiveQuestNPC(message,sender) then return end
     if TC.ReceiveCacheSync and TC.ReceiveCacheSync(message,sender) then return end
     if message == "Q\t1" then
         SetStatus("Sync query received from " .. TC.DisplayName(sender))

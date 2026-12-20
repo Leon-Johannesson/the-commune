@@ -1,4 +1,14 @@
-# The Commune — 0.4.116
+# The Commune — 0.4.117
+
+## Quest-giver payback records and nearby alerts (0.4.117)
+
+Open Quest NPCs in the guild tabs or use `/commune npcs`. Questie locations lists opposing-faction quest starters and turn-in NPCs in your current map, with coordinates and approximate distance where the map APIs permit it. Neutral and friendly NPCs are excluded. The list reads the installed Questie database at runtime in bounded batches; Questie is optional, and its absence does not break other features. Questie's public API has no NPC enumeration, so the adapter waits for `Questie.API.isReady` before using guarded QuestieLoader/QuestieDB and ZoneDB lookups. No database or library is copied into The Commune. An incompatible Questie version displays a status message.
+
+Pings default to visible enemy quest givers the client reports as alive and attackable. You can turn pings off, or separately enable unconfirmed Questie spawn pings within roughly 150 yards. Spawn pings do not prove an NPC is present, alive or killable. A recently observed non-attackable NPC suppresses its spawn ping. Alerts have a five-minute per-NPC cooldown and are suppressed in instances. This feature never targets or attacks anything.
+
+Death records save observed corpses and readable player/party killing blows against opposite-faction quest givers. PARTY_KILL provides attribution only when the killer is a readable player in your party/raid; pet or other unidentifiable killing blows retain an unknown killer. Other dead quest-giver sightings explicitly say the killer is unknown. A quest giver's target is never treated as proof of who killed it. Forever's protected combat-log event is never registered. NPC allegiance comes from Questie, so NPCs without a compatible Questie entry cannot be recognized.
+
+Reports are saved per guild and witness, timestamped and revisioned, deduplicated for the same corpse, and shared through the normal guild queue. Sync guild re-sends your latest 50 reports; older local reports remain saved. Incoming reports require a current guild reporter, bounded validated fields and matching NPC GUID/ID. These are client witness reports, not server-verified facts. Other guildmates can see them while the witness is online and syncing; no worldwide or offline-killer feed is available. The feature adds no automatic entries to the player hitlist and changes no scores or credits.
 
 ## Hover to reveal Wordle guesses (0.4.116)
 

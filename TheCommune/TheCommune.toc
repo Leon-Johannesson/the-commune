@@ -2,9 +2,10 @@
 ## Title: The Commune
 ## Notes: Guild requests, crafts, projects, hitlist, Social Credits, and daily games.
 ## Author: The Commune
-## Version: 0.4.116
+## Version: 0.4.117
 ## X-License: MIT
 ## X-Website: https://github.com/Leon-Johannesson/the-commune
+## OptionalDeps: Questie
 ## SavedVariables: TheCommuneDB
 
 Core.lua
@@ -28,6 +29,8 @@ RecipeSearch.lua
 GuildData.lua
 GuildPages.lua
 HitlistPage.lua
+QuestNPCs.lua
+QuestNPCPage.lua
 ArmoryPage.lua
 GuildAvailability.lua
 WordDictionary.lua
