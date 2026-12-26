@@ -1,4 +1,10 @@
-# The Commune — 0.4.117
+# The Commune — 0.4.118
+
+## Twenty fresh mixed quiz rounds (0.4.118)
+
+One hundred new questions run from December 27, 2026 through January 15, 2027 at the existing daily UTC reset (01:00 Stockholm in winter). Each round has two game questions, one logic question, one general-knowledge question, and a rotating logic/general bonus: 40 games, 30 logic and 30 general in total. Game topics include Warcraft, Minecraft, Portal, Stardew Valley, Nintendo, Skyrim and board/card games. Each question has four distinct choices and a short explanation. There are no exact-date trivia questions.
+
+The new calendar batch uses permanent IDs 1041-1140 and preserves all earlier question assignments and scores, including the empty days after the previous pool ended. An unanswered empty round saved by an older addon can fill with the new batch after updating. Saved answers and credits never reset. The same schedule applies to all updated guildmates and skips do not change it; account-wide question history still prevents reuse, and exhaustion never loops back. New batches must be appended with their own start day and fixed range rather than moving old questions or start dates.
 
 ## Quest-giver payback records and nearby alerts (0.4.117)
 

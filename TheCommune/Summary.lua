@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.117",
-    text = "Quest NPCs adds Questie enemy quest-giver locations, nearby pings and witnessed death records."
+    version = "0.4.118",
+    text = "100 fresh game, logic and general-knowledge questions begin December 27: five per day, with no repeats."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

@@ -71,3 +71,26 @@ Launch-year cross-check for IDs 9, 14 and 19:
 https://investor.activisionblizzard.com/static-files/7a9fef7b-bb0f-49ec-8ca7-79c9d7a4ec90
 
 December 14, 2026 UTC: legacy questions retired from future selection. FreshQuiz.lua IDs 1001-1040 are newly written elementary general-knowledge questions, not quotations. No exact-date questions. Legacy bank retained solely for old saved quizzes.
+
+December 27, 2026 UTC batch (IDs 1041-1140): 40 game questions, 30 original logic exercises and 30 general-knowledge questions. Five per day through January 15, 2027 UTC. Wording and explanations are original; sources verify game facts rather than supplying copied quiz text. Logic answers are checked by arithmetic/enumeration. No exact-date trivia.
+IDs 1041: https://worldofwarcraft.blizzard.com/en-gb/game/classes/druid
+IDs 1042: https://minecraft.wiki/w/Silk_Touch
+IDs 1046: https://stardewvalleywiki.com/Community_center
+IDs 1047, 1082, 1101: https://theportalwiki.com/wiki/Gels
+IDs 1051, 1086, 1121, 1131, 1136: https://www.nintendo.com/en-gb/Games/Explore-Games/Characters-hub/Super-Mario-Hub/Characters-2493286.html
+IDs 1052, 1087, 1106: https://assets.ctfassets.net/rporu91m20dc/2VLVwistnGywCKuO8CUwCE/12180919f2102d4253bb034b0bb4b632/manual_skyrim-le_pc_en-int.pdf
+IDs 1057, 1076: https://bnetcmsus-a.akamaihd.net/cms/template_resource/263A8NGR8HLZ1556919642368.pdf
+IDs 1061: https://minecraft.wiki/w/Mending
+IDs 1062: https://theportalwiki.com/wiki/Co-op
+IDs 1066: https://stardewvalleywiki.com/The_Mines
+IDs 1067, 1102, 1126: https://kirby.nintendo.com/about/
+IDs 1071: https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/Training/training-part-2-combat-development-and-crafting/shouts-and-other-powers
+IDs 1077: https://minecraft.wiki/w/Boot
+IDs 1081, 1097: https://stardewvalleywiki.com/Bundles
+IDs 1092: https://worldofwarcraft.blizzard.com/en-us/game/classes/warlock
+IDs 1096: https://minecraft.wiki/w/Riptide
+IDs 1111: https://worldofwarcraft.blizzard.com/en-us/news/19941177/legion-class-preview-series-mage
+IDs 1112: https://help.minecraft.net/hc/en-us/articles/360058730912
+IDs 1116: https://stardewvalleywiki.com/Sprinklers
+IDs 1117: https://theportalwiki.com/wiki/Weighted_Companion_Cube
+IDs 1132: https://primagames.com/eguides/elder-scrolls-v-skyrim-special-edition-eguide/the-atlas/hold-9-the-rift/hold-capital-riften

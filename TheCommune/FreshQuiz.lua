@@ -73,12 +73,17 @@ function TC.FreshDailyQuiz(day, state)
         local key=QuestionKey(q.question)
         if not byID[q.id] and not blocked[key] then byID[q.id]=q; blocked[key]=true end
     end
-    if not state.quizQuestionIDs then
+    if not state.quizQuestionIDs or (#state.quizQuestionIDs==0 and not next(state.answers)) then
         local ids={}
         -- Calendar slots keep guildmates in agreement even if they skip days.
         -- There is deliberately no modulo or fallback to the retired bank.
-        local first=(day-TC.FreshQuizStartDay)*5+1
-        for i=first,first+4 do
+        local batch={startDay=TC.FreshQuizStartDay,first=1,count=40}
+        for _,scheduled in ipairs(TC.FreshQuizBatches or {}) do
+            if scheduled.startDay<=day and scheduled.startDay>=batch.startDay then batch=scheduled end
+        end
+        local first=batch.first+(day-batch.startDay)*5
+        local last=math.min(first+4,batch.first+batch.count-1)
+        for i=first,last do
             local q=TC.FreshQuizBank[i]
             if not q or byID[q.id]~=q or (history.seen[q.id] and history.seen[q.id]~=day) or
                 (history.prompts[QuestionKey(q.question)] and history.prompts[QuestionKey(q.question)]~=day) then break end
