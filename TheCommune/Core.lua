@@ -1,6 +1,6 @@
 local addonName, TC = ...
 _G.TheCommune = TC
-TC.version = "0.4.118"
+TC.version = "0.4.119"
 TC.limit = 20
 -- How many hitlist entries one character may hold. Kept as a number rather
 -- than removed because slot numbers arrive from other players: an unbounded
@@ -189,13 +189,13 @@ local pendingItems = {}
 function TC.ItemName(id)
     if not id then return "Drop an item" end
     if id == TC.GOLD then return "Gold", nil, "Interface\\Icons\\INV_Misc_Coin_01" end
-    local name, link, quality, _, _, _, _, _, _, texture = C_Item.GetItemInfo(id)
+    local name, link, quality, itemLevel, _, _, _, _, _, texture = C_Item.GetItemInfo(id)
     if not name and not pendingItems[id] and C_Item.RequestLoadItemDataByID then
         pendingItems[id] = true
         C_Item.RequestLoadItemDataByID(id)
     end
-    -- Quality is a trailing return so existing callers keep working unchanged.
-    return name or ("Item #" .. id), link or ("item:" .. id), texture or 134400, quality
+    -- Extra trailing returns preserve existing item-name callers.
+    return name or ("Item #" .. id), link or ("item:" .. id), texture or 134400, quality, itemLevel
 end
 
 local activeRequestsByItem

@@ -64,6 +64,7 @@ function TC.BuildArmoryPage(window,H)
         entry.button=b
         entry.label=Label(a,"",0,0,200)
         entry.label:SetFontObject("GameFontHighlightSmall")
+        entry.label.communeTextSize=11
     end
 
     function a.Update()
@@ -94,11 +95,13 @@ function TC.BuildArmoryPage(window,H)
             entry.label:SetShown(snapshot~=nil)
             if snapshot then
                 if id then
-                    local name,link,texture,quality=TC.ItemName(id)
+                    local name,link,texture,quality,itemLevel=TC.ItemName(id)
+                    if issecretvalue and issecretvalue(itemLevel) then itemLevel=nil end
+                    itemLevel=TC.Integer(itemLevel,0,9999)
                     entry.button.link=link
                     entry.button.icon:SetTexture(texture)
                     entry.button.quality:SetColorTexture(QualityColor(quality))
-                    entry.label:SetText(name); entry.label:SetTextColor(0.82,0.77,0.66)
+                    entry.label:SetText((itemLevel and tostring(itemLevel) or "?").." ilvl - "..name); entry.label:SetTextColor(0.82,0.77,0.66)
                 else
                     entry.button.link=nil
                     entry.button.icon:SetColorTexture(0.12,0.12,0.11,1)

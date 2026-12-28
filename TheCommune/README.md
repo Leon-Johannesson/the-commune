@@ -1,4 +1,8 @@
-# The Commune — 0.4.118
+# The Commune — 0.4.119
+
+## Smaller Armory item labels with item levels (0.4.119)
+
+Armory item text is slightly smaller in both UI styles and shows each equipped item as `43 ilvl - Item name`. The number comes from the item data cached by the client, with `?` while it is unavailable. Empty equipment slots keep their slot labels. Hover tooltips and gear sharing are unchanged.
 
 ## Twenty fresh mixed quiz rounds (0.4.118)
 
