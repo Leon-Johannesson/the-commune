@@ -39,6 +39,7 @@ function TC.InitPvP()
     TC.RefreshDeathStats(false)
 end
 function TC.RefreshHonorStats(send)
+    if TC.RefreshHonorSplit then TC.RefreshHonorSplit(send) end
     if not TC.db or not TC.db.fun or not TC.db.fun.pvp then return end
     local value=TC.Integer(Safe(GetPVPLifetimeStats),0,999999999)
     local p=TC.db.fun.pvp[TC.owner]
@@ -105,6 +106,8 @@ function TC.BroadcastPvP(changedGap)
     local p=TC.db.fun.pvp[TC.owner]; if not p then return end
     if changedGap==nil then
         TC.BroadcastDeaths(p)
+        local split=TC.HonorSplitPacket and TC.HonorSplitPacket(p)
+        if split then TC.QueueGuildPacket("pvp-honor-split",split) end
         if p.honorKills~=nil then TC.QueueGuildPacket("pvp-honor",table.concat({"PH",p.honorRevision or 0,p.honorKills},"\t")) end
     end
     TC.QueueGuildPacket("pvp-head",table.concat({"PK",p.revision,p.total,p.fair,p.higher,p.below3,p.below6,p.below10,p.unknown},"\t"))
@@ -116,6 +119,7 @@ function TC.BroadcastPvP(changedGap)
     if changedGap==nil and TC.BroadcastRecords then TC.BroadcastRecords() end
 end
 function TC.ReceivePvP(message,sender,relayed)
+    if TC.ReceiveHonorSplit and TC.ReceiveHonorSplit(message,sender,relayed) then return true end
     if TC.ReceiveDeaths(message,sender,relayed) then return true end
     if TC.ReceiveRecords and TC.ReceiveRecords(message,sender,relayed) then return true end
     local kind=message:match("^([^\t]+)"); if kind~="PK" and kind~="PL" and kind~="PH" then return false end
@@ -161,6 +165,7 @@ function TC.PvPRows(mode,ascending)
         local shame=p.below6+p.below10+math.min(p.below3,p.diffs[-5] or 0)
         local pveDeaths,pvpDeaths=DeathSplit(owner,p)
         rows[#rows+1]={owner=owner,stats=p,label=TC.DisplayName(owner),hero=p.higher,shame=shame,
+            worldKills=p.honorSplit and p.honorSplit.world,bgKills=p.honorSplit and p.honorSplit.battleground,
             pveDeaths=pveDeaths,pvpDeaths=pvpDeaths,deaths=p.nativeDeaths and p.nativeDeaths.total or (p.deathsLifetime and p.deaths or nil),best=p.singleRecords and p.singleRecords.hit}
     end
     -- Characters that share a given name read as one player while no surname is
@@ -171,9 +176,12 @@ function TC.PvPRows(mode,ascending)
         if mode=="hero" or mode=="shame" then return row[mode] end
         if mode=="deaths" then return row.deaths or -1 end
         if mode=="pveDeaths" or mode=="pvpDeaths" or mode=="best" then return row[mode] or -1 end
-        return row.stats.honorKills or row.stats.total
+        if mode=="bgKills" then return row.bgKills or -1 end
+        return row.worldKills or -1
     end
     table.sort(rows,function(a,b)
+        local honorField=mode=="bgKills" and "bgKills" or ((mode==nil or mode=="kills") and "worldKills")
+        if honorField and (a[honorField]==nil)~=(b[honorField]==nil) then return a[honorField]~=nil end
         if mode=="deaths" and (a.deaths==nil)~=(b.deaths==nil) then return a.deaths~=nil end
         if (mode=="pveDeaths" or mode=="pvpDeaths" or mode=="best") and (a[mode]==nil)~=(b[mode]==nil) then return a[mode]~=nil end
         local x,y

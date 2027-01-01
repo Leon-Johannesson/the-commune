@@ -74,16 +74,12 @@ function TC.LayoutSocialPages(window,main,pages)
     TC.LayoutPageListBorder(c,"scores",left-(parchment and 4 or 6),parchment and 98 or 76,content+(parchment and 8 or 12),shown*32+(parchment and 18 or 40))
     local v=pages.pvp
     local rowWidth=content-20
-    local nameWidth=math.floor(rowWidth*0.30)
-    local numberWidth=(rowWidth-nameWidth-16)/5
-    local keys={"player","kills","deaths","hero","shame","best"}
+    local nameWidth=math.floor(rowWidth*0.28)
+    local numberWidth=(rowWidth-nameWidth-16)/6
+    local keys={"player","kills","bgKills","deaths","hero","shame","best"}
     for i,header in ipairs(v.headers) do
         local x=i==1 and 8 or nameWidth+8+(i-2)*numberWidth
         local headerWidth=i==1 and nameWidth-12 or numberWidth-12
-        if header.mode=="kills" then
-            local expanded=math.max(headerWidth,160)
-            x=x-(expanded-headerWidth); headerWidth=expanded
-        end
         Place(header,left+x,82,headerWidth,22)
         local capX=i==1 and 0 or nameWidth+(i-2)*numberWidth
         TC.LayoutPageColumnHeader(v,header,left+capX,82,(i==1 and nameWidth or numberWidth)-2,30,i==1 and "LEFT" or "RIGHT")

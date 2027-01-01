@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.119",
-    text = "Armory item labels are smaller and now show item level before each name."
+    version = "0.4.120",
+    text = "PvP now separates World HK and BG HK; Armory opens on your current character."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then

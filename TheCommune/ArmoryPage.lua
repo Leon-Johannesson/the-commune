@@ -76,8 +76,8 @@ function TC.BuildArmoryPage(window,H)
         a.message:ClearAllPoints(); a.message:SetPoint("TOPLEFT",24,-106-shown*30-6)
         a.offset=math.min(a.offset,math.max(0,#rows-visible))
         local roster, own=TC.GearRoster()
-        if a.selected and not store[a.selected] then a.selected=nil end
-        if not a.selected and rows[1] then a.selected=rows[1].owner end
+        if a.selected and a.selected~=TC.owner and not store[a.selected] then a.selected=nil end
+        if not a.selected then a.selected=TC.owner end
         for i,b in ipairs(a.rows) do
             local entry=i<=visible and rows[a.offset+i]; b.owner=entry and entry.owner
             if entry then
@@ -150,6 +150,14 @@ function TC.BuildArmoryPage(window,H)
             Place(entry.label,x+38,y+9,column-42,16)
         end
     end
+
+    a:SetScript("OnShow",function()
+        a.selected=TC.owner; a.offset=0
+        for i,row in ipairs(TC.GearRows()) do
+            if row.owner==TC.owner then a.offset=math.max(0,i-(a.visible or 9)); break end
+        end
+        a.Update()
+    end)
 
     window.guildPages.armory=a
     TC.RefreshArmory=function()

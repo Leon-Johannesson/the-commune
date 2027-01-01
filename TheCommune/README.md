@@ -1,4 +1,10 @@
-# The Commune — 0.4.119
+# The Commune — 0.4.120
+
+## Separate world and battleground honor; own-character Armory (0.4.120)
+
+PvP Stats now ranks World HK by default and shows BG HK in a separate sortable column. These values come from the game's lifetime World Honorable Kills and Battleground Honorable Kills statistics, so existing battleground runs can be excluded without resetting or estimating historical kills. The statistic entries are discovered by their exact labels through Forever's category/index API, rather than guessing IDs. Missing or restricted data remains unknown; old mixed lifetime totals are retained for compatibility but never used as world-kill fallback. The new split is independently revisioned, validated and included in offline cache sharing. Guildmates need this version and a sync to share it. Death, Hero, Shame and hit records retain their existing meanings.
+
+Armory selects the current character whenever its page becomes visible, including reopening the main window on that page, and scrolls the member list to include that character. Browsing another character remains stable during ordinary refreshes. If your own gear snapshot is not yet available, the page waits for it instead of selecting the first guildmate.
 
 ## Smaller Armory item labels with item levels (0.4.119)
 
