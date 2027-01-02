@@ -240,7 +240,7 @@ local function Build()
 
     local v=pages.pvp; v.offset=0; v.mode="kills"
     v.ascending=false; v.headers={}
-    for i,entry in ipairs({{"name","Player"},{"kills","World HK"},{"bgKills","BG HK"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"},{"best","Biggest hit"}}) do
+    for i,entry in ipairs({{"name","Player"},{"kills","World HK"},{"deaths","Deaths"},{"hero","Hero"},{"shame","Shame"},{"best","Biggest hit"}}) do
         local header=CreateFrame("Button",nil,v)
         header.mode,header.title=entry[1],entry[2]
         header.label=Label(header,entry[2],0,0)
@@ -254,9 +254,9 @@ local function Build()
         end)
         header:SetScript("OnEnter",function(self)
             GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-            GameTooltip:SetText(self.mode=="kills" and "Open-world honorable kills" or self.mode=="bgKills" and "Battleground honorable kills" or self.title)
-            if self.mode=="kills" or self.mode=="bgKills" then
-                GameTooltip:AddLine(self.mode=="kills" and "Lifetime World Honorable Kills from the game. Battleground kills are excluded." or "Lifetime Battleground Honorable Kills from the game, including Alterac Valley.",0.82,0.77,0.66,true)
+            GameTooltip:SetText(self.mode=="kills" and "Open-world honorable kills" or self.title)
+            if self.mode=="kills" then
+                GameTooltip:AddLine("Lifetime World Honorable Kills. Battleground kills are excluded; hover a player's World HK count to see both statistics.",0.82,0.77,0.66,true)
                 GameTooltip:AddLine("? means the character has not shared native split statistics yet.",0.82,0.77,0.66,true)
             end
             if self.mode=="best" then
@@ -286,7 +286,7 @@ local function Build()
             TC.StylePageRow(row,i)
             v.rows[i]=row
             v.rows[i].columns={}
-            for _,key in ipairs({"player","kills","bgKills","deaths","hero","shame","best"}) do
+            for _,key in ipairs({"player","kills","deaths","hero","shame","best"}) do
                 local field=Label(v.rows[i],"",0,0)
                 TC.PageText(field,"ink",key=="player" and 13 or 15)
                 if key~="player" then field:SetJustifyH("RIGHT") end
@@ -309,6 +309,22 @@ local function Build()
                 if button=="LeftButton" then v.selected=self.row.owner; TC.RefreshSocialWindow() end
             end)
             hover:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
+            local honorHover=CreateFrame("Frame",nil,v.rows[i])
+            honorHover:SetAllPoints(v.rows[i].columns.kills); honorHover:EnableMouse(true); honorHover:EnableMouseWheel(true)
+            honorHover.row=v.rows[i]; v.rows[i].honorHover=honorHover
+            honorHover:SetScript("OnEnter",function(self)
+                local r=self.row.entry; if not r then return end
+                GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetText(r.label.." - Honorable kills")
+                GameTooltip:AddDoubleLine("Open world",tostring(r.worldKills or "?"),0.58,0.76,0.86,0.58,0.76,0.86)
+                GameTooltip:AddDoubleLine("Battlegrounds",tostring(r.bgKills or "?"),0.88,0.62,0.58,0.88,0.62,0.58)
+                if r.worldKills==nil or r.bgKills==nil then GameTooltip:AddLine("Lifetime split not shared yet.",0.6,0.6,0.6) end
+                GameTooltip:Show()
+            end)
+            honorHover:SetScript("OnLeave",function() GameTooltip:Hide() end)
+            honorHover:SetScript("OnMouseDown",function(self,button)
+                if button=="LeftButton" then v.selected=self.row.owner; TC.RefreshSocialWindow() end
+            end)
+            honorHover:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
             v.rows[i]:EnableMouseWheel(true)
             v.rows[i]:SetScript("OnMouseWheel",function(_,delta) v.offset=math.max(0,v.offset-delta*3); TC.RefreshSocialWindow() end)
         end
@@ -465,7 +481,6 @@ function TC.RefreshSocialWindow()
                 local s=r.stats
                 b.columns.player:SetText(r.label)
                 b.columns.kills:SetText(r.worldKills~=nil and r.worldKills or "?")
-                b.columns.bgKills:SetText(r.bgKills~=nil and r.bgKills or "?")
                 b.columns.deaths:SetText(r.deaths~=nil and r.deaths or "?")
                 b.columns.hero:SetText(r.hero); b.columns.shame:SetText(r.shame)
                 b.columns.best:SetText(TC.ShortAmount and TC.ShortAmount(r.best) or (r.best or "?"))
@@ -481,7 +496,7 @@ function TC.RefreshSocialWindow()
                 "\nLevel gaps: "..(#parts>0 and table.concat(parts," | ") or "None recorded")..
                 "\nLifetime deaths: PvE "..(selected.pveDeaths or "?").." | PvP "..(selected.pvpDeaths or "?").." | All causes: "..(stats.deaths or "?")..(stats.deathsLifetime and " (lifetime, all causes)" or " (tracked since addon, all causes)")..
                 "\nBiggest hit: "..(stats.singleRecords and stats.singleRecords.hit or "none shared").." | Biggest heal: "..(stats.singleRecords and stats.singleRecords.heal or "none shared"))
-        else p.detail:SetText("World HK excludes battlegrounds; BG HK counts battlegrounds separately.\nHero: 3+ levels above you | Shame: 5+ levels below you. ? means native statistics not shared.") end
+        else p.detail:SetText("World HK excludes battlegrounds; hover a player's count for the BG breakdown.\nHero: 3+ levels above you | Shame: 5+ levels below you. ? means native statistics not shared.") end
     end
     TC.RefreshPageTemplate(TC.GetMainWindow(),window,current)
 end

@@ -1,4 +1,8 @@
-# The Commune — 0.4.120
+# The Commune — 0.4.121
+
+## Battleground honor in the World HK tooltip (0.4.121)
+
+PvP Stats returns to six visible columns. The separate BG HK column is removed; hover a player's World HK count to see lifetime Open world and Battlegrounds totals, like the death breakdown. The hover area preserves row selection and scrolling. World HK remains the default ranking, and battleground statistics continue to be saved and shared.
 
 ## Separate world and battleground honor; own-character Armory (0.4.120)
 

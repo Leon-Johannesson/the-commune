@@ -1,8 +1,8 @@
 local _, TC = ...
 local bubble, state, currentStore, displayToken
 local latestUpdate = {
-    version = "0.4.120",
-    text = "PvP now separates World HK and BG HK; Armory opens on your current character."
+    version = "0.4.121",
+    text = "Hover a player's World HK count to see their battleground honorable kills."
 }
 local function InInstance()
     if type(IsInInstance)=="function" then
